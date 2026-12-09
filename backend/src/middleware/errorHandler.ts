@@ -43,6 +43,31 @@ interface PgLikeError {
   stack?: string;
 }
 
+export function respondWithInternalError(err: unknown, req: Request, res: Response): void {
+  const e = (err ?? {}) as PgLikeError;
+
+  console.error('[API Error]', {
+    method: req.method,
+    path: req.originalUrl,
+    message: maskSensitiveValue(e.message ?? String(err)),
+    code: e.code,
+    headers: maskSensitiveValue({
+      authorization: req.headers.authorization,
+      'user-agent': req.headers['user-agent'],
+    }),
+    ...(process.env.NODE_ENV !== 'production' && e.stack
+      ? { stack: maskSensitiveValue(e.stack) }
+      : {}),
+  });
+
+  if (res.headersSent) return;
+
+  res.status(500).json({
+    error: 'Internal server error',
+    code: 'INTERNAL_ERROR',
+  });
+}
+
 /**
  * Global Express error-handling middleware.
  * Masks sensitive fields in server logs and prevents internal DB/SDK error leakage to clients.
@@ -91,23 +116,5 @@ export function errorHandler(
     return;
   }
 
-  // Log masked details on the server only
-  console.error('[API Error]', {
-    method: req.method,
-    path: req.originalUrl,
-    message: maskSensitiveValue(e.message ?? String(err)),
-    code: e.code,
-    headers: maskSensitiveValue({
-      authorization: req.headers.authorization,
-      'user-agent': req.headers['user-agent'],
-    }),
-    ...(process.env.NODE_ENV !== 'production' && e.stack
-      ? { stack: maskSensitiveValue(e.stack) }
-      : {}),
-  });
-
-  res.status(500).json({
-    error: 'Internal server error',
-    code: 'INTERNAL_ERROR',
-  });
+  respondWithInternalError(err, req, res);
 }

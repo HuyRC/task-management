@@ -118,7 +118,7 @@ export default function TaskList({
   onResultCount,
 }: TaskListProps) {
   const { t } = useTranslation();
-  const { data: fetchedTasks, isLoading: isTasksLoading, isError, error } = useTasks();
+  const { data: fetchedTasks, isLoading: isTasksLoading, isError } = useTasks();
   const handleEdit = onEdit ?? onEditTask ?? (() => {});
   const tasks = propTasks ?? fetchedTasks;
   const isLoading = propTasks ? false : isTasksLoading;
@@ -325,7 +325,6 @@ export default function TaskList({
       <div className={styles.emptyState}>
         <div className={styles.emptyStateIcon}>⚠️</div>
         <p className={styles.emptyStateTitle}>Không tải được dữ liệu</p>
-        <p className={styles.emptyStateSub}>{(error as Error)?.message}</p>
       </div>
     );
   }

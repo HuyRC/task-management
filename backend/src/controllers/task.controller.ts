@@ -1,5 +1,6 @@
 import type { Response } from 'express';
 import { pool, query } from '../config/neon.js';
+import { respondWithInternalError } from '../middleware/errorHandler.js';
 import type { AuthRequest } from '../types/index.js';
 import type { CreateTaskInput, CreateTasksBatchInput, UpdateTaskInput } from '../schemas/task.schema.js';
 
@@ -108,8 +109,8 @@ export async function getTasks(req: AuthRequest, res: Response): Promise<void> {
     );
 
     res.json(result.rows);
-  } catch (error: any) {
-    throw error;
+  } catch (error) {
+    respondWithInternalError(error, req, res);
   }
 }
 
