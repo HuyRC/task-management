@@ -1,0 +1,227 @@
+/* TimePicker.module.css */
+.container {
+  position: relative;
+  width: 100%;
+}
+
+.inputWrapper {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 100%;
+}
+
+.clockBtn {
+  position: absolute;
+  left: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--color-text-faint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s ease;
+  z-index: 2;
+}
+
+.clockBtn:hover,
+.clockBtnActive {
+  background: var(--color-accent-muted);
+  color: var(--color-accent);
+}
+
+.input {
+  width: 100%;
+  height: 40px;
+  padding: 0 32px 0 38px;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  outline: none;
+  cursor: text;
+  transition: border-color var(--duration-fast) var(--ease),
+              box-shadow var(--duration-fast) var(--ease);
+}
+
+.input:hover {
+  border-color: var(--color-border-hover);
+}
+
+.input:focus,
+.inputActive {
+  border-color: var(--color-accent) !important;
+  box-shadow: 0 0 0 3px var(--color-accent-muted) !important;
+}
+
+.inputError {
+  border-color: var(--color-overdue) !important;
+}
+
+.clearBtn {
+  position: absolute;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s ease;
+  z-index: 2;
+}
+
+.clearBtn:hover {
+  background: var(--color-border);
+  color: var(--color-text);
+}
+
+/* 2-Column Scroll Dropdown (Portal fixed, avoids modal clipping) */
+.dropdown {
+  position: fixed;
+  width: 190px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.22), 0 2px 8px rgba(15, 23, 42, 0.08);
+  z-index: 1000005;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: dropdownIn 0.15s var(--ease);
+}
+
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.columnsHeader {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-border);
+  padding: 6px 0;
+  text-align: center;
+}
+
+.colHeaderTitle {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.columnsBody {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 180px;
+}
+
+.column + .column {
+  border-left: 1px solid var(--color-border);
+}
+
+.column {
+  height: 100%;
+  overflow-y: auto;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scroll-behavior: smooth;
+}
+
+.column::-webkit-scrollbar {
+  width: 4px;
+}
+
+.column::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+}
+
+.columnItem {
+  height: 30px;
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  width: 100%;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.columnItem:hover {
+  background: var(--color-surface-2);
+  color: var(--color-accent);
+}
+
+.columnItemActive {
+  background: var(--color-accent) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+}
+
+.dropdownFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background: var(--color-surface-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.footerBtn {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.footerBtn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.footerBtnDone {
+  background: var(--color-accent);
+  color: #ffffff;
+  border-color: var(--color-accent);
+}
+
+.footerBtnDone:hover {
+  background: var(--color-accent-hover);
+  color: #ffffff;
+}

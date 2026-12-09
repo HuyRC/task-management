@@ -1,0 +1,184 @@
+/* StatusBadgeDropdown.module.css */
+
+.badgeButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease);
+  user-select: none;
+  font-family: var(--font-sans);
+  background: transparent;
+  padding: 0;
+}
+
+.badgeButton:hover {
+  filter: brightness(1.1);
+  transform: translateY(-0.5px);
+}
+
+/* Progress Circle Variant */
+.progressButton {
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  line-height: 1;
+  transition: transform var(--duration-fast) var(--ease), filter var(--duration-fast) var(--ease);
+}
+
+.progressButton:hover {
+  transform: scale(1.15);
+  filter: brightness(1.15);
+}
+
+.progressButtonSm {
+  width: 14px;
+  height: 14px;
+}
+
+.progressButtonMd {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+}
+
+.sizeMd {
+  padding: 2.5px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 9999px;
+  line-height: 1.3;
+}
+
+.sizeSm {
+  padding: 1px 5px;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 4px;
+  line-height: 13px;
+}
+
+.caret {
+  display: inline-block;
+  font-size: 9px;
+  opacity: 0.7;
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.caretOpen {
+  transform: rotate(180deg);
+}
+
+/* Portal Menu */
+.statusMenu {
+  position: fixed;
+  z-index: 9999;
+  min-width: 165px;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-md, 8px);
+  padding: 4px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.18), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: fadeIn 0.12s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.statusOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text, #1e293b);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  font-family: var(--font-sans);
+}
+
+.statusOption:hover {
+  background: var(--color-surface-2, #f1f5f9);
+}
+
+.statusOptionActive {
+  background: rgba(13, 148, 136, 0.08);
+  font-weight: 600;
+  color: var(--color-accent, #0d9488);
+}
+
+.optionDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.optionLabel {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.checkIcon {
+  color: var(--color-accent, #0d9488);
+  flex-shrink: 0;
+}
+
+.menuDivider {
+  height: 1px;
+  background: var(--color-border, #e2e8f0);
+  margin: 3px 0;
+}
+
+.deleteOption {
+  color: #dc2626 !important;
+}
+
+.deleteOption:hover {
+  background: rgba(239, 68, 68, 0.1) !important;
+}
+
+.deleteOptionConfirm {
+  background: rgba(239, 68, 68, 0.12) !important;
+  color: #dc2626 !important;
+  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+  font-weight: 600;
+  animation: pulseConfirm 0.15s ease-out;
+}
+
+.deleteOptionConfirm:hover {
+  background: rgba(239, 68, 68, 0.22) !important;
+  color: #b91c1c !important;
+}
+
+@keyframes pulseConfirm {
+  0% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

@@ -1,0 +1,147 @@
+/* SearchBar.module.css */
+
+.searchWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* Search icon on the left */
+.searchIcon {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-faint);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  transition: color var(--duration-base) var(--ease);
+  flex-shrink: 0;
+}
+
+.searchWrapper:focus-within .searchIcon {
+  color: var(--color-accent);
+}
+
+/* The input itself */
+.searchInput {
+  width: 100%;
+  padding: 10px var(--space-4) 10px calc(var(--space-3) + 20px + var(--space-2));
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  outline: none;
+  transition: border-color var(--duration-base) var(--ease),
+              box-shadow var(--duration-base) var(--ease),
+              background var(--duration-base) var(--ease);
+  /* reserve space for clear button */
+  padding-right: calc(var(--space-4) + 24px + var(--space-2));
+}
+
+.searchInput::placeholder {
+  color: var(--color-text-faint);
+}
+
+.searchInput:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-muted);
+  background: var(--color-surface);
+}
+
+/* Clear (×) button */
+.clearBtn {
+  position: absolute;
+  right: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0;
+  line-height: 1;
+  transition: background var(--duration-fast) var(--ease),
+              color var(--duration-fast) var(--ease),
+              transform var(--duration-fast) var(--ease),
+              opacity var(--duration-fast) var(--ease);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.clearBtn.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.clearBtn:hover {
+  background: var(--color-accent);
+  color: #fff;
+  transform: translateY(-50%) scale(1.1);
+}
+
+/* Spinner indicator for debounce "thinking" */
+.searchSpinner {
+  position: absolute;
+  right: calc(var(--space-3) + 24px + var(--space-2));
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease);
+  pointer-events: none;
+}
+
+.searchSpinner.visible {
+  opacity: 1;
+}
+
+@keyframes spin {
+  to { transform: translateY(-50%) rotate(360deg); }
+}
+
+/* Result count chip */
+.resultChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 3px var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  background: var(--color-accent-muted);
+  color: var(--color-accent);
+  border: 1px solid rgba(13, 148, 136, 0.18);
+  white-space: nowrap;
+  animation: chipIn 0.18s var(--ease) both;
+  flex-shrink: 0;
+}
+
+@keyframes chipIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Wrapper row that includes the input + chip */
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}

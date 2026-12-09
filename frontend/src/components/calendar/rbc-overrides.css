@@ -1,0 +1,319 @@
+/*
+ * These overrides are global because react-big-calendar adds its own
+ * class names to the DOM.
+ */
+
+/* Calendar root */
+.rbc-calendar {
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Month view */
+.rbc-month-view {
+  border: 1.5px solid var(--color-border) !important;
+  border-radius: 14px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  flex: 1;
+  min-height: 0;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.rbc-month-header {
+  position: sticky;
+  top: 0;
+  z-index: 10 !important;
+  background: var(--color-surface) !important;
+  flex-shrink: 0;
+}
+
+.rbc-month-header {
+  flex-shrink: 0;
+}
+
+.rbc-header {
+  background: var(--color-surface-2) !important;
+  border-bottom: 1.5px solid var(--color-border) !important;
+  padding: 6px 4px !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  color: var(--color-text-muted) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+}
+
+.rbc-header + .rbc-header {
+  border-left: 1.5px solid var(--color-border) !important;
+}
+
+.rbc-month-row {
+  border-top: 1.5px solid var(--color-border) !important;
+  min-height: var(--cal-month-row-min-height, 82px) !important;
+  flex: 1 0 auto !important;
+  overflow: hidden !important;
+}
+
+.rbc-day-bg + .rbc-day-bg {
+  border-left: 1.5px solid var(--color-border) !important;
+}
+
+.rbc-day-bg {
+  background: var(--color-surface) !important;
+  transition: background 120ms ease;
+}
+
+.rbc-off-range-bg {
+  background: var(--color-surface-2) !important;
+}
+
+.rbc-today {
+  background: rgba(13, 148, 136, 0.06) !important;
+}
+
+.rbc-date-cell {
+  padding: 2px 6px !important;
+  font-size: 11px !important;
+  color: var(--color-text-muted) !important;
+  font-weight: 600 !important;
+}
+
+.rbc-date-cell.rbc-now a,
+.rbc-date-cell.rbc-now button {
+  background: var(--color-accent) !important;
+  color: #fff !important;
+  border-radius: 50% !important;
+  width: 22px !important;
+  height: 22px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-weight: 700 !important;
+}
+
+/* Events in Month & All-Day Header */
+.rbc-month-view .rbc-event,
+.rbc-time-header .rbc-event,
+.rbc-allday-cell .rbc-event {
+  /* Keep borders and backgrounds overridable by eventPropGetter. */
+  padding: 0 !important;
+  margin-top: 1px !important;
+  height: 22px !important;
+  box-sizing: border-box !important;
+}
+
+/* Events in Time Grid (Week View Time Slots) */
+.rbc-time-content .rbc-event {
+  padding: 0 4px !important;
+  box-sizing: border-box !important;
+}
+
+.rbc-event:focus,
+.rbc-event:focus-visible {
+  outline: none !important;
+}
+
+.rbc-month-view .rbc-event-content,
+.rbc-time-header .rbc-event-content {
+  font-size: 13px !important;
+  overflow: hidden;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.rbc-time-content .rbc-event-content {
+  font-size: 13px !important;
+  overflow: hidden;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* Hide the built-in time label because EventComponent renders it. */
+.rbc-time-content .rbc-event-label {
+  display: none !important;
+}
+
+.rbc-row-segment {
+  padding: 0 3px 0 3px !important;
+}
+
+/* Overflow button */
+.rbc-show-more {
+  font-size: 11px !important;
+  color: var(--color-accent) !important;
+  font-weight: 600 !important;
+  padding: 1px 6px !important;
+  line-height: 1.2 !important;
+  background: var(--color-accent-muted) !important;
+  border: 1px solid rgba(13, 148, 136, 0.25) !important;
+  border-radius: 6px !important;
+  margin: 2px 3px !important;
+  display: inline-block !important;
+  transition: all 150ms ease !important;
+}
+
+.rbc-show-more:hover {
+  background: var(--color-accent) !important;
+  color: #ffffff !important;
+}
+
+/* Overflow popover */
+.rbc-overlay {
+  background: var(--color-surface) !important;
+  border: 1.5px solid var(--color-border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15) !important;
+  padding: 10px 12px !important;
+  z-index: 100 !important;
+  min-width: 200px !important;
+  max-height: 280px !important;
+  overflow-y: auto !important;
+}
+
+.rbc-overlay-header {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--color-text) !important;
+  border-bottom: 1.5px solid var(--color-border) !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 8px !important;
+  text-transform: capitalize !important;
+}
+
+/* Week view */
+.rbc-time-view {
+  border: 1.5px solid var(--color-border) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+}
+
+.rbc-time-header {
+  border-bottom: 1.5px solid var(--color-border) !important;
+}
+
+.rbc-time-header-content {
+  border-left: 1.5px solid var(--color-border) !important;
+}
+
+.rbc-time-content {
+  border-top: none !important;
+}
+
+.rbc-timeslot-group {
+  border-bottom: 1px solid var(--color-border) !important;
+  min-height: 48px !important;
+}
+
+.rbc-time-slot {
+  border-top: 1px solid rgba(226, 229, 239, 0.4) !important;
+}
+
+.rbc-label {
+  font-size: 11px !important;
+  color: var(--color-text-faint) !important;
+  padding: 0 8px !important;
+}
+
+.rbc-current-time-indicator {
+  background: var(--color-accent) !important;
+  height: 2px !important;
+}
+
+/* Agenda view */
+.rbc-agenda-view {
+  border: 1.5px solid var(--color-border) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  background: var(--color-surface) !important;
+}
+
+.rbc-agenda-view table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.rbc-agenda-table {
+  font-size: 13px !important;
+}
+
+.rbc-agenda-table tbody > tr {
+  background: transparent !important;
+  transition: background 120ms ease;
+}
+
+.rbc-agenda-table tbody > tr:hover {
+  background: rgba(0, 0, 0, 0.02) !important;
+}
+
+.rbc-agenda-date-cell,
+.rbc-agenda-time-cell,
+.rbc-agenda-event-cell {
+  padding: 8px 14px !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  color: var(--color-text) !important;
+  vertical-align: middle;
+}
+
+.rbc-agenda-date-cell {
+  font-weight: 600 !important;
+  color: var(--color-text) !important;
+  background: var(--color-surface-2) !important;
+  white-space: nowrap !important;
+  border-right: 1px solid var(--color-border) !important;
+}
+
+.rbc-agenda-time-cell {
+  color: var(--color-text-muted) !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+  border-right: 1px solid var(--color-border) !important;
+}
+
+.rbc-agenda-event-cell {
+  padding: 6px 12px !important;
+  background: transparent !important;
+}
+
+.rbc-agenda-empty {
+  padding: 48px !important;
+  text-align: center !important;
+  color: var(--color-text-muted) !important;
+  font-size: 13px !important;
+}
+
+/* Popup ("+N more") */
+.rbc-overlay {
+  background: var(--color-surface) !important;
+  border: 1.5px solid var(--color-border) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12) !important;
+  padding: 8px !important;
+  z-index: 100;
+}
+
+.rbc-overlay-header {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: var(--color-text-muted) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  padding-bottom: 6px !important;
+  margin-bottom: 6px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Selected slot */
+.rbc-slot-selection {
+  background: rgba(13, 148, 136, 0.15) !important;
+  color: var(--color-accent) !important;
+}
+
+/* Toolbar built-in (hidden, replaced by CustomToolbar) */
+.rbc-toolbar {
+  display: none !important;
+}

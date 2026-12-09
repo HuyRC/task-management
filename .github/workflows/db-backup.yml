@@ -1,0 +1,76 @@
+name: Automated Encrypted DB Backup (Neon PostgreSQL)
+
+# Repository secrets required by this workflow:
+#   NEON_DATABASE_URL: Neon PostgreSQL connection string.
+#   BACKUP_PASSPHRASE: Passphrase for GPG encryption.
+#
+# To decrypt a downloaded artifact locally:
+#   gpg --decrypt neon-backup-YYYY-MM-DD.sql.gz.gpg | gunzip > restore.sql
+
+on:
+  schedule:
+    # Runs daily at 19:00 UTC (02:00 the next day in UTC+07:00).
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Dump, Encrypt & Archive Neon DB
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Validate required secrets
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$NEON_DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Missing NEON_DATABASE_URL or BACKUP_PASSPHRASE secret."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL 17 client & GPG
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq curl ca-certificates gnupg lsb-release
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc --fail https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Dump & compress Neon PostgreSQL database
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          DATE_TAG=$(date -u +"%Y-%m-%d_%H%M")
+          echo "DATE_TAG=$DATE_TAG" >> "$GITHUB_ENV"
+          pg_dump "$NEON_DATABASE_URL" --no-owner --no-privileges --format=plain | gzip -9 > "neon-backup-${DATE_TAG}.sql.gz"
+
+      - name: Encrypt backup with AES-256 (GPG) & generate SHA-256
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          PLAIN_FILE="neon-backup-${DATE_TAG}.sql.gz"
+          ENC_FILE="${PLAIN_FILE}.gpg"
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --passphrase-fd 0 --symmetric --cipher-algo AES256 -o "$ENC_FILE" "$PLAIN_FILE"
+          rm -f "$PLAIN_FILE"
+          sha256sum "$ENC_FILE" > "${ENC_FILE}.sha256"
+
+      - name: Upload encrypted backup artifact (30-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-db-backup-${{ env.DATE_TAG }}
+          path: |
+            neon-backup-${{ env.DATE_TAG }}.sql.gz.gpg
+            neon-backup-${{ env.DATE_TAG }}.sql.gz.gpg.sha256
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Cleanup temporary files
+        if: always()
+        run: rm -f neon-backup-*.sql.gz neon-backup-*.sql.gz.gpg neon-backup-*.sha256

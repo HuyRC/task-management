@@ -1,0 +1,34 @@
+# Local environment settings and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Dependencies and generated build files
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Local context and project notes
+/context/
+/docs/
+/AGENTS.md
+/deploy-edge-functions.ps1
+/PROJECT_FEATURES.md
+
+# Supabase CLI state and legacy Edge Functions
+/supabase/.temp/
+/supabase/functions/
+
+# Local backend benchmark
+/backend/test_speed.cjs
+
+# Legacy Supabase database scripts kept for local reference
+/database/schema.sql
+/database/rpc_task_functions.sql
+/database/m001_projects_schema.sql
+/database/m002_tasks_time_columns.sql
+/database/m003_attachments.sql
+/database/m004_notifications.sql
+/database/m005_recurring_tasks.sql
