@@ -324,7 +324,7 @@ export default function TaskList({
     return (
       <div className={styles.emptyState}>
         <div className={styles.emptyStateIcon}>⚠️</div>
-        <p className={styles.emptyStateTitle}>Không tải được dữ liệu</p>
+        <p className={styles.emptyStateTitle}>{t('task_list.load_error')}</p>
       </div>
     );
   }
@@ -333,8 +333,8 @@ export default function TaskList({
     return (
       <div className={styles.emptyState}>
         <div className={styles.emptyStateIcon}>✦</div>
-        <p className={styles.emptyStateTitle}>Chưa có task nào</p>
-        <p className={styles.emptyStateSub}>Bấm "Tạo Task" để bắt đầu!</p>
+        <p className={styles.emptyStateTitle}>{t('task_list.empty_title')}</p>
+        <p className={styles.emptyStateSub}>{t('task_list.empty_hint')}</p>
       </div>
     );
   }
@@ -350,9 +350,9 @@ export default function TaskList({
     return (
       <div className={styles.emptyState}>
         <div className={styles.emptyStateIcon}>🔍</div>
-        <p className={styles.emptyStateTitle}>Không tìm thấy kết quả</p>
+        <p className={styles.emptyStateTitle}>{t('task_list.no_results')}</p>
         <p className={styles.emptyStateSub}>
-          Thử thay đổi hoặc xoá bớt bộ lọc
+          {t('task_list.adjust_filters')}
         </p>
       </div>
     );

@@ -23,20 +23,20 @@ export const globalApiLimiter = rateLimit({
   message: rateLimitMessage('Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút.'),
 });
 
-/** AI endpoints per-minute limiter: 15 requests per minute per authenticated user. */
+/** AI endpoints per-minute limiter: 20 requests per minute per authenticated user. */
 export const aiMinuteLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 15,
+  limit: 20,
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: getUserKey,
   message: rateLimitMessage('Bạn đã dùng tính năng AI quá nhanh. Vui lòng đợi 1 phút rồi thử lại.'),
 });
 
-/** AI endpoints hourly limiter: 60 requests per hour per authenticated user. */
+/** AI endpoints hourly limiter: 80 requests per hour per authenticated user. */
 export const aiHourlyLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  limit: 60,
+  limit: 80,
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: getUserKey,

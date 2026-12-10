@@ -112,6 +112,13 @@
     "show_no_date": "Không có ngày",
     "showing": "Đang hiện {{count}}"
   },
+  "task_list": {
+    "load_error": "Không tải được dữ liệu",
+    "empty_title": "Chưa có task nào",
+    "empty_hint": "Bấm \"Tạo Task\" để bắt đầu!",
+    "no_results": "Không tìm thấy kết quả",
+    "adjust_filters": "Thử thay đổi hoặc xoá bớt bộ lọc"
+  },
   "status": {
     "todo": "Cần làm",
     "in_progress": "Đang thực hiện",

@@ -112,6 +112,13 @@
     "show_no_date": "No Date",
     "showing": "Showing {{count}}"
   },
+  "task_list": {
+    "load_error": "Could not load tasks",
+    "empty_title": "No tasks yet",
+    "empty_hint": "Click \"Create Task\" to get started!",
+    "no_results": "No results found",
+    "adjust_filters": "Try changing or removing some filters"
+  },
   "status": {
     "todo": "To Do",
     "in_progress": "In Progress",
