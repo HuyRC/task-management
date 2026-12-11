@@ -1,12 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { useMobileViewport } from '../../../hooks/useMobileViewport';
 import QuickAiTaskBar from './QuickAiTaskBar';
 import type { Project, Tag } from '../../../types';
 import type { ParsedQuickTask } from '../../../api/ai';
 import styles from './QuickAiModal.module.css';
-
-const MOBILE_QUERY = '(max-width: 768px)';
 
 interface QuickAiModalProps {
   isOpen: boolean;
@@ -26,14 +25,7 @@ export default function QuickAiModal({
   const { t } = useTranslation();
   const modalRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_QUERY).matches);
-
-  useEffect(() => {
-    const media = window.matchMedia(MOBILE_QUERY);
-    const update = () => setIsMobile(media.matches);
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
+  const isMobile = useMobileViewport();
 
   useEffect(() => {
     if (!isOpen) return;

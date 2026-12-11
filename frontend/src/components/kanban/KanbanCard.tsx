@@ -12,9 +12,10 @@ interface KanbanCardProps {
   task: Task;
   onEdit: (task: Task) => void;
   isOverlay?: boolean;
+  isMobile: boolean;
 }
 
-export default function KanbanCard({ task, onEdit, isOverlay = false }: KanbanCardProps) {
+export default function KanbanCard({ task, onEdit, isOverlay = false, isMobile }: KanbanCardProps) {
   const { t } = useTranslation();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const deleteTask = useDeleteTask();
@@ -28,6 +29,7 @@ export default function KanbanCard({ task, onEdit, isOverlay = false }: KanbanCa
     attributes,
     listeners,
     setNodeRef,
+    setActivatorNodeRef,
     transform,
     transition,
     isDragging,
@@ -82,10 +84,11 @@ export default function KanbanCard({ task, onEdit, isOverlay = false }: KanbanCa
     <div
       ref={setNodeRef}
       style={style}
-      {...attributes}
-      {...listeners}
+      {...(!isMobile && !isOverlay ? attributes : {})}
+      {...(!isMobile && !isOverlay ? listeners : {})}
       className={`
         ${styles.kanbanCard}
+        ${isMobile ? styles.touchCard : ''}
         ${isDragging ? styles.kanbanCardDragging : ''}
         ${isOverlay ? styles.kanbanCardOverlay : ''}
         ${task.status === 'completed' ? styles.cardCompleted : ''}
@@ -100,6 +103,25 @@ export default function KanbanCard({ task, onEdit, isOverlay = false }: KanbanCa
       <div className={styles.cardHeader}>
         <h4 className={styles.cardTitle}>{task.title}</h4>
         <div className={`${styles.cardActions} ${confirmDelete ? styles.cardActionsVisible : ''}`} onClick={(e) => e.stopPropagation()}>
+          {isMobile && !isOverlay && (
+            <button
+              type="button"
+              ref={setActivatorNodeRef}
+              {...attributes}
+              {...listeners}
+              className={`${styles.actionBtn} ${styles.dragHandle}`}
+              aria-label={t('kanban.drag_task', { title: task.title })}
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <circle cx="6" cy="4" r="1" />
+                <circle cx="10" cy="4" r="1" />
+                <circle cx="6" cy="8" r="1" />
+                <circle cx="10" cy="8" r="1" />
+                <circle cx="6" cy="12" r="1" />
+                <circle cx="10" cy="12" r="1" />
+              </svg>
+            </button>
+          )}
           <button
             type="button"
             className={`${styles.actionBtn} ${styles.editBtn}`}

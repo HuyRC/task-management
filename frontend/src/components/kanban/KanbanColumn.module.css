@@ -171,3 +171,62 @@
   color: var(--color-accent);
   border-style: solid;
 }
+
+@media (max-width: 768px) {
+  .kanbanColumn {
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    border-radius: var(--radius-lg);
+  }
+
+  .columnHeader {
+    min-height: 34px;
+    gap: 2px;
+    padding: 2px 4px 2px 6px;
+  }
+
+  .headerLeft {
+    min-width: 0;
+    gap: 4px;
+  }
+
+  .statusIndicator {
+    width: 6px;
+    height: 6px;
+  }
+
+  .columnTitle {
+    font-size: var(--text-xs);
+    line-height: 1.2;
+  }
+
+  .countBadge {
+    padding-inline: 4px;
+  }
+
+  .addBtnHeader {
+    flex: none;
+  }
+
+  .cardList {
+    min-height: 0;
+    gap: 4px;
+    padding: 4px;
+    overscroll-behavior-y: contain;
+  }
+
+  .cardList > * {
+    flex-shrink: 0;
+  }
+
+  .emptyDropZone {
+    gap: 4px;
+    margin: 0;
+    padding: 4px;
+  }
+
+  .columnFooter {
+    display: none;
+  }
+}

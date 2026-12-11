@@ -6,6 +6,7 @@ import { useTasks, useTags } from '../hooks/useTasks';
 import { useProjects } from '../hooks/useProjects';
 import { useTaskFilters, type DueFilter } from '../hooks/useTaskFilters';
 import { useGuideView } from '../hooks/useGuideView';
+import { useMobileViewport } from '../hooks/useMobileViewport';
 import { SlidingPillTrack } from '../components/common/SlidingPillTrack';
 import TaskList from '../components/tasks/TaskList';
 import TaskForm from '../components/tasks/TaskForm';
@@ -35,7 +36,6 @@ function ViewLoader() {
 }
 
 type ViewMode = 'list' | 'kanban' | 'calendar';
-const MOBILE_TASKS_QUERY = '(max-width: 768px)';
 
 /** Normalise string for case-insensitive, accent-insensitive search */
 function normalise(str: string) {
@@ -100,20 +100,12 @@ export default function TasksPage() {
   const unreadCount = useUnreadNotificationCount();
 
   const [viewMode, setViewMode] = useState<ViewMode>(() => getDefaultTasksView());
-  const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_TASKS_QUERY).matches);
+  const isMobile = useMobileViewport();
   const [navigationOpen, setNavigationOpen] = useState(false);
   const navigationTriggerRef = useRef<HTMLButtonElement>(null);
   const navigationCloseRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    const media = window.matchMedia(MOBILE_TASKS_QUERY);
-    const onChange = () => {
-      setIsMobile(media.matches);
-      setNavigationOpen(false);
-    };
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, []);
+  if (!isMobile && navigationOpen) setNavigationOpen(false);
 
   useEffect(() => {
     if (navigationOpen) navigationCloseRef.current?.focus();
@@ -796,6 +788,7 @@ export default function TasksPage() {
               <CalendarView
                 tasks={tasks}
                 onEditTask={openEdit}
+                isMobile={isMobile}
                 onCreateFromSlot={(slot) => {
                   setEditingTask(undefined);
                   setCreatingStatus('todo');

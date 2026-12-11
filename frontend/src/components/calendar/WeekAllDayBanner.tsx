@@ -16,6 +16,7 @@ interface WeekAllDayBannerProps {
   inspectedDate: Date | null;
   isDark: boolean;
   isEn: boolean;
+  isMobile: boolean;
   onSelectDay: (date: Date) => void;
   onToggleInspectDate: (date: Date) => void;
   onEditTask: (task: Task) => void;
@@ -29,6 +30,7 @@ export const WeekAllDayBanner = memo(function WeekAllDayBanner({
   inspectedDate,
   isDark,
   isEn,
+  isMobile,
   onSelectDay,
   onToggleInspectDate,
   onEditTask,
@@ -58,7 +60,12 @@ export const WeekAllDayBanner = memo(function WeekAllDayBanner({
                 } ${isTodayCol ? styles.weekHeaderToday : ''}`}
                 onClick={() => onSelectDay(date)}
               >
-                {format(date, 'dd EEE', { locale: currentLocale })}
+                {isMobile ? (
+                  <>
+                    <span>{format(date, 'EEE', { locale: currentLocale })}</span>
+                    <strong>{format(date, 'dd')}</strong>
+                  </>
+                ) : format(date, 'dd EEE', { locale: currentLocale })}
               </button>
             );
           })}
@@ -88,9 +95,9 @@ export const WeekAllDayBanner = memo(function WeekAllDayBanner({
                     ...getTaskCardInlineStyle(barStyle, priority, status),
                     gridColumn: `${startCol + 1} / span ${span}`,
                     gridRow: row + 1,
-                    marginLeft: continuesPrior ? 0 : '3px',
-                    marginRight: continuesAfter ? 0 : '3px',
-                    borderLeft: continuesPrior ? 'none' : `3px solid ${barStyle.dot}`,
+                    marginLeft: continuesPrior ? 0 : isMobile ? 1 : 3,
+                    marginRight: continuesAfter ? 0 : isMobile ? 1 : 3,
+                    borderLeft: continuesPrior ? 'none' : `${isMobile ? 2 : 3}px solid ${barStyle.dot}`,
                     borderTopLeftRadius: continuesPrior ? 0 : '4px',
                     borderBottomLeftRadius: continuesPrior ? 0 : '4px',
                     borderTopRightRadius: continuesAfter ? 0 : '4px',
@@ -141,8 +148,9 @@ export const WeekAllDayBanner = memo(function WeekAllDayBanner({
                       isSelected ? styles.weekAllDayMoreBtnActive : ''
                     }`}
                     onClick={() => onToggleInspectDate(date)}
+                    aria-label={t('calendar.show_more', { count: extraCount })}
                   >
-                    {isEn ? `+${extraCount} more` : `+${extraCount} việc`}
+                    {isMobile ? `+${extraCount}` : isEn ? `+${extraCount} more` : `+${extraCount} việc`}
                   </button>
                 </div>
               );

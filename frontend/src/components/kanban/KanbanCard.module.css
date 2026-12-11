@@ -26,6 +26,16 @@
   cursor: grabbing;
 }
 
+.touchCard {
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.dragHandle {
+  cursor: grab;
+  touch-action: none;
+}
+
 .kanbanCardDragging {
   opacity: 0.35;
   border-style: dashed;
@@ -183,4 +193,50 @@
 .metaDone {
   color: #059669;
   font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .kanbanCard {
+    gap: 4px;
+    padding: 6px;
+    border-radius: var(--radius-md);
+  }
+
+  .cardHeader {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .cardTitle {
+    min-width: 0;
+    font-size: var(--text-xs);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .cardActions {
+    max-width: 100%;
+    opacity: 1;
+  }
+
+  .cardDesc {
+    -webkit-line-clamp: 1;
+  }
+
+  .tagBadge {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cardMeta {
+    gap: 4px;
+    margin-top: 0;
+    padding-top: 4px;
+  }
 }

@@ -52,8 +52,6 @@
 
 .rbc-month-row {
   border-top: 1.5px solid var(--color-border) !important;
-  min-height: var(--cal-month-row-min-height, 82px) !important;
-  flex: 1 0 auto !important;
   overflow: hidden !important;
 }
 

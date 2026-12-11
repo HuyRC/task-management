@@ -705,7 +705,7 @@
   display: none;
 }
 
-/* Keep this breakpoint in sync with MOBILE_TASKS_QUERY in TasksPage.tsx. */
+/* Keep this breakpoint in sync with useMobileViewport. */
 @media (max-width: 768px) {
   .tasksPage {
     height: 100dvh;

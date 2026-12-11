@@ -35,6 +35,13 @@ export default function KanbanDateFilter({
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'vi' ? 'vi-VN' : 'en-US';
   const label = buildLabel(scope, range, locale);
+  const startDate = new Date(range.start + 'T12:00:00');
+  const endDate = new Date(range.end + 'T12:00:00');
+  const shortStart = startDate.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
+  const shortEnd = endDate.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: '2-digit' });
+  const compactLabel = scope === 'week'
+    ? `${shortStart} – ${shortEnd}`
+    : startDate.toLocaleDateString(locale, { month: '2-digit', year: 'numeric' });
 
   return (
     <div className={styles.dateFilterBar}>
@@ -44,17 +51,19 @@ export default function KanbanDateFilter({
           type="button"
           className={`${styles.scopeBtn} ${scope === 'week' ? styles.scopeBtnActive : ''}`}
           onClick={() => { onScopeChange('week'); onOffsetChange(0); }}
+          aria-pressed={scope === 'week'}
           title="Xem theo tuần"
         >
-          📅 {t('calendar.week')}
+          <span className={styles.scopeIcon} aria-hidden="true">📅 </span>{t('calendar.week')}
         </button>
         <button
           type="button"
           className={`${styles.scopeBtn} ${scope === 'month' ? styles.scopeBtnActive : ''}`}
           onClick={() => { onScopeChange('month'); onOffsetChange(0); }}
+          aria-pressed={scope === 'month'}
           title="Xem theo tháng"
         >
-          📆 {t('calendar.month')}
+          <span className={styles.scopeIcon} aria-hidden="true">📆 </span>{t('calendar.month')}
         </button>
       </div>
 
@@ -68,7 +77,10 @@ export default function KanbanDateFilter({
         >
           ‹
         </button>
-        <span className={styles.navLabel}>{label}</span>
+        <span className={styles.navLabel} title={label}>
+          <span className={styles.fullLabel}>{label}</span>
+          <span className={styles.compactLabel}>{compactLabel}</span>
+        </span>
         <button
           type="button"
           className={styles.navBtn}
@@ -84,9 +96,12 @@ export default function KanbanDateFilter({
         <button
           type="button"
           className={styles.todayBtn}
+          aria-label={t('calendar.today')}
+          title={t('calendar.today')}
           onClick={() => onOffsetChange(0)}
         >
-          {t('calendar.today')}
+          <span className={styles.fullLabel}>{t('calendar.today')}</span>
+          <span className={styles.compactLabel} aria-hidden="true">↺</span>
         </button>
       )}
 

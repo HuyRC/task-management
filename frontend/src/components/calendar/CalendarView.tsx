@@ -1,15 +1,12 @@
-import { useState, useCallback, useMemo, useRef, useEffect, type CSSProperties } from 'react';
+import { useState, useCallback, useMemo, useRef, useEffect, useId, type CSSProperties } from 'react';
 import { Calendar, type Components, type View, type ViewsProps } from 'react-big-calendar';
 import { useTranslation } from 'react-i18next';
 import {
   format,
-  startOfWeek,
   startOfDay,
   endOfDay,
   startOfMonth,
   endOfMonth,
-  addDays,
-  differenceInCalendarDays,
   isSameDay,
   isSameMonth,
 } from 'date-fns';
@@ -19,7 +16,7 @@ import { useThemeStore } from '../../store/themeStore';
 import { useUpdateTask, useDeleteTask } from '../../hooks/useTasks';
 import { useGuideView } from '../../hooks/useGuideView';
 import { toast } from '../../store/toastStore';
-import { DayBannerContext, CalendarActionsContext } from './CalendarContext';
+import { DayBannerContext, CalendarActionsContext, CalendarToolbarContext } from './CalendarContext';
 import {
   EventComponent,
   CustomAgendaView,
@@ -28,19 +25,24 @@ import {
 import { DayAllDayBanner } from './DayAllDayBanner';
 import { WeekAllDayBanner } from './WeekAllDayBanner';
 import { CalendarSidebar, type MonthStats } from './CalendarSidebar';
+import { CalendarMobileSidebar } from './CalendarMobileSidebar';
 import {
   type CalendarEvent,
   type CalendarViewType,
   type CalendarSlotSelection,
   type WeekAllDayLayout,
-  type WeekAllDaySegment,
   STATUS_ORDER,
   PRIORITY_ORDER,
   localizer,
-  MONTH_ROW_MIN_HEIGHT,
-  computeMonthWeekHeights,
+  MOBILE_MONTH_EVENT_HEIGHT,
+  buildMonthGridEvents,
+  buildWeekAllDayLayout,
+  groupCalendarEventsByDay,
   getTaskBarStyle,
   getTaskCardInlineStyle,
+  getMobileWeekDayWidth,
+  getMobileWeekTimedLanes,
+  layoutMobileWeekTimedEvents,
   toCalendarEvent,
 } from './calendarUtils';
 // Base react-big-calendar styles followed by design system overrides
@@ -54,7 +56,10 @@ interface CalendarViewProps {
   tasks: Task[];
   onEditTask: (task: Task) => void;
   onCreateFromSlot?: (slot: CalendarSlotSelection) => void;
+  isMobile: boolean;
 }
+
+type SidebarMode = 'filters' | 'day';
 
 const CALENDAR_COMPONENTS: Components<CalendarEvent, object> = {
   event: EventComponent as Components<CalendarEvent, object>['event'],
@@ -75,7 +80,7 @@ const EMPTY_WEEK_LAYOUT: WeekAllDayLayout = {
   rowCount: 0,
 };
 
-export default function CalendarView({ tasks, onEditTask, onCreateFromSlot }: CalendarViewProps) {
+export default function CalendarView({ tasks, onEditTask, onCreateFromSlot, isMobile }: CalendarViewProps) {
   const { t, i18n } = useTranslation();
   const { resolvedTheme } = useThemeStore();
   const isDark = resolvedTheme === 'dark';
@@ -88,13 +93,60 @@ export default function CalendarView({ tasks, onEditTask, onCreateFromSlot }: Ca
   const [statusFilter, setStatusFilter] = useState<TaskStatus | null>(null);
   const [inspectedDate, setInspectedDate] = useState<Date | null>(null);
   const [dayAllDayExpanded, setDayAllDayExpanded] = useState(false);
+  const [sidebarMode, setSidebarMode] = useState<SidebarMode | null>(null);
+  const [isSidebarClosing, setIsSidebarClosing] = useState(false);
+  const [mobileWeekToolbar, setMobileWeekToolbar] = useState<HTMLDivElement | null>(null);
+  const isMobileWeek = isMobile && currentView === 'week';
 
   const today = useMemo(() => new Date(), []);
+  const sidebarId = useId();
+  const sidebarRef = useRef<HTMLDialogElement>(null);
+  const sidebarTriggerRef = useRef<HTMLButtonElement>(null);
   const calendarContainerRef = useRef<HTMLDivElement>(null);
-  const isSyntheticResizeRef = useRef(false);
   const lastCenteredMonthRef = useRef<string | null>(null);
   const suppressSlotRef = useRef(false);
   const suppressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const attachMobileSidebar = useCallback((dialog: HTMLDialogElement | null) => {
+    sidebarRef.current = dialog;
+    if (!dialog) {
+      setSidebarMode(null);
+      setIsSidebarClosing(false);
+    }
+  }, []);
+
+  const positionMobileSidebar = useCallback(() => {
+    const sidebar = sidebarRef.current;
+    const trigger = sidebarTriggerRef.current;
+    if (sidebar && trigger) {
+      const top = Math.ceil(trigger.getBoundingClientRect().bottom);
+      sidebar.style.setProperty('--calendar-sidebar-top', `${top}px`);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isMobile || sidebarMode === null) return;
+    window.addEventListener('resize', positionMobileSidebar);
+    return () => window.removeEventListener('resize', positionMobileSidebar);
+  }, [isMobile, sidebarMode, positionMobileSidebar]);
+
+  const openMobileSidebar = useCallback((mode: SidebarMode) => {
+    const sidebar = sidebarRef.current;
+    if (!sidebar) return;
+    positionMobileSidebar();
+    setIsSidebarClosing(false);
+    setSidebarMode(mode);
+    if (!sidebar.open) sidebar.showModal();
+  }, [positionMobileSidebar]);
+
+  const finishClosingMobileSidebar = useCallback(() => {
+    sidebarRef.current?.close();
+    setIsSidebarClosing(false);
+    setSidebarMode(null);
+    setInspectedDate(null);
+  }, []);
+
+  const closeMobileSidebar = () => setIsSidebarClosing(true);
 
   useEffect(() => {
     return () => {
@@ -158,79 +210,68 @@ export default function CalendarView({ tasks, onEditTask, onCreateFromSlot }: Ca
   }, [events, statusFilter]);
 
   const gridEvents = useMemo<CalendarEvent[]>(() => {
+    if (currentView === 'month') return buildMonthGridEvents(currentDate, filteredEvents);
     if (currentView === 'week' || currentView === 'day') {
       return filteredEvents.filter((ev) => !ev.allDay);
     }
     return filteredEvents;
-  }, [currentView, filteredEvents]);
+  }, [currentDate, currentView, filteredEvents]);
 
-  const weekAllDayLayout = useMemo<WeekAllDayLayout>(() => {
-    if (currentView !== 'week') return EMPTY_WEEK_LAYOUT;
+  const weekAllDayLayout = useMemo(
+    () => currentView === 'week' ? buildWeekAllDayLayout(currentDate, filteredEvents) : EMPTY_WEEK_LAYOUT,
+    [currentView, currentDate, filteredEvents]
+  );
 
-    const wStart = startOfDay(startOfWeek(currentDate, { locale: vi }));
-    const wEnd = endOfDay(addDays(wStart, 6));
-    const days = Array.from({ length: 7 }, (_, i) => addDays(wStart, i));
+  const weekDays = weekAllDayLayout.days;
+  const mobileWeekDayWidths = useMemo(() => {
+    if (!isMobileWeek || weekDays.length === 0) return [];
+    return groupCalendarEventsByDay(filteredEvents, weekDays[0], weekDays[weekDays.length - 1]).map((dayEvents) => {
+      if (dayEvents.length === 0) return 0;
+      const { laneCount } = getMobileWeekTimedLanes(dayEvents.filter((event) => !event.allDay));
+      return getMobileWeekDayWidth(Math.max(1, laneCount));
+    });
+  }, [isMobileWeek, weekDays, filteredEvents]);
+  const expandedMobileDayCount = mobileWeekDayWidths.filter(Boolean).length;
+  const expandedMobileDayWidth = mobileWeekDayWidths.reduce((total, width) => total + width, 0);
+  const isExpandedMobileWeek = expandedMobileDayCount > 0;
+  useEffect(() => {
+    if (!isExpandedMobileWeek) return;
+    const calendar = calendarContainerRef.current?.querySelector<HTMLElement>('.rbc-calendar');
+    if (!calendar) return;
 
-    const allDayInWeek = filteredEvents
-      .filter((ev) => ev.allDay && ev.start <= wEnd && ev.end >= wStart)
-      .sort((a, b) => {
-        const spanA = differenceInCalendarDays(startOfDay(a.end), startOfDay(a.start));
-        const spanB = differenceInCalendarDays(startOfDay(b.end), startOfDay(b.start));
-        if (spanB !== spanA) return spanB - spanA;
-        return a.start.getTime() - b.start.getTime();
-      });
+    if (CSS.supports('(animation-timeline: --calendar-week-scroll) and (scroll-timeline-axis: inline)')) {
+      const updateScrollRange = () => {
+        calendar.style.setProperty('--calendar-week-scroll-range', `${calendar.scrollWidth - calendar.clientWidth}px`);
+      };
+      updateScrollRange();
+      const observer = new ResizeObserver(updateScrollRange);
+      observer.observe(calendar);
+      const timeView = calendar.querySelector('.rbc-time-view');
+      if (timeView) observer.observe(timeView);
 
-    const MAX_ROWS = 3;
-    const occupied = Array.from({ length: MAX_ROWS }, () => Array(7).fill(false));
-    const overflowByCol = Array(7).fill(0) as number[];
-    const segments: WeekAllDaySegment[] = [];
-    const wEndDayStart = startOfDay(wEnd);
-
-    for (const ev of allDayInWeek) {
-      const evStart = startOfDay(ev.start);
-      const evEnd = startOfDay(ev.end);
-      const startCol = Math.max(0, differenceInCalendarDays(evStart, wStart));
-      const endCol = Math.min(6, differenceInCalendarDays(evEnd, wStart));
-      const continuesPrior = evStart < wStart;
-      const continuesAfter = evEnd > wEndDayStart;
-
-      let placedRow = -1;
-      for (let r = 0; r < MAX_ROWS; r++) {
-        let free = true;
-        for (let c = startCol; c <= endCol; c++) {
-          if (occupied[r][c]) {
-            free = false;
-            break;
-          }
-        }
-        if (free) {
-          placedRow = r;
-          for (let c = startCol; c <= endCol; c++) {
-            occupied[r][c] = true;
-          }
-          break;
-        }
-      }
-
-      if (placedRow !== -1) {
-        segments.push({
-          ev,
-          row: placedRow,
-          startCol,
-          span: endCol - startCol + 1,
-          continuesPrior,
-          continuesAfter,
-        });
-      } else {
-        for (let c = startCol; c <= endCol; c++) {
-          overflowByCol[c] += 1;
-        }
-      }
+      return () => {
+        observer.disconnect();
+        calendar.style.removeProperty('--calendar-week-scroll-range');
+      };
     }
 
-    const rowCount = segments.reduce((max, s) => Math.max(max, s.row + 1), 0);
-    return { days, segments, overflowByCol, rowCount };
-  }, [currentView, currentDate, filteredEvents]);
+    // Older browsers still need to offset the gutter inside the vertical scroller.
+    const syncHourGutter = () => {
+      calendar.style.setProperty('--calendar-week-scroll-left', `${Math.max(0, calendar.scrollLeft)}px`);
+    };
+    syncHourGutter();
+    calendar.addEventListener('scroll', syncHourGutter, { passive: true });
+    return () => {
+      calendar.removeEventListener('scroll', syncHourGutter);
+      calendar.style.removeProperty('--calendar-week-scroll-left');
+    };
+  }, [isExpandedMobileWeek]);
+
+  const getMobileWeekDayProps = useCallback((date: Date) => {
+    const dayIndex = weekDays.findIndex((day) => isSameDay(day, date));
+    const width = mobileWeekDayWidths[dayIndex];
+    return width ? { style: { '--calendar-week-time-column-width': `${width}px` } as CSSProperties } : {};
+  }, [weekDays, mobileWeekDayWidths]);
 
   const dayAllDayEvents = useMemo<CalendarEvent[]>(() => {
     if (currentView !== 'day') return [];
@@ -271,86 +312,40 @@ export default function CalendarView({ tasks, onEditTask, onCreateFromSlot }: Ca
     return stats;
   }, [events, currentDate]);
 
-  // Compute per-week row heights: compact (82px) for weeks with <= 2 tasks/day, expanded (up to 5 tasks + "+N") only for busy weeks
-  const { monthRowMinHeight, weekRowHeights } = useMemo(() => {
-    if (currentView !== 'month') {
-      return { monthRowMinHeight: MONTH_ROW_MIN_HEIGHT, weekRowHeights: [] as number[] };
-    }
-    return computeMonthWeekHeights(currentDate, filteredEvents);
-  }, [currentView, currentDate, filteredEvents]);
-
-  // Measure RBC rowLimit using the tallest week, then apply individual per-week heights and center today's date once per month visit
+  // The week rows size themselves from the event chips. Scroll to today once per month visit.
   useEffect(() => {
     if (currentView !== 'month') {
       lastCenteredMonthRef.current = null;
       return;
     }
-    const container = calendarContainerRef.current;
-    if (!container) return;
+    if (!isSameMonth(currentDate, today)) {
+      lastCenteredMonthRef.current = null;
+      return;
+    }
+    const monthKey = format(currentDate, 'yyyy-MM');
+    if (lastCenteredMonthRef.current === monthKey) return;
 
-    const isExpandedMonth = monthRowMinHeight > MONTH_ROW_MIN_HEIGHT;
-    let outerRaf = 0;
-    let applyTimer: ReturnType<typeof setTimeout> | null = null;
-    let resizeDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+    const frame = requestAnimationFrame(() => {
+      const monthGrid = calendarContainerRef.current?.querySelector<HTMLElement>('.rbc-month-view');
+      const todayCell = monthGrid?.querySelector<HTMLElement>('.rbc-date-cell.rbc-now');
+      if (!monthGrid || !todayCell) return;
 
-    const measureAndApply = () => {
-      const rows = Array.from(
-        container.querySelectorAll<HTMLElement>('.rbc-month-view .rbc-month-row')
-      );
-      if (rows[0]) {
-        rows[0].style.setProperty('min-height', `${monthRowMinHeight}px`, 'important');
-        rows[0].style.setProperty('flex', '0 0 auto', 'important');
-      }
-
-      if (outerRaf) cancelAnimationFrame(outerRaf);
-      if (applyTimer) clearTimeout(applyTimer);
-
-      outerRaf = requestAnimationFrame(() => {
-        isSyntheticResizeRef.current = true;
-        window.dispatchEvent(new Event('resize'));
-        isSyntheticResizeRef.current = false;
-
-        applyTimer = setTimeout(() => {
-          const currentRows = Array.from(
-            container.querySelectorAll<HTMLElement>('.rbc-month-view .rbc-month-row')
-          );
-          currentRows.forEach((rowEl, idx) => {
-            const targetH = weekRowHeights[idx] ?? MONTH_ROW_MIN_HEIGHT;
-            rowEl.style.setProperty('min-height', `${targetH}px`, 'important');
-            rowEl.style.setProperty('flex', isExpandedMonth ? '0 0 auto' : '1 0 auto', 'important');
-          });
-
-          const monthKey = format(currentDate, 'yyyy-MM');
-          if (isSameMonth(currentDate, today) && lastCenteredMonthRef.current !== monthKey) {
-            const nowCell = container.querySelector('.rbc-now');
-            if (nowCell instanceof HTMLElement) {
-              lastCenteredMonthRef.current = monthKey;
-              nowCell.scrollIntoView({ block: 'center', behavior: 'smooth' });
-            }
-          }
-        }, 60);
+      lastCenteredMonthRef.current = monthKey;
+      const gridBounds = monthGrid.getBoundingClientRect();
+      const cellBounds = todayCell.getBoundingClientRect();
+      monthGrid.scrollTo({
+        top: monthGrid.scrollTop + cellBounds.top - gridBounds.top - (monthGrid.clientHeight - cellBounds.height) / 2,
+        behavior: 'smooth',
       });
-    };
-
-    measureAndApply();
-
-    const handleWindowResize = () => {
-      if (isSyntheticResizeRef.current) return;
-      if (resizeDebounceTimer) clearTimeout(resizeDebounceTimer);
-      resizeDebounceTimer = setTimeout(measureAndApply, 120);
-    };
-    window.addEventListener('resize', handleWindowResize);
-
-    return () => {
-      window.removeEventListener('resize', handleWindowResize);
-      cancelAnimationFrame(outerRaf);
-      if (applyTimer) clearTimeout(applyTimer);
-      if (resizeDebounceTimer) clearTimeout(resizeDebounceTimer);
-    };
-  }, [currentView, currentDate, monthRowMinHeight, weekRowHeights, today]);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [currentView, currentDate, today]);
 
   const eventPropGetter = useCallback(
     (event: CalendarEvent) => {
+      if (event.monthOverflowCount) {
+        return { className: styles.monthOverflowEvent };
+      }
       if (currentView === 'agenda') {
         return {
           style: {
@@ -367,25 +362,32 @@ export default function CalendarView({ tasks, onEditTask, onCreateFromSlot }: Ca
       const barStyle = getTaskBarStyle(status, priority, isDark);
       const isMultiDay = !isSameDay(event.start, event.end);
       const isLowSingleDay = priority === 'low' && !isMultiDay;
+      const compactMonthEvent = isMobile && currentView === 'month';
 
       return {
         className: isLowSingleDay ? styles.eventPriorityLow : undefined,
         style: {
           ...getTaskCardInlineStyle(barStyle, priority, status, isMultiDay),
+          ...(compactMonthEvent ? { borderLeftWidth: 2, opacity: 1 } : {}),
           borderRadius: '5px',
           padding: currentView === 'month' ? '0px 4px' : '0px',
           overflow: 'hidden',
         },
       };
     },
-    [currentView, isDark]
+    [currentView, isDark, isMobile]
   );
 
   const handleSelectEvent = useCallback(
     (event: CalendarEvent) => {
+      if (event.monthOverflowCount) {
+        setInspectedDate(startOfDay(event.start));
+        openMobileSidebar('day');
+        return;
+      }
       onEditTask(event.resource);
     },
-    [onEditTask]
+    [onEditTask, openMobileSidebar]
   );
 
   const handleSelectSlot = useCallback(
@@ -436,6 +438,15 @@ export default function CalendarView({ tasks, onEditTask, onCreateFromSlot }: Ca
     setDayAllDayExpanded(false);
   }, []);
 
+  const handleCalendarDrillDown = useCallback((date: Date) => {
+    if (isMobile && currentView === 'month') {
+      setInspectedDate(date);
+      openMobileSidebar('day');
+      return;
+    }
+    handleDrillDown(date);
+  }, [isMobile, currentView, openMobileSidebar, handleDrillDown]);
+
   const handleShowMore = useCallback((_events: CalendarEvent[], date: Date) => {
     suppressSlotRef.current = true;
     if (suppressTimerRef.current) {
@@ -446,19 +457,26 @@ export default function CalendarView({ tasks, onEditTask, onCreateFromSlot }: Ca
       suppressTimerRef.current = null;
     }, 150);
     setInspectedDate(date);
-  }, []);
+    openMobileSidebar('day');
+  }, [openMobileSidebar]);
 
   const handleToggleDayExpanded = useCallback(() => {
     setDayAllDayExpanded((v) => !v);
   }, []);
 
   const handleToggleInspectDate = useCallback((date: Date) => {
+    if (isMobile) {
+      setInspectedDate(date);
+      openMobileSidebar('day');
+      return;
+    }
     setInspectedDate((prev) => (prev && isSameDay(prev, date) ? null : date));
-  }, []);
+  }, [isMobile, openMobileSidebar]);
 
   const handleCloseInspector = useCallback(() => {
     setInspectedDate(null);
-  }, []);
+    if (isMobile) setSidebarMode('filters');
+  }, [isMobile]);
 
   const handleToggleStatusFilter = useCallback((status: TaskStatus) => {
     setStatusFilter((prev) => (prev === status ? null : status));
@@ -489,6 +507,7 @@ export default function CalendarView({ tasks, onEditTask, onCreateFromSlot }: Ca
       dayRangeHeaderFormat: ({ start, end }: { start: Date; end: Date }) =>
         `${format(start, 'dd/MM', { locale: currentLocale })} – ${format(end, 'dd/MM/yyyy', { locale: currentLocale })}`,
       agendaDateFormat: (date: Date) => format(date, 'dd/MM/yyyy', { locale: currentLocale }),
+      ...(isMobile ? { timeGutterFormat: 'HH:mm' } : {}),
       agendaTimeFormat: (date: Date, culture?: string, loc?: typeof localizer) =>
         loc?.format(date, 'HH:mm', culture) ?? format(date, 'HH:mm'),
       agendaTimeRangeFormat: (
@@ -498,7 +517,7 @@ export default function CalendarView({ tasks, onEditTask, onCreateFromSlot }: Ca
       ) =>
         `${loc?.format(start, 'HH:mm', culture) ?? format(start, 'HH:mm')} – ${loc?.format(end, 'HH:mm', culture) ?? format(end, 'HH:mm')}`,
     }),
-    [currentLocale]
+    [currentLocale, isMobile]
   );
 
   const bannerElement = useMemo(() => {
@@ -525,6 +544,7 @@ export default function CalendarView({ tasks, onEditTask, onCreateFromSlot }: Ca
           inspectedDate={inspectedDate}
           isDark={isDark}
           isEn={isEn}
+          isMobile={isMobile}
           onSelectDay={handleDrillDown}
           onToggleInspectDate={handleToggleInspectDate}
           onEditTask={onEditTask}
@@ -544,6 +564,7 @@ export default function CalendarView({ tasks, onEditTask, onCreateFromSlot }: Ca
     inspectedDate,
     isDark,
     isEn,
+    isMobile,
     handleToggleDayExpanded,
     handleDrillDown,
     handleToggleInspectDate,
@@ -552,14 +573,69 @@ export default function CalendarView({ tasks, onEditTask, onCreateFromSlot }: Ca
     handleQuickDeleteTask,
   ]);
 
+  const toolbarActions = isMobile && (
+    <button
+      ref={sidebarTriggerRef}
+      type="button"
+      className={`btn btn-secondary ${styles.openSidebarBtn}`}
+      aria-haspopup="dialog"
+      aria-controls={sidebarId}
+      aria-expanded={sidebarMode !== null}
+      aria-label={statusFilter ? `${t('calendar.filters')} · ${t('common.filtering')}: ${t(`status.${statusFilter}`)}` : undefined}
+      onClick={() => openMobileSidebar('filters')}
+    >
+      {t('calendar.filters')}
+      {statusFilter && <span className={styles.activeFilterBadge} aria-hidden="true">1</span>}
+    </button>
+  );
+
+  const mobileInspectorDate = sidebarMode === 'day' ? activeInspectorDate : null;
+  const handleSwitchSidebarMode = () => {
+    if (sidebarMode === 'day') handleCloseInspector();
+    else setSidebarMode('day');
+  };
+
+  const sidebar = (
+    <CalendarSidebar
+      activeInspectorDate={isMobile ? mobileInspectorDate : activeInspectorDate}
+      currentView={currentView}
+      currentDate={currentDate}
+      inspectedDayEvents={inspectedDayEvents}
+      monthStats={monthStats}
+      statusFilter={statusFilter}
+      isDark={isDark}
+      isEn={isEn}
+      onCloseInspector={handleCloseInspector}
+      onToggleStatusFilter={handleToggleStatusFilter}
+      onClearStatusFilter={handleClearStatusFilter}
+      onEditTask={(task) => {
+        if (isMobile) finishClosingMobileSidebar();
+        onEditTask(task);
+      }}
+      onChangeStatus={handleQuickStatusChange}
+      onDeleteTask={handleQuickDeleteTask}
+    />
+  );
+
   return (
-    <div className={styles.calendarWrapper}>
+    <div className={`${styles.calendarWrapper} ${isMobile ? styles.mobileCalendar : ''}`}>
       <div
         ref={calendarContainerRef}
         className={`${styles.calendarContainer} ${
           currentView === 'day' || currentView === 'week' ? styles.dayViewActive : ''
-        }`}
-        style={{ '--cal-month-row-min-height': `${monthRowMinHeight}px` } as CSSProperties}
+        } ${isMobileWeek ? styles.mobileWeek : ''} ${isExpandedMobileWeek ? styles.mobileWeekExpanded : ''}`}
+        style={{
+          '--cal-mobile-month-event-height': `${MOBILE_MONTH_EVENT_HEIGHT}px`,
+          ...(isExpandedMobileWeek && {
+            '--calendar-week-expanded-day-count': expandedMobileDayCount,
+            '--calendar-week-expanded-days-width': `${expandedMobileDayWidth}px`,
+            '--calendar-week-day-tracks': mobileWeekDayWidths
+              .map((width) => width
+                ? `${width}px`
+                : 'var(--calendar-week-compact-day-width)')
+              .join(' '),
+          }),
+        } as CSSProperties}
         onMouseDownCapture={(e) => {
           const target = e.target as HTMLElement | null;
           suppressSlotRef.current = Boolean(
@@ -567,50 +643,55 @@ export default function CalendarView({ tasks, onEditTask, onCreateFromSlot }: Ca
           );
         }}
       >
+        {isExpandedMobileWeek && <div ref={setMobileWeekToolbar} className={styles.mobileWeekToolbar} />}
         <CalendarActionsContext.Provider value={calendarActions}>
           <DayBannerContext.Provider value={bannerElement}>
-            <Calendar
-              localizer={localizer}
-              events={gridEvents}
-              date={currentDate}
-              view={currentView}
-              onNavigate={handleNavigate}
-              onView={handleViewChange}
-              onDrillDown={handleDrillDown}
-              onSelectEvent={handleSelectEvent}
-              onSelectSlot={handleSelectSlot}
-              onShowMore={handleShowMore}
-              eventPropGetter={eventPropGetter}
-              components={CALENDAR_COMPONENTS}
-              views={CALENDAR_VIEWS}
-              messages={calendarMessages}
-              formats={calendarFormats}
-              popup={false}
-              selectable={Boolean(onCreateFromSlot)}
-              dayLayoutAlgorithm="no-overlap"
-              scrollToTime={scrollToTime}
-              style={{ height: '100%' }}
-            />
+            <CalendarToolbarContext.Provider value={{ actions: toolbarActions, target: isExpandedMobileWeek ? mobileWeekToolbar : null }}>
+              <Calendar
+                localizer={localizer}
+                events={gridEvents}
+                date={currentDate}
+                view={currentView}
+                onNavigate={handleNavigate}
+                onView={handleViewChange}
+                onDrillDown={handleCalendarDrillDown}
+                onSelectEvent={handleSelectEvent}
+                onSelectSlot={handleSelectSlot}
+                onShowMore={handleShowMore}
+                doShowMoreDrillDown={!isMobile}
+                eventPropGetter={eventPropGetter}
+                dayPropGetter={isExpandedMobileWeek ? getMobileWeekDayProps : undefined}
+                components={CALENDAR_COMPONENTS}
+                views={CALENDAR_VIEWS}
+                messages={calendarMessages}
+                formats={calendarFormats}
+                popup={false}
+                showAllEvents={currentView === 'month'}
+                selectable={Boolean(onCreateFromSlot)}
+                dayLayoutAlgorithm={isExpandedMobileWeek ? layoutMobileWeekTimedEvents : 'no-overlap'}
+                scrollToTime={scrollToTime}
+                style={{ height: '100%' }}
+              />
+            </CalendarToolbarContext.Provider>
           </DayBannerContext.Provider>
         </CalendarActionsContext.Provider>
       </div>
 
-      <CalendarSidebar
-        activeInspectorDate={activeInspectorDate}
-        currentView={currentView}
-        currentDate={currentDate}
-        inspectedDayEvents={inspectedDayEvents}
-        monthStats={monthStats}
-        statusFilter={statusFilter}
-        isDark={isDark}
-        isEn={isEn}
-        onCloseInspector={handleCloseInspector}
-        onToggleStatusFilter={handleToggleStatusFilter}
-        onClearStatusFilter={handleClearStatusFilter}
-        onEditTask={onEditTask}
-        onChangeStatus={handleQuickStatusChange}
-        onDeleteTask={handleQuickDeleteTask}
-      />
+      {isMobile ? (
+        <CalendarMobileSidebar
+          id={sidebarId}
+          dialogRef={attachMobileSidebar}
+          isClosing={isSidebarClosing}
+          isDayMode={sidebarMode === 'day'}
+          showingDayDetails={Boolean(mobileInspectorDate)}
+          showModeSwitch={currentView === 'day' || Boolean(mobileInspectorDate)}
+          onClose={closeMobileSidebar}
+          onFinishClosing={finishClosingMobileSidebar}
+          onSwitchMode={handleSwitchSidebarMode}
+        >
+          {sidebar}
+        </CalendarMobileSidebar>
+      ) : sidebar}
     </div>
   );
 }

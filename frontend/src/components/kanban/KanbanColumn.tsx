@@ -12,6 +12,7 @@ interface KanbanColumnProps {
   tasks: Task[];
   onEdit: (task: Task) => void;
   onQuickAdd: (status: TaskStatus) => void;
+  isMobile: boolean;
 }
 
 export default function KanbanColumn({
@@ -21,6 +22,7 @@ export default function KanbanColumn({
   tasks,
   onEdit,
   onQuickAdd,
+  isMobile,
 }: KanbanColumnProps) {
   const { t } = useTranslation();
   const { setNodeRef, isOver } = useDroppable({
@@ -63,7 +65,7 @@ export default function KanbanColumn({
       <div className={styles.cardList}>
         <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
           {tasks.map((task) => (
-            <KanbanCard key={task.id} task={task} onEdit={onEdit} />
+            <KanbanCard key={task.id} task={task} onEdit={onEdit} isMobile={isMobile} />
           ))}
         </SortableContext>
 

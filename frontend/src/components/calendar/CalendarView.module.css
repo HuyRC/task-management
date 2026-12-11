@@ -140,13 +140,35 @@
 
 :global(.rbc-month-row) {
   border-top: 1px solid var(--cal-grid-border) !important;
-  min-height: var(--cal-month-row-min-height, 82px) !important;
+  min-height: 82px !important;
   flex: 1 0 auto !important;
   height: auto !important;
 }
 
 :global(.rbc-month-view .rbc-month-row:nth-child(2)) {
   border-top: none !important;
+}
+
+.calendarContainer :global(.rbc-month-view .rbc-row-content-scrollable),
+.calendarContainer :global(.rbc-month-view .rbc-row-content-scroll-container) {
+  height: auto;
+  overflow: visible;
+}
+
+.monthOverflowEvent {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.monthOverflowBtn {
+  padding: 1px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-muted);
+  color: var(--color-accent);
+  font: 700 11px/1.3 var(--font-sans);
+  cursor: pointer;
 }
 
 :global(.rbc-day-bg + .rbc-day-bg) {
@@ -669,16 +691,36 @@
   padding-bottom: 6px !important;
 }
 
-.agendaDateInteractive {
-  cursor: pointer;
-  user-select: none;
-}
-
 .agendaDateCellInner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+}
+
+.agendaDateToggle {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.agendaDateToggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.mobileCalendar .agendaDateToggle {
+  min-height: 24px;
+}
+
+.mobileCalendar .agendaDateToggle .noDatesCount {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .agendaDayMeta {
@@ -690,6 +732,38 @@
 .agendaChevron {
   font-size: 11px;
   color: var(--color-text-muted);
+}
+
+.agendaEmptyCount {
+  display: none;
+}
+
+.mobileCalendar .agendaScroll > table {
+  table-layout: fixed;
+}
+
+.mobileCalendar .agendaDateCol {
+  width: 102px;
+  min-width: 0;
+  padding-inline: 6px !important;
+}
+
+.mobileCalendar .agendaDateCellInner {
+  gap: 4px;
+  font-size: 11px;
+}
+
+.mobileCalendar .agendaWeekday,
+.mobileCalendar .agendaChevron {
+  display: none;
+}
+
+.mobileCalendar .agendaEmptyCount {
+  display: inline-flex;
+}
+
+.mobileCalendar .agendaScroll :global(.rbc-agenda-event-cell) {
+  padding-inline: 6px !important;
 }
 
 .agendaWrapGrid {
@@ -866,6 +940,48 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.25;
+}
+
+.calendarWrapper:not(.mobileCalendar) :global(.rbc-time-content) .eventChip {
+  container: calendar-timed-event / size;
+  min-height: 0;
+  padding: 1px 4px;
+}
+
+.calendarWrapper:not(.mobileCalendar) :global(.rbc-time-content) .eventHeaderRow {
+  align-items: center;
+  gap: 4px;
+  padding-top: 0;
+}
+
+.calendarWrapper:not(.mobileCalendar) :global(.rbc-time-content) .eventTitle {
+  display: block;
+  max-height: 100%;
+  -webkit-line-clamp: unset;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+@container calendar-timed-event (min-height: 30px) {
+  .calendarWrapper:not(.mobileCalendar) .eventChip .eventHeaderRow {
+    align-items: flex-start;
+    padding-top: 2px;
+  }
+
+  .calendarWrapper:not(.mobileCalendar) .eventChip .eventTitle {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@container calendar-timed-event (max-width: 72px) {
+  .calendarWrapper:not(.mobileCalendar) .eventChip .eventIconWrap {
+    display: none;
+  }
+
+  .calendarWrapper:not(.mobileCalendar) .eventChip .eventTitle {
+    font-size: 11px;
+  }
 }
 
 .dayCountTitle {
@@ -1378,4 +1494,442 @@
 .dayTaskTime {
   font-size: 10.5px;
   opacity: 0.8;
+}
+
+.mobileCalendar .calendarContainer {
+  padding: var(--space-1) var(--space-2);
+}
+
+.mobileCalendar :global(.rbc-month-view .rbc-row-segment) {
+  padding-inline: 1px !important;
+}
+
+.mobileCalendar :global(.rbc-month-view .rbc-event) {
+  height: var(--cal-mobile-month-event-height) !important;
+}
+
+.mobileCalendar :global(.rbc-month-view) .eventChip {
+  padding-inline: 2px;
+}
+
+.mobileCalendar :global(.rbc-month-view) .eventIconWrap {
+  display: none;
+}
+
+.mobileCalendar :global(.rbc-month-view) .eventTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  line-height: 12px;
+}
+
+.mobileCalendar :global(.rbc-month-view) .eventTitleCompleted {
+  text-decoration: none;
+}
+
+.mobileWeek {
+  --calendar-week-gutter-width: 42px;
+}
+
+.mobileWeekExpanded {
+  --calendar-week-scrollbar-space: 6px;
+  /* The inline track list resolves these widths on the calendar container. */
+  --calendar-week-compact-day-width: calc((100cqi - var(--calendar-week-gutter-width) - var(--calendar-week-scrollbar-space)) / 7);
+  --calendar-week-grid-width: calc(
+    var(--calendar-week-gutter-width) + var(--calendar-week-scrollbar-space)
+    + var(--calendar-week-expanded-days-width)
+    + (7 - var(--calendar-week-expanded-day-count)) * var(--calendar-week-compact-day-width)
+  );
+  container-type: inline-size;
+}
+
+.mobileWeekToolbar {
+  flex: none;
+}
+
+.mobileWeekExpanded :global(.rbc-calendar) {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+.mobileWeekExpanded .weekTopWrapper,
+.mobileWeekExpanded :global(.rbc-time-view) {
+  min-width: var(--calendar-week-grid-width);
+}
+
+.mobileWeekExpanded .weekHeaderGrid,
+.mobileWeekExpanded .weekAllDaySpanGrid {
+  grid-template-columns: var(--calendar-week-day-tracks, repeat(7, minmax(0, 1fr)));
+}
+
+.mobileWeekExpanded :global(.rbc-time-view) {
+  border-inline-width: 0 !important;
+}
+
+.mobileWeekExpanded :global(.rbc-time-content > .rbc-day-slot) {
+  --calendar-week-time-column-width: var(--calendar-week-compact-day-width);
+  flex: 0 0 var(--calendar-week-time-column-width);
+  width: var(--calendar-week-time-column-width);
+  min-width: 0;
+}
+
+.mobileWeekExpanded :global(.rbc-day-slot .rbc-events-container) {
+  margin-right: 0;
+}
+
+.mobileWeekExpanded .weekHeaderGutter,
+.mobileWeekExpanded .dayAllDayGutter,
+.mobileWeekExpanded :global(.rbc-time-gutter) {
+  position: relative;
+  z-index: 5;
+  transform: translateX(var(--calendar-week-scroll-left, 0px));
+  background: var(--color-surface);
+}
+
+@supports (animation-timeline: --calendar-week-scroll) and (scroll-timeline-axis: inline) {
+  .mobileWeekExpanded :global(.rbc-calendar) {
+    scroll-timeline-name: --calendar-week-scroll;
+    scroll-timeline-axis: inline;
+  }
+
+  .mobileWeekExpanded .weekHeaderGutter,
+  .mobileWeekExpanded .dayAllDayGutter,
+  .mobileWeekExpanded :global(.rbc-time-gutter) {
+    animation: pinCalendarWeekGutter linear both;
+    animation-duration: auto;
+    animation-timeline: --calendar-week-scroll;
+  }
+}
+
+@keyframes pinCalendarWeekGutter {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--calendar-week-scroll-range, 0px)); }
+}
+
+.mobileWeek .weekHeaderGutter,
+.mobileWeek .dayAllDayGutter {
+  width: var(--calendar-week-gutter-width);
+}
+
+.mobileWeek .weekHeaderDayBtn {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 1px;
+  font-size: 10px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.mobileWeek .weekHeaderDayBtn strong {
+  font-size: 12px;
+}
+
+.mobileWeek :global(.rbc-time-gutter) {
+  width: var(--calendar-week-gutter-width) !important;
+  min-width: var(--calendar-week-gutter-width) !important;
+  max-width: var(--calendar-week-gutter-width) !important;
+  flex-basis: var(--calendar-week-gutter-width) !important;
+}
+
+.mobileWeek :global(.rbc-time-gutter .rbc-label) {
+  padding-inline: 3px !important;
+}
+
+.mobileWeek .dayAllDayGutter {
+  padding-inline: 2px;
+}
+
+.mobileWeek .dayAllDayGutterTitle {
+  font-size: 10px;
+}
+
+.mobileWeek .weekAllDayCard {
+  height: 30px;
+  padding-inline: 4px;
+}
+
+.mobileWeek .eventIconWrap {
+  display: none;
+}
+
+.mobileWeek .weekAllDayMoreCell,
+.mobileWeek .weekAllDayMoreBtn {
+  padding-inline: 2px;
+}
+
+.mobileWeek :global(.rbc-time-content .rbc-event) {
+  padding-inline: 0 !important;
+}
+
+.mobileWeek :global(.rbc-time-content) .eventChip {
+  container: mobile-week-timed-chip / size;
+  min-height: 0;
+  padding: 1px 2px;
+}
+
+.mobileCalendar .dayAllDayCard {
+  height: auto;
+  min-height: 28px;
+  padding-block: 2px;
+}
+
+.mobileWeek .dayAllDayCardTitle,
+.mobileCalendar .dayAllDayCard .dayAllDayCardTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  line-height: 12px;
+}
+
+.mobileCalendar :global(.rbc-time-content) .eventHeaderRow {
+  align-items: flex-start;
+  padding-top: 0;
+}
+
+.mobileCalendar :global(.rbc-time-content) .eventChip .eventTitle {
+  display: block;
+  max-height: 100%;
+  -webkit-line-clamp: unset;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+.mobileWeek :global(.rbc-time-content) .eventTitle {
+  font-size: 12px;
+}
+
+.mobileWeek .weekAllDayCard .dayAllDayCardTitle {
+  font-size: 12px;
+  line-height: 13px;
+}
+
+.mobileWeekExpanded .weekAllDayCard .dayAllDayCardTitle,
+.mobileWeekExpanded :global(.rbc-time-content) .eventChip .eventTitle {
+  display: block;
+  -webkit-line-clamp: unset;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 13px;
+}
+
+@container mobile-week-timed-chip (min-height: 26px) {
+  .mobileWeekExpanded :global(.rbc-time-content) .eventChip .eventTitle {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@container mobile-week-timed-chip (min-height: 39px) {
+  .mobileWeekExpanded :global(.rbc-time-content) .eventChip .eventTitle {
+    -webkit-line-clamp: 3;
+  }
+}
+
+@container mobile-week-timed-chip (min-height: 52px) {
+  .mobileWeekExpanded :global(.rbc-time-content) .eventChip .eventTitle {
+    -webkit-line-clamp: 4;
+  }
+}
+
+.mobileWeek .eventTitleCompleted {
+  text-decoration: none;
+}
+
+.mobileCalendar .toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.mobileCalendar .toolbarNav {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.mobileCalendar .toolbarLabel {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+  font-size: var(--text-sm);
+}
+
+.mobileCalendar .toolbarViews {
+  width: max-content;
+  max-width: 100%;
+  padding: 2px;
+}
+
+.mobileCalendar .toolbarViewBtn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 5px !important;
+}
+
+.openSidebarBtn {
+  justify-content: center;
+  min-height: 32px;
+  padding: 2px var(--space-2);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.openSidebarBtn:active,
+.mobileSidebarHeader > button:active {
+  transform: none;
+}
+
+.activeFilterBadge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.mobileSidebar {
+  --calendar-sidebar-duration: 260ms;
+  position: fixed;
+  inset: var(--calendar-sidebar-top, 0px) 0 0;
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+}
+
+.mobileSidebar[open] {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mobileSidebar[open]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--modal-backdrop-bg);
+  animation: fadeInCalendarSidebarOverlay var(--calendar-sidebar-duration) var(--ease) both;
+}
+
+.mobileSidebar::backdrop {
+  background: transparent;
+}
+
+.mobileSidebarPanel {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(340px, 90vw);
+  min-height: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  overflow: hidden;
+  border-left: 1px solid var(--color-border);
+  border-top-left-radius: var(--radius-lg);
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.mobileSidebar[open] .mobileSidebarPanel {
+  animation: openMobileCalendarSidebar var(--calendar-sidebar-duration) ease-out both;
+}
+
+.mobileSidebarClosing[open]::before {
+  animation-name: fadeOutCalendarSidebarOverlay;
+}
+
+.mobileSidebarClosing[open] .mobileSidebarPanel {
+  animation-name: closeMobileCalendarSidebar;
+  animation-timing-function: ease-in;
+}
+
+.mobileSidebarHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mobileSidebarHeader h2 {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.mobileSidebarHeader > button {
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 22px;
+}
+
+.mobileSidebar .sidebar {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  border: 0;
+  overscroll-behavior-y: contain;
+}
+
+.mobileSidebar .dayInspectorHeader .backBtn {
+  display: none;
+}
+
+.switchSidebarMode {
+  align-self: flex-start;
+  margin: var(--space-2) var(--space-4) 0;
+}
+
+@keyframes openMobileCalendarSidebar {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes closeMobileCalendarSidebar {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
+}
+
+@keyframes fadeInCalendarSidebarOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeOutCalendarSidebarOverlay {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobileSidebar {
+    --calendar-sidebar-duration: 1ms;
+  }
 }

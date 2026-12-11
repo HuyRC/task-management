@@ -109,6 +109,7 @@
     "empty_column": "No tasks yet",
     "empty_drop_hint": "Drop tasks here",
     "drag_instruction": "Drag and drop cards to change status",
+    "drag_task": "Move task: {{title}}",
     "show_no_date": "No Date",
     "showing": "Showing {{count}}"
   },
@@ -207,6 +208,8 @@
     "week": "Week",
     "day": "Day",
     "agenda": "Schedule",
+    "filters": "Filters",
+    "day_details": "Tasks for the day",
     "status_colors": "Status Colors",
     "status_and_stats": "Status ({{monthYear}})",
     "clear_status_filter": "All",

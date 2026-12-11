@@ -13,6 +13,7 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { useTranslation } from 'react-i18next';
 import { useUpdateTask } from '../../hooks/useTasks';
+import { useMobileViewport } from '../../hooks/useMobileViewport';
 import type { Task, TaskStatus } from '../../types';
 import KanbanColumn from './KanbanColumn';
 import KanbanCard from './KanbanCard';
@@ -63,6 +64,7 @@ export default function KanbanBoard({
   const { t } = useTranslation();
   const updateTask = useUpdateTask();
   const [activeTask, setActiveTask] = useState<Task | null>(null);
+  const isMobile = useMobileViewport();
 
   // Date filtering state
   const [scope, setScope] = useState<KanbanScope>('week');
@@ -151,6 +153,7 @@ export default function KanbanBoard({
         collisionDetection={closestCorners}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
+        onDragCancel={() => setActiveTask(null)}
       >
         <div className={styles.kanbanBoard}>
           {COLUMNS.map((column) => (
@@ -162,13 +165,14 @@ export default function KanbanBoard({
               tasks={tasksByStatus[column.id] ?? []}
               onEdit={onEdit}
               onQuickAdd={onQuickAdd}
+              isMobile={isMobile}
             />
           ))}
         </div>
 
         <DragOverlay dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.18, 0.67, 0.6, 1.22)' }}>
           {activeTask ? (
-            <KanbanCard task={activeTask} onEdit={() => {}} isOverlay />
+            <KanbanCard task={activeTask} onEdit={() => {}} isMobile={isMobile} isOverlay />
           ) : null}
         </DragOverlay>
       </DndContext>

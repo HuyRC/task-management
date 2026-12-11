@@ -1,20 +1,34 @@
 import { memo, useContext, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { format, parseISO, startOfDay, endOfDay, addDays, isSameDay } from 'date-fns';
+import { format, parseISO, startOfDay, addDays, isSameDay } from 'date-fns';
 import { vi, enUS } from 'date-fns/locale';
 import { useThemeStore } from '../../store/themeStore';
 import StatusBadgeDropdown from '../common/StatusBadgeDropdown';
 import { SlidingPillTrack } from '../common/SlidingPillTrack';
-import { DayBannerContext, useCalendarActions } from './CalendarContext';
+import { CalendarToolbarContext, DayBannerContext, useCalendarActions } from './CalendarContext';
 import {
   type CalendarEvent,
   PRIORITY_CONFIG,
   getTaskBarStyle,
+  groupCalendarEventsByDay,
   localizer,
 } from './calendarUtils';
 import styles from './CalendarView.module.css';
 
 export const EventComponent = memo(function EventComponent({ event }: { event: CalendarEvent }) {
+  const { t } = useTranslation();
+  if (event.monthOverflowCount) {
+    return (
+      <button className={styles.monthOverflowBtn} type="button" aria-label={t('calendar.show_more', { count: event.monthOverflowCount })}>
+        {event.title}
+      </button>
+    );
+  }
+  return <CalendarTaskEvent event={event} />;
+});
+
+function CalendarTaskEvent({ event }: { event: CalendarEvent }) {
   const { t } = useTranslation();
   const { resolvedTheme } = useThemeStore();
   const isDark = resolvedTheme === 'dark';
@@ -96,7 +110,7 @@ export const EventComponent = memo(function EventComponent({ event }: { event: C
       </div>
     </div>
   );
-});
+}
 
 export const AgendaEventComponent = memo(function AgendaEventComponent({
   event,
@@ -214,10 +228,16 @@ export function CustomAgendaView({ date, events, onSelectEvent }: CustomAgendaPr
     setCollapsedDays((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const days = useMemo(() => {
+  const agendaRows = useMemo(() => {
     const start = startOfDay(date);
-    return Array.from({ length: AGENDA_LENGTH + 1 }, (_, idx) => addDays(start, idx));
-  }, [date]);
+    return groupCalendarEventsByDay(events, start, addDays(start, AGENDA_LENGTH))
+      .map((dayEvents, index) => ({
+        day: addDays(start, index),
+        dayEvents: dayEvents.sort((a, b) =>
+          Number(b.allDay) - Number(a.allDay) || a.start.getTime() - b.start.getTime()
+        ),
+      }));
+  }, [date, events]);
 
   return (
     <div className={`rbc-agenda-view ${styles.agendaWrapper}`}>
@@ -232,20 +252,16 @@ export function CustomAgendaView({ date, events, onSelectEvent }: CustomAgendaPr
             </tr>
           </thead>
           <tbody>
-            {days.map((day) => {
+            {agendaRows.map(({ day, dayEvents }) => {
               const dayKey = format(day, 'yyyy-MM-dd');
-              const dStart = startOfDay(day);
-              const dEnd = endOfDay(day);
-              const dayEvents = events
-                .filter((ev) => ev.start <= dEnd && ev.end >= dStart)
-                .sort((a, b) => {
-                  if (a.allDay !== b.allDay) return a.allDay ? 1 : -1;
-                  return a.start.getTime() - b.start.getTime();
-                });
-
               const isTodayRow = isSameDay(day, today);
               const isCollapsed = Boolean(collapsedDays[dayKey]);
-              const dateLabel = format(day, 'dd/MM/yyyy (EEE)', { locale: currentLocale });
+              const dateLabel = (
+                <span>
+                  {format(day, 'dd/MM/yyyy')}
+                  <span className={styles.agendaWeekday}> ({format(day, 'EEE', { locale: currentLocale })})</span>
+                </span>
+              );
 
               if (dayEvents.length === 0) {
                 return (
@@ -254,7 +270,10 @@ export function CustomAgendaView({ date, events, onSelectEvent }: CustomAgendaPr
                     className={`${styles.agendaEmptyRow} ${isTodayRow ? styles.agendaTodayRow : ''}`}
                   >
                     <td className={`rbc-agenda-date-cell ${styles.agendaDateEmpty} ${styles.agendaDateCol}`}>
-                      {dateLabel}
+                      <div className={styles.agendaDateCellInner}>
+                        {dateLabel}
+                        <span className={`${styles.noDatesCount} ${styles.agendaEmptyCount}`}>0</span>
+                      </div>
                     </td>
                     <td className={`rbc-agenda-event-cell ${styles.agendaMutedCell}`}>
                       {t('calendar.no_tasks_day')}
@@ -265,17 +284,19 @@ export function CustomAgendaView({ date, events, onSelectEvent }: CustomAgendaPr
 
               return (
                 <tr key={dayKey} className={isTodayRow ? styles.agendaTodayRow : undefined}>
-                  <td
-                    className={`rbc-agenda-date-cell ${styles.agendaDateCol} ${styles.agendaDateInteractive}`}
-                    onClick={() => toggleDayCollapse(dayKey)}
-                  >
-                    <div className={styles.agendaDateCellInner}>
-                      <span>{dateLabel}</span>
+                  <td className={`rbc-agenda-date-cell ${styles.agendaDateCol}`}>
+                    <button
+                      type="button"
+                      className={`${styles.agendaDateCellInner} ${styles.agendaDateToggle}`}
+                      aria-expanded={!isCollapsed}
+                      onClick={() => toggleDayCollapse(dayKey)}
+                    >
+                      {dateLabel}
                       <span className={styles.agendaDayMeta}>
                         <span className={styles.noDatesCount}>{dayEvents.length}</span>
-                        <span className={styles.agendaChevron}>{isCollapsed ? '▸' : '▾'}</span>
+                        <span className={styles.agendaChevron} aria-hidden="true">{isCollapsed ? '▸' : '▾'}</span>
                       </span>
-                    </div>
+                    </button>
                   </td>
                   <td className="rbc-agenda-event-cell">
                     {isCollapsed ? (
@@ -343,9 +364,9 @@ interface ToolbarProps {
 export function CustomToolbar({ label, onNavigate, onView, view }: ToolbarProps) {
   const { t } = useTranslation();
   const dayBanner = useContext(DayBannerContext);
+  const { actions, target } = useContext(CalendarToolbarContext);
 
-  return (
-    <>
+  const toolbar = (
       <div className={styles.toolbar}>
         <div className={styles.toolbarNav}>
           <button
@@ -400,7 +421,13 @@ export function CustomToolbar({ label, onNavigate, onView, view }: ToolbarProps)
             </button>
           ))}
         </SlidingPillTrack>
+        {actions}
       </div>
+  );
+
+  return (
+    <>
+      {target ? createPortal(toolbar, target) : toolbar}
       {dayBanner}
     </>
   );

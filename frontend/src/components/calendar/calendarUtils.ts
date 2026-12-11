@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { dateFnsLocalizer } from 'react-big-calendar';
+import { dateFnsLocalizer, type DayLayoutFunction } from 'react-big-calendar';
 import {
   format,
   parse,
@@ -11,6 +11,7 @@ import {
   parseISO,
   startOfDay,
   endOfDay,
+  addDays,
   setHours,
   setMinutes,
   isSameDay,
@@ -40,7 +41,44 @@ export interface CalendarEvent {
   end: Date;
   resource: Task;
   allDay: boolean;
+  monthOverflowCount?: number;
 }
+
+export const MOBILE_WEEK_EVENT_WIDTH = 112;
+const MOBILE_WEEK_EVENT_GAP = 4;
+const MOBILE_WEEK_MIN_EVENT_MS = 30 * 60 * 1000;
+
+export function getMobileWeekTimedLanes(events: CalendarEvent[]) {
+  const orderedEvents = [...events].sort((a, b) =>
+    a.start.getTime() - b.start.getTime() || b.end.getTime() - a.end.getTime()
+  );
+  const laneEndTimes: number[] = [];
+  const placements = orderedEvents.map((event) => {
+    const startTime = event.start.getTime();
+    const freeLane = laneEndTimes.findIndex((endTime) => endTime <= startTime);
+    const lane = freeLane === -1 ? laneEndTimes.length : freeLane;
+    // Short events still need room for a readable title in the time grid.
+    laneEndTimes[lane] = Math.max(event.end.getTime(), startTime + MOBILE_WEEK_MIN_EVENT_MS);
+    return { event, lane };
+  });
+  return { placements, laneCount: laneEndTimes.length };
+}
+
+export function getMobileWeekDayWidth(laneCount: number): number {
+  return laneCount * MOBILE_WEEK_EVENT_WIDTH + Math.max(0, laneCount - 1) * MOBILE_WEEK_EVENT_GAP;
+}
+
+export const layoutMobileWeekTimedEvents: DayLayoutFunction<CalendarEvent> = ({ events, slotMetrics }) =>
+  getMobileWeekTimedLanes(events).placements.map(({ event, lane }) => {
+    const { top, height }: { top: number; height: number } = slotMetrics.getRange(event.start, event.end);
+    const style = {
+      top,
+      height: `max(20px, calc(${height}% - 2px))`,
+      width: `${MOBILE_WEEK_EVENT_WIDTH}px`,
+      xOffset: `${lane * (MOBILE_WEEK_EVENT_WIDTH + MOBILE_WEEK_EVENT_GAP)}px`,
+    };
+    return { event, style };
+  });
 
 export type CalendarViewType = 'month' | 'week' | 'day' | 'agenda';
 
@@ -65,6 +103,72 @@ export interface WeekAllDayLayout {
   segments: WeekAllDaySegment[];
   overflowByCol: number[];
   rowCount: number;
+}
+
+export function buildWeekAllDayLayout(currentDate: Date, events: CalendarEvent[]): WeekAllDayLayout {
+  const weekStart = startOfDay(startOfWeek(currentDate, { locale: vi }));
+  const weekEnd = endOfDay(addDays(weekStart, 6));
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+
+  const allDayInWeek = events
+    .filter((ev) => ev.allDay && ev.start <= weekEnd && ev.end >= weekStart)
+    .sort((a, b) => {
+      const spanA = differenceInCalendarDays(startOfDay(a.end), startOfDay(a.start));
+      const spanB = differenceInCalendarDays(startOfDay(b.end), startOfDay(b.start));
+      if (spanB !== spanA) return spanB - spanA;
+      return a.start.getTime() - b.start.getTime();
+    });
+
+  const maxRows = 3;
+  const occupied = Array.from({ length: maxRows }, () => Array(7).fill(false));
+  const overflowByCol = Array(7).fill(0) as number[];
+  const segments: WeekAllDaySegment[] = [];
+  const lastDayStart = startOfDay(weekEnd);
+
+  for (const ev of allDayInWeek) {
+    const evStart = startOfDay(ev.start);
+    const evEnd = startOfDay(ev.end);
+    const startCol = Math.max(0, differenceInCalendarDays(evStart, weekStart));
+    const endCol = Math.min(6, differenceInCalendarDays(evEnd, weekStart));
+    const continuesPrior = evStart < weekStart;
+    const continuesAfter = evEnd > lastDayStart;
+
+    let placedRow = -1;
+    for (let r = 0; r < maxRows; r++) {
+      let free = true;
+      for (let c = startCol; c <= endCol; c++) {
+        if (occupied[r][c]) {
+          free = false;
+          break;
+        }
+      }
+      if (free) {
+        placedRow = r;
+        for (let c = startCol; c <= endCol; c++) {
+          occupied[r][c] = true;
+        }
+        break;
+      }
+    }
+
+    if (placedRow !== -1) {
+      segments.push({
+        ev,
+        row: placedRow,
+        startCol,
+        span: endCol - startCol + 1,
+        continuesPrior,
+        continuesAfter,
+      });
+    } else {
+      for (let c = startCol; c <= endCol; c++) {
+        overflowByCol[c] += 1;
+      }
+    }
+  }
+
+  const rowCount = segments.reduce((max, s) => Math.max(max, s.row + 1), 0);
+  return { days, segments, overflowByCol, rowCount };
 }
 
 // --- Design Tokens & Ordering ---
@@ -204,55 +308,81 @@ export function getTaskBarStyle(
   return STATUS_BAR_STYLES[status] ?? STATUS_BAR_STYLES.todo;
 }
 
-export const MONTH_ROW_MIN_HEIGHT = 82;
-const MONTH_ROW_HEADER_OFFSET = 26;
-const MONTH_EVENT_SLOT_HEIGHT = 23;
+export const MOBILE_MONTH_EVENT_HEIGHT = 26;
 const MAX_VISIBLE_MONTH_TASKS = 5;
 
-/**
- * Computes per-week row heights for month view: compact (82px) for weeks with <= 2 tasks/day,
- * and expanded (up to 5 visible tasks + "+N") for busier weeks.
- */
-export function computeMonthWeekHeights(
-  currentDate: Date,
-  events: CalendarEvent[]
-): { monthRowMinHeight: number; weekRowHeights: number[] } {
-  const mStart = startOfWeek(startOfMonth(currentDate), { locale: vi });
-  const mEnd = endOfWeek(endOfMonth(currentDate), { locale: vi });
-  const totalDays = Math.max(7, differenceInCalendarDays(mEnd, mStart) + 1);
-  const dayCounts = new Int16Array(totalDays);
+/** Group only the visible date range, keeping the caller's event order. */
+export function groupCalendarEventsByDay(events: CalendarEvent[], firstDay: Date, lastDay: Date) {
+  const rangeStart = startOfDay(firstDay);
+  const rangeEnd = endOfDay(lastDay);
+  const dayCount = differenceInCalendarDays(rangeEnd, rangeStart) + 1;
+  const days = Array.from({ length: dayCount }, () => [] as CalendarEvent[]);
 
-  for (const ev of events) {
-    if (ev.end < mStart || ev.start > mEnd) continue;
-    const firstIdx = Math.max(0, differenceInCalendarDays(startOfDay(ev.start), mStart));
-    const lastIdx = Math.min(totalDays - 1, differenceInCalendarDays(startOfDay(ev.end), mStart));
-    for (let i = firstIdx; i <= lastIdx; i++) {
-      dayCounts[i] += 1;
+  for (const event of events) {
+    if (event.end < rangeStart || event.start > rangeEnd) continue;
+    const firstIndex = Math.max(0, differenceInCalendarDays(event.start, rangeStart));
+    const lastIndex = Math.min(days.length - 1, differenceInCalendarDays(event.end, rangeStart));
+    for (let index = firstIndex; index <= lastIndex; index += 1) {
+      days[index].push(event);
     }
   }
+  return days;
+}
 
-  const weekCount = Math.ceil(totalDays / 7);
-  const weekRowHeights: number[] = [];
-  let monthRowMinHeight = MONTH_ROW_MIN_HEIGHT;
+export function buildMonthGridEvents(currentDate: Date, events: CalendarEvent[]): CalendarEvent[] {
+  const firstDay = startOfWeek(startOfMonth(currentDate), { locale: vi });
+  const lastDay = endOfWeek(endOfMonth(currentDate), { locale: vi });
+  const visibleDays = new Map<CalendarEvent, Date[]>();
+  const overflowEvents: CalendarEvent[] = [];
 
-  for (let w = 0; w < weekCount; w++) {
-    let maxInWeek = 0;
-    const base = w * 7;
-    for (let d = 0; d < 7 && base + d < totalDays; d++) {
-      if (dayCounts[base + d] > maxInWeek) {
-        maxInWeek = dayCounts[base + d];
-      }
+  groupCalendarEventsByDay(events, firstDay, lastDay).forEach((dayEvents, index) => {
+    if (dayEvents.length === 0) return;
+    const day = addDays(firstDay, index);
+    for (const event of dayEvents.slice(0, MAX_VISIBLE_MONTH_TASKS)) {
+      const dates = visibleDays.get(event) ?? [];
+      dates.push(day);
+      visibleDays.set(event, dates);
     }
-    const slots = maxInWeek > MAX_VISIBLE_MONTH_TASKS ? MAX_VISIBLE_MONTH_TASKS + 1 : maxInWeek;
-    const height =
-      maxInWeek <= 2
-        ? MONTH_ROW_MIN_HEIGHT
-        : MONTH_ROW_HEADER_OFFSET + slots * MONTH_EVENT_SLOT_HEIGHT;
-    weekRowHeights.push(height);
-    if (height > monthRowMinHeight) monthRowMinHeight = height;
-  }
 
-  return { monthRowMinHeight, weekRowHeights };
+    const firstHiddenEvent = dayEvents[MAX_VISIBLE_MONTH_TASKS];
+    if (firstHiddenEvent) {
+      const count = dayEvents.length - MAX_VISIBLE_MONTH_TASKS;
+      const dayEnd = endOfDay(day);
+      overflowEvents.push({
+        id: `month-overflow-${format(day, 'yyyy-MM-dd')}`,
+        title: `+${count}`,
+        start: dayEnd,
+        end: dayEnd,
+        resource: firstHiddenEvent.resource,
+        allDay: false,
+        monthOverflowCount: count,
+      });
+    }
+  });
+
+  // Keep each run of visible days together so multi-day tasks still span columns.
+  const visibleEvents = Array.from(visibleDays).flatMap(([event, dates]) => {
+    const segments: CalendarEvent[] = [];
+    let segmentStart = dates[0];
+    for (let i = 0; i < dates.length; i += 1) {
+      const nextDay = dates[i + 1];
+      if (nextDay && differenceInCalendarDays(nextDay, dates[i]) === 1) continue;
+
+      const start = event.start > segmentStart ? event.start : segmentStart;
+      const lastVisibleTime = endOfDay(dates[i]);
+      const end = event.end < lastVisibleTime ? event.end : lastVisibleTime;
+      segments.push(start === event.start && end === event.end ? event : {
+        ...event,
+        id: `${event.id}-month-${format(segmentStart, 'yyyy-MM-dd')}`,
+        start,
+        end,
+      });
+      segmentStart = nextDay;
+    }
+    return segments;
+  });
+
+  return [...visibleEvents, ...overflowEvents];
 }
 
 /** Build shared inline card styling for month cells, all-day banners, and sidebar cards. */

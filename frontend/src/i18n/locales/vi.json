@@ -109,6 +109,7 @@
     "empty_column": "Chưa có công việc nào",
     "empty_drop_hint": "Thả công việc vào đây",
     "drag_instruction": "Kéo thả thẻ để chuyển trạng thái",
+    "drag_task": "Di chuyển công việc: {{title}}",
     "show_no_date": "Không có ngày",
     "showing": "Đang hiện {{count}}"
   },
@@ -207,6 +208,8 @@
     "week": "Tuần",
     "day": "Ngày",
     "agenda": "Lịch trình",
+    "filters": "Bộ lọc",
+    "day_details": "Công việc trong ngày",
     "status_colors": "Màu trạng thái",
     "status_and_stats": "Trạng thái ({{monthYear}})",
     "clear_status_filter": "Tất cả",
