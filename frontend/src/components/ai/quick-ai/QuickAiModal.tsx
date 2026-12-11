@@ -1,10 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import QuickAiTaskBar from './QuickAiTaskBar';
 import type { Project, Tag } from '../../../types';
 import type { ParsedQuickTask } from '../../../api/ai';
 import styles from './QuickAiModal.module.css';
+
+const MOBILE_QUERY = '(max-width: 768px)';
 
 interface QuickAiModalProps {
   isOpen: boolean;
@@ -23,6 +25,15 @@ export default function QuickAiModal({
 }: QuickAiModalProps) {
   const { t } = useTranslation();
   const modalRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_QUERY).matches);
+
+  useEffect(() => {
+    const media = window.matchMedia(MOBILE_QUERY);
+    const update = () => setIsMobile(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -57,7 +68,7 @@ export default function QuickAiModal({
         }
       }}
     >
-      <div ref={modalRef} className={styles.modalContent} role="dialog" aria-modal="true" data-quickai-modal="true">
+      <div ref={modalRef} className={styles.modalContent} role="dialog" aria-modal="true" aria-labelledby={titleId} data-quickai-modal="true">
         {/* Header */}
         <div className={styles.modalHeader}>
           <div className={styles.modalTitleGroup}>
@@ -68,8 +79,8 @@ export default function QuickAiModal({
               </svg>
             </div>
             <div>
-              <h3 className={styles.modalTitle}>
-                {t('quick_ai.modal_title', { defaultValue: 'Trợ lý tạo công việc bằng AI' })}
+              <h3 id={titleId} className={styles.modalTitle}>
+                {t(isMobile ? 'quick_ai.mobile_title' : 'quick_ai.modal_title')}
               </h3>
               <p className={styles.modalSubtitle}>
                 {t('quick_ai.modal_subtitle', { defaultValue: 'Nói (Mic), nhập tự nhiên hoặc dán ảnh (Ctrl+V) để bóc tách việc tự động' })}
@@ -84,7 +95,7 @@ export default function QuickAiModal({
               className={styles.closeBtn}
               onClick={onClose}
               title={t('common.close', { defaultValue: 'Đóng' })}
-              aria-label="Close"
+              aria-label={t('common.close', { defaultValue: 'Đóng' })}
             >
               ✕
             </button>
@@ -98,6 +109,7 @@ export default function QuickAiModal({
             tags={tags}
             onEditDetail={onEditDetail}
             isModal={true}
+            isMobile={isMobile}
             onSuccess={onClose}
             onClose={onClose}
           />
