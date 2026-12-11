@@ -62,7 +62,12 @@ const TASK_SELECT_SQL = `
         WHERE tt.task_id = t.id
       ),
       '[]'::json
-    ) AS task_tags
+    ) AS task_tags,
+    (
+      SELECT COUNT(*)::int
+      FROM attachments a
+      WHERE a.task_id = t.id AND a.user_id = t.user_id
+    ) AS attachment_count
   FROM tasks t
   LEFT JOIN projects p ON p.id = t.project_id
 `;

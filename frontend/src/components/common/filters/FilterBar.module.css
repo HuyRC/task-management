@@ -16,6 +16,67 @@
   z-index: 35;
 }
 
+.mobileWrapper {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.mobileWrapper > button {
+  min-height: 44px;
+}
+
+.mobilePanel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 35;
+  display: grid;
+  gap: var(--space-2);
+  width: min(344px, calc(100vw - var(--space-4) - var(--space-4)));
+  min-width: 0;
+  max-height: 50dvh;
+  overflow-y: auto;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.mobilePanel .compactChip {
+  min-height: 36px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.mobilePanel .customSelectBtn {
+  min-height: 44px;
+  font-size: var(--text-sm);
+}
+
+.mobileGroup > summary {
+  list-style: none;
+}
+
+.mobileGroup > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobileGroup[open] > summary .customSelectChevron {
+  transform: rotate(180deg);
+}
+
+.mobileGroupLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mobileGroupContent {
+  padding: var(--space-2) 0;
+}
+
 .compactPopover {
   position: absolute;
   top: calc(100% + 8px);
@@ -78,17 +139,6 @@
   font-weight: 600;
 }
 
-.compactSortSelect {
-  width: 100%;
-  padding: 7px 10px;
-  border-radius: 9px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: 12.5px;
-  outline: none;
-}
-
 .customSelectWrap {
   position: relative;
   width: 100%;
@@ -148,6 +198,8 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: smoothDropdownIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -164,6 +216,7 @@
 
 .customSelectOption {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   gap: 8px;

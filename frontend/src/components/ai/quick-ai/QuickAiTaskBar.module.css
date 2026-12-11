@@ -16,6 +16,7 @@
   --qa-focus-bg: linear-gradient(135deg, rgba(30, 36, 68, 0.98) 0%, rgba(52, 38, 98, 0.95) 50%, rgba(26, 30, 58, 0.98) 100%);
   --qa-focus-border: #c084fc;
   --qa-focus-shadow: 0 0 0 3px rgba(20, 184, 166, 0.35), 0 8px 32px rgba(147, 51, 234, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --qa-action-gradient: linear-gradient(135deg, #0d9488 0%, #14b8a6 50%, #d946ef 100%);
 
   --qa-text: #ffffff;
   --qa-placeholder: #cbd5e1;
@@ -238,6 +239,92 @@
   width: 100% !important;
 }
 
+.mobile .inputWrapper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.mobile .inputWrapper[hidden] {
+  display: none;
+}
+
+.mobile .inputWrapper:focus-within {
+  box-shadow: none;
+}
+
+.mobilePrompt {
+  display: grid;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.mobilePrompt .input {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  font-size: 16px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.mobilePrompt .input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-muted);
+}
+
+.mobile .actionsGroup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  margin: 0;
+}
+
+.mobile .micBtn,
+.mobile .imageUploadBtn {
+  width: 100%;
+  min-height: 44px;
+  gap: 6px;
+  padding: 4px;
+  font: 600 var(--text-sm) var(--font-sans);
+}
+
+.mobile .submitBtn {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  justify-content: center;
+  white-space: normal;
+}
+
+.mobile .imagePreviewPill {
+  max-width: 100%;
+}
+
+.mobile .imageRemoveBtn {
+  width: 32px;
+  height: 32px;
+}
+
+.editPrompt {
+  align-self: flex-start;
+  min-height: 40px;
+  color: var(--color-text-muted);
+}
+
+.editPrompt:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .containerActive {
   z-index: 5;
 }
@@ -359,7 +446,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 50%, #d946ef 100%);
+  background: var(--qa-action-gradient);
   color: #ffffff;
   border: none;
   outline: none;
@@ -1234,4 +1321,41 @@
   background: var(--qa-cancel-hover-bg);
   border-color: var(--qa-cancel-hover-border);
   color: var(--qa-cancel-hover-color);
+}
+
+.mobile .previewCard {
+  padding: 12px;
+}
+
+.mobile .previewHeader,
+.mobile .multiHeader,
+.mobile .taskItemTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.mobile .previewTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.mobile .previewActions {
+  flex-wrap: wrap;
+}
+
+.mobile .previewActions > button {
+  min-height: 36px;
+}
+
+.mobile .previewActions .confirmBtn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.mobile .cardsList {
+  max-height: min(420px, 48dvh);
 }

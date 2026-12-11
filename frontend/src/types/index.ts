@@ -51,6 +51,7 @@ export interface Task {
   completed_at: string | null;
   recurring_rule_id?: string | null;
   task_tags: { tag_id: string; tags: Tag }[];
+  attachment_count?: number;
 }
 
 export type RecurrenceType = 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly';

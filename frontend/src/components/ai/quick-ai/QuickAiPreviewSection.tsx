@@ -36,6 +36,7 @@ export interface ActivePopoverState {
 
 interface QuickAiPreviewSectionProps {
   isEn: boolean;
+  isMobile: boolean;
   isSaving: boolean;
   projects: Project[];
   activeProjects: Project[];
@@ -58,6 +59,7 @@ interface QuickAiPreviewSectionProps {
 
 export default memo(function QuickAiPreviewSection({
   isEn,
+  isMobile,
   isSaving,
   projects,
   activeProjects,
@@ -496,7 +498,7 @@ export default memo(function QuickAiPreviewSection({
               </button>
               <button type="button" className={styles.confirmBtn} onClick={onConfirmSaveAll} disabled={isSaving}>
                 <CheckIcon size={14} />
-                {isSaving ? t('quick_ai.btn_saving') : t('quick_ai.btn_save_task')}
+                {isSaving ? t('quick_ai.btn_saving') : t(isMobile ? 'common.create_task' : 'quick_ai.btn_save_task')}
               </button>
             </div>
           </div>
@@ -510,13 +512,17 @@ export default memo(function QuickAiPreviewSection({
         <div className={styles.previewCard}>
           <div className={styles.previewHeader}>
             <div className={styles.previewTitleGroup}>
-              <div className={styles.targetIcon}>
-                <TargetIcon size={15} />
-              </div>
+              {!isMobile && (
+                <div className={styles.targetIcon}>
+                  <TargetIcon size={15} />
+                </div>
+              )}
               <h4 className={styles.previewTitle}>
                 {t('quick_ai.identified_tasks', { count: previewTasks.length })}
               </h4>
-              <span className={styles.countBadge}>{t('quick_ai.task_count_badge', { count: previewTasks.length })}</span>
+              {!isMobile && (
+                <span className={styles.countBadge}>{t('quick_ai.task_count_badge', { count: previewTasks.length })}</span>
+              )}
             </div>
 
             <div className={styles.previewActions}>

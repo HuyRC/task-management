@@ -8,6 +8,7 @@ import styles from './AttachmentList.module.css';
 
 interface AttachmentListProps {
   taskId: string;
+  hideHeading?: boolean;
 }
 
 function formatBytes(bytes: number | null): string {
@@ -222,7 +223,7 @@ function AttachmentCard({
   );
 }
 
-export default function AttachmentList({ taskId }: AttachmentListProps) {
+export default function AttachmentList({ taskId, hideHeading = false }: AttachmentListProps) {
   const { t } = useTranslation();
   const { data: attachments = [], isLoading, isError, error, refetch } = useAttachments(taskId);
 
@@ -270,12 +271,14 @@ export default function AttachmentList({ taskId }: AttachmentListProps) {
 
   return (
     <div className={styles.section}>
-      <div className={styles.sectionHeader}>
-        <span className={styles.sectionTitle}>
-          📎 {t('attachment.section_title')}
-          <span className={styles.badge}>{attachments.length}</span>
-        </span>
-      </div>
+      {!hideHeading && (
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionTitle}>
+            📎 {t('attachment.section_title')}
+            <span className={styles.badge}>{attachments.length}</span>
+          </span>
+        </div>
+      )}
       <div className={styles.grid}>
         {attachments.map((att) => (
           <AttachmentCard key={att.id} att={att} taskId={taskId} />

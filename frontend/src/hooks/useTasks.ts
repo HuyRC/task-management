@@ -197,7 +197,10 @@ export function useUploadAttachment(taskId: string) {
       file: File;
       onProgress?: (pct: number) => void;
     }) => uploadAttachment(taskId, file, onProgress),
-    onSuccess: () => qc.invalidateQueries({ queryKey: attachmentKey(taskId) }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: attachmentKey(taskId) }),
+      qc.invalidateQueries({ queryKey: TASKS_KEY }),
+    ]),
   });
 }
 
@@ -212,6 +215,9 @@ export function useDeleteAttachment(taskId: string) {
       attachmentId: string;
       storagePath: string;
     }) => deleteAttachment(attachmentId, storagePath),
-    onSuccess: () => qc.invalidateQueries({ queryKey: attachmentKey(taskId) }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: attachmentKey(taskId) }),
+      qc.invalidateQueries({ queryKey: TASKS_KEY }),
+    ]),
   });
 }

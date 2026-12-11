@@ -153,6 +153,10 @@
   opacity: 1;
 }
 
+.taskActions > .attachmentToggleBtn {
+  padding: 4px 8px;
+}
+
 .actionBtn {
   display: inline-flex;
   align-items: center;
@@ -256,4 +260,200 @@
 .attachmentToggleActive {
   background: var(--color-accent-muted);
   color: var(--color-accent);
+}
+
+.compactTask {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+.compactHeading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: start;
+}
+
+.compactHeading > :first-child {
+  align-self: center;
+}
+
+.compactHeading > h3 {
+  align-self: center;
+}
+
+.compactTitle {
+  display: -webkit-box;
+  width: 100%;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: inherit;
+  cursor: pointer;
+}
+
+.compactTags,
+.compactBadges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.compactTag,
+.moreTags {
+  min-width: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.compactTag {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moreTags {
+  flex: none;
+  cursor: pointer;
+}
+
+.compactDescription {
+  min-width: 0;
+}
+
+.compactDescription .taskDesc {
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+.compactDates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.compactDates time {
+  white-space: nowrap;
+}
+
+.compactDates time > span {
+  margin-inline-end: 2px;
+}
+
+.compactAttachments {
+  display: flex;
+  align-items: center;
+}
+
+.compactAttachments > button {
+  min-height: 32px;
+  padding-inline: 0 var(--space-2);
+}
+
+.compactAttachments svg {
+  flex: none;
+}
+
+.compactAttachmentContent {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.compactActions {
+  position: relative;
+  z-index: 1;
+}
+
+.compactActions[open] {
+  z-index: 1000;
+}
+
+.compactActionsTrigger {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: 20px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.compactActionsTrigger::-webkit-details-marker {
+  display: none;
+}
+
+.compactActionsMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  animation: compactMenuIn 120ms ease-out;
+}
+
+@keyframes compactMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.compactActionsMenu > button {
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+}
+
+.compactActionsMenu > button:hover,
+.compactActionsMenu > button:focus-visible {
+  background: var(--color-surface-2);
+}
+
+.compactActionsMenu > button.deleteBtn {
+  color: var(--color-overdue);
+}
+
+.compactActionsMenu > button.deleteBtnConfirm {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.3);
+  animation: deleteConfirmPulse 1.6s infinite ease-in-out;
+}
+
+.compactActionsMenu > button.deleteBtnConfirm > span {
+  display: none;
 }

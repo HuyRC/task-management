@@ -154,3 +154,148 @@
   gap: 6px;
   margin-bottom: 6px;
 }
+
+.formAttachments {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.mobileForm {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mobileFields {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  padding: var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.mobileFields > * {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.mobileFields .formRow {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.mobileFields :global(.form-group) {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.mobileFields :global(.form-input),
+.mobileFields :global(.form-select),
+.mobileFields :global(.form-textarea) {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.mobileFields :global(button.form-select) {
+  min-height: 42px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.mobileFields .startTimeLabelRow {
+  flex-wrap: wrap;
+}
+
+.mobileFields .tagPills {
+  max-height: 90px;
+  padding-bottom: 4px;
+}
+
+.mobileFields .tagPillsWrapper::after {
+  display: none;
+}
+
+.mobileSection {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.mobileSection > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mobileSection > summary {
+  list-style: none;
+}
+
+.mobileSection > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobileSection > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.mobileSection[open] > summary::after {
+  transform: rotate(225deg);
+}
+
+.mobileSection > div {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+.mobileFooter {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.mobileFooter > button {
+  justify-content: center;
+  min-height: 44px;
+}
+
+.mobileFooter > button[type="submit"] {
+  flex: 1;
+}
+
+
+.mobileAttachmentFields {
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--color-border);
+}
+
+.mobileAttachmentList {
+  max-height: min(220px, 38dvh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}

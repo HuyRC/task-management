@@ -1,4 +1,4 @@
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, useWatch, Controller, type Control } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useEffect, useState, useMemo } from 'react';
@@ -11,11 +11,11 @@ import type { Task, CreateTaskPayload, TaskStatus } from '../../types';
 import type { ParsedQuickTask } from '../../api/ai';
 import TimePicker from '../common/pickers/TimePicker';
 import DatePicker from '../common/pickers/DatePicker';
-import { FolderIcon } from '../common/Icons';
 import AttachmentList from './AttachmentList';
 import AttachmentUpload from './AttachmentUpload';
 import RecurringSelector, { type RecurrenceFormState } from './RecurringSelector';
 import TimeSlotSuggestPopover from './TimeSlotSuggestPopover';
+import TaskFormDropdown from './TaskFormDropdown';
 import { getLocalTodayStr } from '../../utils/recurrenceLabel';
 import styles from './TaskForm.module.css';
 
@@ -41,6 +41,7 @@ interface TaskFormProps {
   onSuccess: () => void;
   onCancel: () => void;
   onDraftSave?: (draft: ParsedQuickTask) => void;
+  mobile?: boolean;
 }
 
 const today = () => getLocalTodayStr();
@@ -54,6 +55,79 @@ const sanitizeDate = (d?: string | null): string => {
   return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}`;
 };
 
+function TaskTimeSuggestion({
+  control,
+  taskId,
+  tagIds,
+  tagNames,
+  onSelectSlot,
+}: {
+  control: Control<TaskFormData>;
+  taskId?: string;
+  tagIds: string[];
+  tagNames: string[];
+  onSelectSlot: (start: string, end: string) => void;
+}) {
+  const [title, description, priority, projectId, startDate, startTime, endTime] = useWatch({
+    control,
+    name: ['title', 'description', 'priority', 'project_id', 'start_date', 'start_time', 'end_time'],
+    exact: true,
+  });
+
+  return (
+    <TimeSlotSuggestPopover
+      excludeTaskId={taskId}
+      title={title}
+      description={description}
+      priority={priority}
+      projectId={projectId || null}
+      tagIds={tagIds}
+      tagNames={tagNames}
+      targetDate={sanitizeDate(startDate) || today()}
+      currentStartTime={startTime}
+      currentEndTime={endTime}
+      onSelectSlot={onSelectSlot}
+    />
+  );
+}
+
+function TaskDueDatePicker({ control, error }: { control: Control<TaskFormData>; error: boolean }) {
+  const startDate = useWatch({ control, name: 'start_date', exact: true });
+  return (
+    <Controller
+      control={control}
+      name="due_date"
+      render={({ field }) => (
+        <DatePicker
+          id="task-due"
+          value={field.value}
+          onChange={field.onChange}
+          error={error}
+          placeholder="YYYY-MM-DD"
+          minDate={startDate}
+        />
+      )}
+    />
+  );
+}
+
+function TaskRecurrenceFields({
+  control,
+  value,
+  onChange,
+}: {
+  control: Control<TaskFormData>;
+  value: RecurrenceFormState;
+  onChange: (next: RecurrenceFormState) => void;
+}) {
+  const [startDate, startTime] = useWatch({
+    control,
+    name: ['start_date', 'start_time'],
+    exact: true,
+  });
+  return <RecurringSelector value={value} onChange={onChange} startDate={startDate || today()} startTime={startTime} />;
+}
+
 export default function TaskForm({
   task,
   initialData,
@@ -62,6 +136,7 @@ export default function TaskForm({
   onSuccess,
   onCancel,
   onDraftSave,
+  mobile = false,
 }: TaskFormProps) {
   const { t } = useTranslation();
   const isEdit = Boolean(task);
@@ -74,12 +149,18 @@ export default function TaskForm({
   const { data: tags = [] } = useTags();
   const { data: projects = [] } = useProjects();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showAttachmentFields, setShowAttachmentFields] = useState(false);
+
+  useEffect(() => {
+    if (!confirmDelete) return;
+    const timeout = window.setTimeout(() => setConfirmDelete(false), 3500);
+    return () => window.clearTimeout(timeout);
+  }, [confirmDelete]);
 
   const handleDeleteTask = async () => {
     if (!task?.id) return;
     if (!confirmDelete) {
       setConfirmDelete(true);
-      setTimeout(() => setConfirmDelete(false), 3500);
       return;
     }
     try {
@@ -120,7 +201,7 @@ export default function TaskForm({
   );
 
   // Selected tag IDs state
-  const [selectedTagIds, setSelectedTagIds] = useState<string[]>(
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>(() =>
     task?.task_tags?.map((tt) => tt.tags?.id).filter(Boolean) ?? initialData?.tag_ids ?? []
   );
 
@@ -156,6 +237,26 @@ export default function TaskForm({
     buildRecurrenceState(initialData?.recurrence)
   );
 
+  const defaultValues = useMemo<TaskFormData>(() => ({
+    title: task?.title ?? initialData?.title ?? '',
+    description: task?.description ?? initialData?.description ?? '',
+    status: task?.status ?? defaultStatus,
+    priority: task?.priority ?? initialData?.priority ?? 'medium',
+    project_id: task?.project_id ?? initialData?.project_id ?? defaultProjectId ?? '',
+    start_date: sanitizeDate(task?.start_date ?? initialData?.start_date) || today(),
+    due_date: sanitizeDate(task?.due_date ?? initialData?.due_date),
+    // Postgres returns HH:MM:SS; the time picker expects HH:MM.
+    start_time: (task?.start_time ?? initialData?.start_time)?.slice(0, 5) ?? '',
+    end_time: (task?.end_time ?? initialData?.end_time)?.slice(0, 5) ?? '',
+  }), [task, initialData, defaultStatus, defaultProjectId]);
+  const [previousDefaults, setPreviousDefaults] = useState(defaultValues);
+
+  if (previousDefaults !== defaultValues) {
+    setPreviousDefaults(defaultValues);
+    setSelectedTagIds(task?.task_tags?.map((tt) => tt.tags?.id).filter(Boolean) ?? initialData?.tag_ids ?? []);
+    setRecurrence(buildRecurrenceState(initialData?.recurrence));
+  }
+
   const {
     register,
     handleSubmit,
@@ -164,40 +265,14 @@ export default function TaskForm({
     reset,
     setError,
     setValue,
-    watch,
   } = useForm<TaskFormData>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      title: task?.title ?? initialData?.title ?? '',
-      description: task?.description ?? initialData?.description ?? '',
-      status: task?.status ?? defaultStatus,
-      priority: task?.priority ?? initialData?.priority ?? 'medium',
-      project_id: task?.project_id ?? initialData?.project_id ?? defaultProjectId ?? '',
-      start_date: sanitizeDate(task?.start_date ?? initialData?.start_date) || today(),
-      due_date: sanitizeDate(task?.due_date ?? initialData?.due_date),
-      // Postgres returns HH:MM:SS; slice to HH:MM for timepicker
-      start_time: (task?.start_time ?? initialData?.start_time)?.slice(0, 5) ?? '',
-      end_time: (task?.end_time ?? initialData?.end_time)?.slice(0, 5) ?? '',
-    },
+    defaultValues,
   });
 
   useEffect(() => {
-    reset({
-      title: task?.title ?? initialData?.title ?? '',
-      description: task?.description ?? initialData?.description ?? '',
-      status: task?.status ?? defaultStatus,
-      priority: task?.priority ?? initialData?.priority ?? 'medium',
-      project_id: task?.project_id ?? initialData?.project_id ?? defaultProjectId ?? '',
-      start_date: sanitizeDate(task?.start_date ?? initialData?.start_date) || today(),
-      due_date: sanitizeDate(task?.due_date ?? initialData?.due_date),
-      start_time: (task?.start_time ?? initialData?.start_time)?.slice(0, 5) ?? '',
-      end_time: (task?.end_time ?? initialData?.end_time)?.slice(0, 5) ?? '',
-    });
-    setSelectedTagIds(
-      task?.task_tags?.map((tt) => tt.tags?.id).filter(Boolean) ?? initialData?.tag_ids ?? []
-    );
-    setRecurrence(buildRecurrenceState(initialData?.recurrence));
-  }, [task, initialData, defaultStatus, defaultProjectId, reset]);
+    reset(defaultValues);
+  }, [defaultValues, reset]);
 
   const toggleTagSelection = (tagId: string) => {
     setSelectedTagIds((prev) =>
@@ -342,300 +417,330 @@ export default function TaskForm({
   };
 
 
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} className={styles.taskForm}>
+  const titleField = (
+    <div className="form-group">
+      <label className="form-label" htmlFor="task-title">
+        {t('form.title_label')} <span style={{ color: 'var(--color-overdue)' }}>*</span>
+      </label>
+      <input
+        id="task-title"
+        type="text"
+        className="form-input"
+        placeholder={t('form.title_placeholder')}
+        autoFocus={!mobile}
+        {...register('title')}
+      />
+      {errors.title && <p className="form-error">{errors.title.message}</p>}
+    </div>
+  );
 
-      {/* 2-column layout */}
-      <div className={styles.formLayout}>
+  const descriptionField = (
+    <div className="form-group">
+      <label className="form-label" htmlFor="task-desc">{t('form.desc_label')}</label>
+      <textarea
+        id="task-desc"
+        className="form-textarea"
+        placeholder={t('form.desc_placeholder')}
+        rows={mobile ? 3 : isEdit ? 5 : 4}
+        style={{ resize: 'vertical' }}
+        {...register('description')}
+      />
+    </div>
+  );
 
-        {/* LEFT: Title + Description + Tags */}
-        <div className={styles.formLeft}>
-          {/* Title */}
-          <div className="form-group">
-            <label className="form-label" htmlFor="task-title">
-              Tiêu đề <span style={{ color: 'var(--color-overdue)' }}>*</span>
-            </label>
+  const tagFields = (
+    <div className="form-group">
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <label className="form-label">Gán Nhãn (Tags)</label>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          style={{ fontSize: '12px', padding: '2px 8px' }}
+          onClick={() => setShowAddTag((v) => !v)}
+        >
+          {showAddTag ? '✕ Đóng' : '+ Tạo Tag mới'}
+        </button>
+      </div>
+
+      {showAddTag && (
+        <div style={{ padding: '10px 12px', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-2)', border: '1.5px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', gap: '8px' }}>
             <input
-              id="task-title"
               type="text"
               className="form-input"
-              placeholder="Nhập tiêu đề task..."
-              autoFocus
-              {...register('title')}
+              style={{ height: '34px', fontSize: '13px' }}
+              placeholder="Tên Tag mới (VD: Học tập)..."
+              value={newTagName}
+              onChange={(e) => setNewTagName(e.target.value)}
             />
-            {errors.title && <p className="form-error">{errors.title.message}</p>}
-          </div>
-
-          {/* Description */}
-          <div className="form-group">
-            <label className="form-label" htmlFor="task-desc">Mô tả</label>
-            <textarea
-              id="task-desc"
-              className="form-textarea"
-              placeholder="Mô tả chi tiết (tuỳ chọn)..."
-              rows={isEdit ? 5 : 4}
-              style={{ resize: 'vertical' }}
-              {...register('description')}
-            />
-          </div>
-
-          {/* Tags */}
-          <div className="form-group">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <label className="form-label">Gán Nhãn (Tags)</label>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                style={{ fontSize: '12px', padding: '2px 8px' }}
-                onClick={() => setShowAddTag((v) => !v)}
-              >
-                {showAddTag ? '✕ Đóng' : '+ Tạo Tag mới'}
-              </button>
-            </div>
-
-            {showAddTag && (
-              <div style={{ padding: '10px 12px', borderRadius: 'var(--radius-md)', background: 'var(--color-surface-2)', border: '1.5px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '8px' }}>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <input
-                    type="text"
-                    className="form-input"
-                    style={{ height: '34px', fontSize: '13px' }}
-                    placeholder="Tên Tag mới (VD: Học tập)..."
-                    value={newTagName}
-                    onChange={(e) => setNewTagName(e.target.value)}
-                  />
-                  <button type="button" className="btn btn-primary btn-sm" onClick={handleCreateNewTag} disabled={createTag.isPending || !newTagName.trim()}>
-                    {createTag.isPending ? 'Đang tạo...' : 'Tạo'}
-                  </button>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>Màu đại diện:</span>
-                  <div style={{ display: 'flex', gap: '6px' }}>
-                    {COLOR_PALETTE.map((c) => (
-                      <button key={c} type="button" onClick={() => setNewTagColor(c)} style={{ width: '20px', height: '20px', borderRadius: '50%', background: c, border: newTagColor === c ? '2px solid var(--color-text)' : '1px solid transparent', cursor: 'pointer', transform: newTagColor === c ? 'scale(1.15)' : 'scale(1)', transition: 'transform 0.1s ease' }} />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className={styles.tagPillsWrapper}>
-              <div className={styles.tagPills}>
-                {tags.length === 0 && (
-                  <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', margin: 0 }}>Chưa có tag nào. Hãy tạo tag đầu tiên →</p>
-                )}
-                {tags.map((tag) => {
-                  const active = selectedTagIds.includes(tag.id);
-                  return (
-                    <span
-                      key={tag.id}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 6px 3px 10px', borderRadius: '9999px', fontSize: '12px', fontWeight: active ? '600' : '400', border: `1.5px solid ${active ? (tag.color ?? 'var(--color-accent)') : 'var(--color-border)'}`, background: active ? (tag.color ? `${tag.color}25` : 'var(--color-accent-muted)') : 'var(--color-surface-2)', color: active ? (tag.color ?? 'var(--color-accent)') : 'var(--color-text-muted)', transition: 'all 0.15s ease', userSelect: 'none' }}
-                    >
-                      <span style={{ width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0, background: tag.color ?? '#6b7280' }} />
-                      <button type="button" onClick={() => toggleTagSelection(tag.id)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', fontWeight: 'inherit', lineHeight: 1 }} title={active ? 'Bỏ chọn tag' : 'Chọn tag'}>
-                        {tag.name}{active && ' ✓'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async (e) => {
-                          e.stopPropagation();
-                          try {
-                            await deleteTag.mutateAsync(tag.id);
-                            setSelectedTagIds((prev) => prev.filter((id) => id !== tag.id));
-                            toast.success(`Đã xóa tag "${tag.name}"`);
-                          } catch {
-                            toast.error('Không thể xoá tag này. Vui lòng thử lại.');
-                          }
-                        }}
-                        title="Xoá tag"
-                        style={{ background: 'none', border: 'none', padding: '0 2px', cursor: 'pointer', lineHeight: 1, color: 'var(--color-text-muted)', fontSize: '11px', opacity: 0.6, transition: 'opacity 0.15s', flexShrink: 0 }}
-                        onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
-                        onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.6')}
-                      >✕</button>
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Root error */}
-          {errors.root && <div className={styles.formError}>{errors.root.message}</div>}
-
-          {/* Action buttons placed on left below tags */}
-          <div className={styles.formLeftActions}>
-            <button type="submit" id="task-form-submit" className="btn btn-primary" disabled={isSubmitting}>
-              {isSubmitting
-                ? (<><div className="spinner" /> {t('common.saving')}</>)
-                : onDraftSave
-                  ? t('common.save')
-                  : isEdit
-                    ? t('common.update')
-                    : t('common.create_task')}
+            <button type="button" className="btn btn-primary btn-sm" onClick={handleCreateNewTag} disabled={createTag.isPending || !newTagName.trim()}>
+              {createTag.isPending ? 'Đang tạo...' : 'Tạo'}
             </button>
-            <button type="button" className="btn btn-secondary" onClick={onCancel}>
-              {t('common.cancel')}
-            </button>
-            {isEdit && task?.id && (
-              <button
-                type="button"
-                className={confirmDelete ? styles.btnDeleteConfirm : styles.btnDelete}
-                onClick={handleDeleteTask}
-                disabled={deleteTask.isPending}
-                title={confirmDelete ? 'Bấm lần nữa để xác nhận xóa' : 'Xóa công việc này'}
-              >
-                {deleteTask.isPending ? (
-                  <div className="spinner" style={{ width: 14, height: 14 }} />
-                ) : confirmDelete ? (
-                  <>Xác nhận xoá?</>
-                ) : (
-                  <>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="3 6 5 6 21 6" />
-                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                    </svg>
-                    <span>{t('common.delete', { defaultValue: 'Xóa' })}</span>
-                  </>
-                )}
-              </button>
-            )}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>Màu đại diện:</span>
+            <div style={{ display: 'flex', gap: '6px' }}>
+              {COLOR_PALETTE.map((c) => (
+                <button key={c} type="button" onClick={() => setNewTagColor(c)} style={{ width: '20px', height: '20px', borderRadius: '50%', background: c, border: newTagColor === c ? '2px solid var(--color-text)' : '1px solid transparent', cursor: 'pointer', transform: newTagColor === c ? 'scale(1.15)' : 'scale(1)', transition: 'transform 0.1s ease' }} />
+              ))}
+            </div>
           </div>
         </div>
+      )}
 
-        {/* RIGHT: Status + Priority + Dates + Times */}
-        <div className={styles.formRight}>
-          <div className={styles.formRow}>
-            <div className="form-group">
-              <label className="form-label" htmlFor="task-status">{t('status.status_label')}</label>
-              <select id="task-status" className="form-select" {...register('status')}>
-                <option value="todo">{t('status.with_emoji.todo')}</option>
-                <option value="in_progress">{t('status.with_emoji.in_progress')}</option>
-                <option value="completed">{t('status.with_emoji.completed')}</option>
-                <option value="overdue">{t('status.with_emoji.overdue')}</option>
-              </select>
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="task-priority">{t('priority.priority_label')}</label>
-              <select id="task-priority" className="form-select" {...register('priority')}>
-                <option value="high">{t('priority.with_emoji.high')}</option>
-                <option value="medium">{t('priority.with_emoji.medium')}</option>
-                <option value="low">{t('priority.with_emoji.low')}</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Project selection */}
-          <div className="form-group">
-            <label className="form-label" htmlFor="task-project" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <FolderIcon size={14} style={{ color: 'var(--color-accent)' }} />
-              <span>{t('project.label', 'Dự án')}</span>
-            </label>
-            <select id="task-project" className="form-select" {...register('project_id')}>
-              <option value="">{t('project.no_project', '(Không thuộc dự án nào)')}</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className={styles.formRow}>
-            <div className="form-group">
-              <label className="form-label" htmlFor="task-start">
-                {t('form.start_date')} <span style={{ color: 'var(--color-overdue)' }}>*</span>
-              </label>
-              <Controller
-                control={control}
-                name="start_date"
-                render={({ field }) => (
-                  <DatePicker
-                    id="task-start"
-                    value={field.value}
-                    onChange={field.onChange}
-                    error={Boolean(errors.start_date)}
-                    placeholder="YYYY-MM-DD"
-                  />
-                )}
-              />
-              {errors.start_date && <p className="form-error">{errors.start_date.message}</p>}
-            </div>
-            <div className="form-group">
-              <div className={styles.startTimeLabelRow}>
-                <label className="form-label" htmlFor="task-start-time" style={{ marginBottom: 0 }}>
-                  {t('form.start_time')}
-                </label>
-                <TimeSlotSuggestPopover
-                  excludeTaskId={task?.id ?? null}
-                  title={watch('title')}
-                  description={watch('description')}
-                  priority={watch('priority')}
-                  projectId={watch('project_id') || null}
-                  tagIds={selectedTagIds}
-                  tagNames={selectedTagNames}
-                  targetDate={sanitizeDate(watch('start_date')) || today()}
-                  currentStartTime={watch('start_time')}
-                  currentEndTime={watch('end_time')}
-                  onSelectSlot={(start, end) => {
-                    setValue('start_time', start, { shouldValidate: true, shouldDirty: true });
-                    setValue('end_time', end, { shouldValidate: true, shouldDirty: true });
+      <div className={styles.tagPillsWrapper}>
+        <div className={styles.tagPills}>
+          {tags.length === 0 && (
+            <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', margin: 0 }}>Chưa có tag nào. Hãy tạo tag đầu tiên →</p>
+          )}
+          {tags.map((tag) => {
+            const active = selectedTagIds.includes(tag.id);
+            return (
+              <span
+                key={tag.id}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 6px 3px 10px', borderRadius: '9999px', fontSize: '12px', fontWeight: active ? '600' : '400', border: `1.5px solid ${active ? (tag.color ?? 'var(--color-accent)') : 'var(--color-border)'}`, background: active ? (tag.color ? `${tag.color}25` : 'var(--color-accent-muted)') : 'var(--color-surface-2)', color: active ? (tag.color ?? 'var(--color-accent)') : 'var(--color-text-muted)', transition: 'all 0.15s ease', userSelect: 'none' }}
+              >
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0, background: tag.color ?? '#6b7280' }} />
+                <button type="button" onClick={() => toggleTagSelection(tag.id)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', fontWeight: 'inherit', lineHeight: 1 }} title={active ? 'Bỏ chọn tag' : 'Chọn tag'}>
+                  {tag.name}{active && ' ✓'}
+                </button>
+                <button
+                  type="button"
+                  onClick={async (e) => {
+                    e.stopPropagation();
+                    try {
+                      await deleteTag.mutateAsync(tag.id);
+                      setSelectedTagIds((prev) => prev.filter((id) => id !== tag.id));
+                      toast.success(`Đã xóa tag "${tag.name}"`);
+                    } catch {
+                      toast.error('Không thể xoá tag này. Vui lòng thử lại.');
+                    }
                   }}
-                />
-              </div>
-              <Controller control={control} name="start_time" render={({ field }) => (
-                <TimePicker id="task-start-time" value={field.value} onChange={field.onChange} error={Boolean(errors.start_time)} placeholder="--:--" />
-              )} />
-              {errors.start_time && <p className="form-error">{errors.start_time.message}</p>}
-            </div>
-          </div>
-
-          <div className={styles.formRow}>
-            <div className="form-group">
-              <label className="form-label" htmlFor="task-due">{t('form.due_date')}</label>
-              <Controller
-                control={control}
-                name="due_date"
-                render={({ field }) => (
-                  <DatePicker
-                    id="task-due"
-                    value={field.value}
-                    onChange={field.onChange}
-                    error={Boolean(errors.due_date)}
-                    placeholder="YYYY-MM-DD"
-                    minDate={watch('start_date')}
-                  />
-                )}
-              />
-              {errors.due_date && <p className="form-error">{errors.due_date.message}</p>}
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="task-end-time">{t('form.end_time')}</label>
-              <Controller control={control} name="end_time" render={({ field }) => (
-                <TimePicker id="task-end-time" value={field.value} onChange={field.onChange} error={Boolean(errors.end_time)} placeholder="--:--" />
-              )} />
-              {errors.end_time && <p className="form-error">{errors.end_time.message}</p>}
-            </div>
-          </div>
-
-          {/* Recurring schedule selector (Create mode & QuickAI draft edit) */}
-          {!isEdit && (
-            <RecurringSelector
-              value={recurrence}
-              onChange={setRecurrence}
-              startDate={watch('start_date') || today()}
-              startTime={watch('start_time')}
-            />
-          )}
-
-          {/* Attachments (Edit mode only) */}
-          {isEdit && task?.id && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: '12px', borderTop: '1px solid var(--color-border)' }}>
-              <AttachmentList taskId={task.id} />
-              <AttachmentUpload taskId={task.id} />
-            </div>
-          )}
+                  title="Xoá tag"
+                  style={{ background: 'none', border: 'none', padding: '0 2px', cursor: 'pointer', lineHeight: 1, color: 'var(--color-text-muted)', fontSize: '11px', opacity: 0.6, transition: 'opacity 0.15s', flexShrink: 0 }}
+                  onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
+                  onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.6')}
+                >✕</button>
+              </span>
+            );
+          })}
         </div>
       </div>
+    </div>
+  );
+
+  const statusFields = (
+    <div className={styles.formRow}>
+      <div className="form-group">
+        <label className="form-label" htmlFor="task-status">{t('status.status_label')}</label>
+        <Controller control={control} name="status" render={({ field }) => (
+          <TaskFormDropdown id="task-status" value={field.value} onChange={field.onChange} options={[
+            { value: 'todo', label: t('status.with_emoji.todo') },
+            { value: 'in_progress', label: t('status.with_emoji.in_progress') },
+            { value: 'completed', label: t('status.with_emoji.completed') },
+            { value: 'overdue', label: t('status.with_emoji.overdue') },
+          ]} />
+        )} />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="task-priority">{t('priority.priority_label')}</label>
+        <Controller control={control} name="priority" render={({ field }) => (
+          <TaskFormDropdown id="task-priority" value={field.value} onChange={field.onChange} options={[
+            { value: 'high', label: t('priority.with_emoji.high') },
+            { value: 'medium', label: t('priority.with_emoji.medium') },
+            { value: 'low', label: t('priority.with_emoji.low') },
+          ]} />
+        )} />
+      </div>
+    </div>
+  );
+
+  const projectField = (
+    <div className="form-group">
+      <label className="form-label" htmlFor="task-project">{t('project.label', 'Dự án')}</label>
+      <Controller control={control} name="project_id" render={({ field }) => (
+        <TaskFormDropdown
+          id="task-project"
+          value={field.value ?? ''}
+          onChange={field.onChange}
+          options={[
+            { value: '', label: t('project.no_project', '(Không thuộc dự án nào)') },
+            ...projects.map((project) => ({ value: project.id, label: project.name })),
+          ]}
+        />
+      )} />
+    </div>
+  );
+
+  const dateFields = (
+    <>
+      <div className={styles.formRow}>
+        <div className="form-group">
+          <label className="form-label" htmlFor="task-start">
+            {t('form.start_date')} <span style={{ color: 'var(--color-overdue)' }}>*</span>
+          </label>
+          <Controller
+            control={control}
+            name="start_date"
+            render={({ field }) => (
+              <DatePicker
+                id="task-start"
+                value={field.value}
+                onChange={field.onChange}
+                error={Boolean(errors.start_date)}
+                placeholder="YYYY-MM-DD"
+              />
+            )}
+          />
+          {errors.start_date && <p className="form-error">{errors.start_date.message}</p>}
+        </div>
+        <div className="form-group">
+          <div className={styles.startTimeLabelRow}>
+            <label className="form-label" htmlFor="task-start-time" style={{ marginBottom: 0 }}>
+              {t('form.start_time')}
+            </label>
+            <TaskTimeSuggestion
+              control={control}
+              taskId={task?.id}
+              tagIds={selectedTagIds}
+              tagNames={selectedTagNames}
+              onSelectSlot={(start, end) => {
+                setValue('start_time', start, { shouldValidate: true, shouldDirty: true });
+                setValue('end_time', end, { shouldValidate: true, shouldDirty: true });
+              }}
+            />
+          </div>
+          <Controller control={control} name="start_time" render={({ field }) => (
+            <TimePicker id="task-start-time" value={field.value} onChange={field.onChange} error={Boolean(errors.start_time)} placeholder="--:--" />
+          )} />
+          {errors.start_time && <p className="form-error">{errors.start_time.message}</p>}
+        </div>
+      </div>
+      <div className={styles.formRow}>
+        <div className="form-group">
+          <label className="form-label" htmlFor="task-due">{t('form.due_date')}</label>
+          <TaskDueDatePicker control={control} error={Boolean(errors.due_date)} />
+          {errors.due_date && <p className="form-error">{errors.due_date.message}</p>}
+        </div>
+        <div className="form-group">
+          <label className="form-label" htmlFor="task-end-time">{t('form.end_time')}</label>
+          <Controller control={control} name="end_time" render={({ field }) => (
+            <TimePicker id="task-end-time" value={field.value} onChange={field.onChange} error={Boolean(errors.end_time)} placeholder="--:--" />
+          )} />
+          {errors.end_time && <p className="form-error">{errors.end_time.message}</p>}
+        </div>
+      </div>
+    </>
+  );
+
+  const recurringFields = (
+    <TaskRecurrenceFields control={control} value={recurrence} onChange={setRecurrence} />
+  );
+
+  const attachmentFields = task?.id && (
+    <div className={styles.formAttachments}>
+      <AttachmentList taskId={task.id} />
+      <AttachmentUpload taskId={task.id} />
+    </div>
+  );
+
+  const submitButton = (
+    <button type="submit" id="task-form-submit" className="btn btn-primary" disabled={isSubmitting}>
+      {isSubmitting
+        ? (<><div className="spinner" /> {t('common.saving')}</>)
+        : onDraftSave
+          ? t('common.save')
+          : isEdit
+            ? t('common.update')
+            : t('common.create_task')}
+    </button>
+  );
+
+  const deleteButton = (
+    <button
+      type="button"
+      className={confirmDelete ? styles.btnDeleteConfirm : styles.btnDelete}
+      onClick={handleDeleteTask}
+      disabled={deleteTask.isPending}
+      title={confirmDelete ? 'Bấm lần nữa để xác nhận xóa' : 'Xóa công việc này'}
+    >
+      {deleteTask.isPending ? (
+        <div className="spinner" style={{ width: 14, height: 14 }} />
+      ) : confirmDelete ? (
+        <>Xác nhận xoá?</>
+      ) : (
+        <>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          </svg>
+          <span>{t('common.delete', { defaultValue: 'Xóa' })}</span>
+        </>
+      )}
+    </button>
+  );
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className={mobile ? styles.mobileForm : styles.taskForm}>
+      {mobile ? (
+        <>
+          <div className={styles.mobileFields}>
+            {titleField}
+            {tagFields}
+            {projectField}
+            {statusFields}
+            {dateFields}
+            {descriptionField}
+            {!isEdit && (
+              <details className={styles.mobileSection}>
+                <summary>{t('form.repeat')}</summary>
+                <div>{recurringFields}</div>
+              </details>
+            )}
+            {isEdit && task?.id && (
+              <details className={styles.mobileSection} onToggle={(event) => {
+                if (event.currentTarget.open) setShowAttachmentFields(true);
+              }}>
+                <summary>{t('attachment.section_title')}</summary>
+                {showAttachmentFields && (
+                  <div className={styles.mobileAttachmentFields}>
+                    <div className={styles.mobileAttachmentList}>
+                      <AttachmentList key={task.id} taskId={task.id} hideHeading />
+                    </div>
+                    <AttachmentUpload key={task.id} taskId={task.id} />
+                  </div>
+                )}
+              </details>
+            )}
+          </div>
+          <div className={styles.mobileFooter}>
+            {errors.root && <div className={styles.formError} role="alert">{errors.root.message}</div>}
+            {submitButton}
+            {isEdit && task?.id && deleteButton}
+          </div>
+        </>
+      ) : (
+        <div className={styles.formLayout}>
+          <div className={styles.formLeft}>
+            {titleField}
+            {descriptionField}
+            {tagFields}
+            {errors.root && <div className={styles.formError}>{errors.root.message}</div>}
+            <div className={styles.formLeftActions}>
+              {submitButton}
+              <button type="button" className="btn btn-secondary" onClick={onCancel}>{t('common.cancel')}</button>
+              {isEdit && task?.id && deleteButton}
+            </div>
+          </div>
+          <div className={styles.formRight}>
+            {statusFields}
+            {projectField}
+            {dateFields}
+            {!isEdit && recurringFields}
+            {isEdit && task?.id && attachmentFields}
+          </div>
+        </div>
+      )}
     </form>
   );
 }

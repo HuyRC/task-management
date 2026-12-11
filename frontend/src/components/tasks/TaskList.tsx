@@ -15,6 +15,7 @@ interface TaskListProps {
   filters?: TaskFilters;
   /** Callback so parent can know how many results are showing */
   onResultCount?: (count: number) => void;
+  compactDisplayControls?: boolean;
 }
 
 type DisplayMode = 'pages' | 'infinite';
@@ -116,6 +117,7 @@ export default function TaskList({
   tasks: propTasks,
   filters: propFilters,
   onResultCount,
+  compactDisplayControls = false,
 }: TaskListProps) {
   const { t } = useTranslation();
   const { data: fetchedTasks, isLoading: isTasksLoading, isError } = useTasks();
@@ -138,6 +140,18 @@ export default function TaskList({
 
   const topRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const displayMenuRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    if (!compactDisplayControls) return;
+
+    const closeMenuOutside = (event: PointerEvent) => {
+      const menu = displayMenuRef.current;
+      if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+    };
+    document.addEventListener('pointerdown', closeMenuOutside);
+    return () => document.removeEventListener('pointerdown', closeMenuOutside);
+  }, [compactDisplayControls]);
 
   // Display Mode & Page Size (Persisted in localStorage)
   const [mode, setMode] = useState<DisplayMode>(() => {
@@ -361,51 +375,86 @@ export default function TaskList({
   const pageNumbers = getPageNumbers(currentPage, totalPages);
   const startIndex = (currentPage - 1) * pageSize + 1;
   const endIndex = Math.min(currentPage * pageSize, totalTasks);
+  const shownCount = Math.min(visibleCount, totalTasks);
+  const summaryText = mode === 'pages'
+    ? t('pagination.showing_range', {
+      from: startIndex,
+      to: endIndex,
+      total: totalTasks,
+      defaultValue: `Hiển thị ${startIndex} - ${endIndex} trên ${totalTasks} công việc`,
+    })
+    : t('pagination.showing_count', {
+      count: shownCount,
+      total: totalTasks,
+      defaultValue: `Hiển thị ${shownCount} trên ${totalTasks} công việc`,
+    });
+
+  const pageSizeControl = (
+    <div className={styles.pageSizeWrapper}>
+      <label htmlFor="page-size-select">{t('pagination.per_page', 'Mỗi trang')}:</label>
+      <select
+        id="page-size-select"
+        className={styles.pageSizeSelect}
+        value={pageSize}
+        onChange={(event) => handlePageSizeChange(Number(event.target.value))}
+      >
+        {PAGE_SIZE_OPTIONS.map((size) => (
+          <option key={size} value={size}>{size}</option>
+        ))}
+      </select>
+    </div>
+  );
 
   return (
-    <div className={styles.container} ref={topRef}>
+    <div className={compactDisplayControls ? `${styles.container} ${styles.compactContainer}` : styles.container} ref={topRef}>
       {/* --- Toolbar: Mode Switcher & Page Size --- */}
-      <div className={styles.controlsBar}>
-        <div className={styles.summaryText}>
-          {mode === 'pages' ? (
-            <span>
-              {t('pagination.showing_range', {
-                from: startIndex,
-                to: endIndex,
-                total: totalTasks,
-                defaultValue: `Hiển thị ${startIndex} - ${endIndex} trên ${totalTasks} công việc`,
-              })}
-            </span>
-          ) : (
-            <span>
-              {t('pagination.showing_count', {
-                count: Math.min(visibleCount, totalTasks),
-                total: totalTasks,
-                defaultValue: `Hiển thị ${Math.min(visibleCount, totalTasks)} trên ${totalTasks} công việc`,
-              })}
-            </span>
-          )}
+      {compactDisplayControls && (
+        <div className={styles.mobileControlsBar}>
+          <div className={styles.summaryText}>{summaryText}</div>
+          <details
+            ref={displayMenuRef}
+            className={styles.displayMenu}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && event.currentTarget.open) {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector('summary')?.focus();
+              }
+            }}
+          >
+            <summary className={styles.displayTrigger}>
+              {t('pagination.display_options')}
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <div className={styles.displayOptions}>
+              {(['infinite', 'pages'] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={mode === option}
+                  onClick={() => {
+                    handleModeChange(option);
+                    const menu = displayMenuRef.current;
+                    if (menu) {
+                      menu.open = false;
+                      menu.querySelector('summary')?.focus();
+                    }
+                  }}
+                >
+                  {t(option === 'infinite' ? 'pagination.mode_infinite' : 'pagination.mode_pages')}
+                  {mode === option && <span aria-hidden="true">✓</span>}
+                </button>
+              ))}
+            </div>
+          </details>
         </div>
+      )}
+      {!compactDisplayControls && <div className={styles.controlsBar}>
+        <div className={styles.summaryText}>{summaryText}</div>
 
         <div className={styles.toolbarRight}>
-          {/* Page size selector */}
-          <div className={styles.pageSizeWrapper}>
-            <label htmlFor="page-size-select">
-              {t('pagination.per_page', 'Mỗi trang')}:
-            </label>
-            <select
-              id="page-size-select"
-              className={styles.pageSizeSelect}
-              value={pageSize}
-              onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-            >
-              {PAGE_SIZE_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </div>
+          {mode === 'pages' && pageSizeControl}
 
           {/* Mode Switcher: Pagination vs Infinite Scroll */}
           <div className={styles.modeSwitcher} role="group" aria-label="Display mode">
@@ -435,12 +484,12 @@ export default function TaskList({
             </button>
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* --- Task Items List --- */}
       <div className={styles.taskList}>
         {displayedTasks.map((task) => (
-          <TaskItem key={task.id} task={task} onEdit={handleEdit} />
+          <TaskItem key={task.id} task={task} onEdit={handleEdit} compact={compactDisplayControls} />
         ))}
       </div>
 

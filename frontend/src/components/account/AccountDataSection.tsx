@@ -116,6 +116,7 @@ export const AccountDataSection = memo(function AccountDataSection() {
         queryClient.invalidateQueries({ queryKey: ['account-storage'] }),
         queryClient.invalidateQueries({ queryKey: ['account-attachments'] }),
         queryClient.invalidateQueries({ queryKey: ['attachments'] }),
+        queryClient.invalidateQueries({ queryKey: ['tasks'] }),
       ]);
       toast.success(t('account.toast_file_deleted'));
     } catch (err: unknown) {

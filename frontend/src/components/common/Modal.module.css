@@ -10,7 +10,8 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-6);
-  z-index: 100;
+  /* Keep global floating helpers (chatbot and feedback) behind modal overlays. */
+  z-index: 1000;
   animation: fadeIn var(--duration-base) var(--ease);
 }
 
@@ -59,4 +60,40 @@
   /* Custom scrollbar */
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
+}
+
+.mobileForm {
+  padding: var(--space-3);
+}
+
+.mobileForm .content {
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  height: min(92dvh, 820px);
+  max-height: 92dvh;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+
+.mobileForm .header {
+  gap: var(--space-2);
+  min-height: 60px;
+  padding: var(--space-3) var(--space-4);
+}
+
+.mobileForm .header > button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+
+.mobileForm .title {
+  margin-right: 0;
+}
+
+.mobileForm .body {
+  display: flex;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
 }

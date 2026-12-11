@@ -133,3 +133,37 @@
   max-height: calc(84vh - 80px);
   overflow-y: auto;
 }
+
+@media (max-width: 768px) {
+  .modalBackdrop {
+    padding: clamp(12px, 6dvh, 48px) 16px 16px;
+  }
+
+  .modalContent {
+    max-width: 520px;
+    max-height: calc(100dvh - clamp(12px, 6dvh, 48px) - 16px);
+  }
+
+  .modalHeader {
+    flex: none;
+    padding: 8px 16px;
+  }
+
+  .sparkleBadge,
+  .modalSubtitle,
+  .escBadge {
+    display: none;
+  }
+
+  .closeBtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .modalBody {
+    min-height: 0;
+    max-height: none;
+    padding: 16px;
+    overscroll-behavior-y: contain;
+  }
+}

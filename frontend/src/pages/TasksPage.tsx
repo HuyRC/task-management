@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect, lazy, Suspense } from 'react';
+import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
@@ -35,6 +35,7 @@ function ViewLoader() {
 }
 
 type ViewMode = 'list' | 'kanban' | 'calendar';
+const MOBILE_TASKS_QUERY = '(max-width: 768px)';
 
 /** Normalise string for case-insensitive, accent-insensitive search */
 function normalise(str: string) {
@@ -99,6 +100,34 @@ export default function TasksPage() {
   const unreadCount = useUnreadNotificationCount();
 
   const [viewMode, setViewMode] = useState<ViewMode>(() => getDefaultTasksView());
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_TASKS_QUERY).matches);
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const navigationTriggerRef = useRef<HTMLButtonElement>(null);
+  const navigationCloseRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia(MOBILE_TASKS_QUERY);
+    const onChange = () => {
+      setIsMobile(media.matches);
+      setNavigationOpen(false);
+    };
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (navigationOpen) navigationCloseRef.current?.focus();
+  }, [navigationOpen]);
+
+  const closeNavigation = () => {
+    setNavigationOpen(false);
+    if (navigationOpen) requestAnimationFrame(() => navigationTriggerRef.current?.focus());
+  };
+
+  const navigateFromSidebar = (path: string) => {
+    closeNavigation();
+    navigate(path);
+  };
   useGuideView(viewMode === 'calendar' ? undefined : viewMode);
   const [modalOpen, setModalOpen] = useState(false);
   const [isQuickAiOpen, setIsQuickAiOpen] = useState(false);
@@ -230,12 +259,52 @@ export default function TasksPage() {
   return (
     <div className={styles.tasksPage}>
       {/* Sidebar */}
-      <aside className={styles.sidebar}>
+      {isMobile && navigationOpen && (
+        <div className={styles.navigationBackdrop} onClick={closeNavigation} aria-hidden="true" />
+      )}
+      <aside
+        id="tasks-navigation"
+        className={styles.sidebar}
+        hidden={isMobile && !navigationOpen}
+        aria-label={t('task_list.navigation')}
+        role={isMobile ? 'dialog' : undefined}
+        aria-modal={isMobile && navigationOpen ? true : undefined}
+        onKeyDown={(event) => {
+          if (!isMobile || !navigationOpen) return;
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            closeNavigation();
+          }
+          if (event.key === 'Tab') {
+            const controls = event.currentTarget.querySelectorAll<HTMLElement>(
+              'button:not(:disabled), [tabindex="0"]',
+            );
+            const first = controls[0];
+            const last = controls[controls.length - 1];
+            if (event.shiftKey && event.target === first) {
+              event.preventDefault();
+              last?.focus();
+            } else if (!event.shiftKey && event.target === last) {
+              event.preventDefault();
+              first?.focus();
+            }
+          }
+        }}
+      >
         <div className={styles.sidebarBrand}>
           <div className={styles.sidebarLogoIcon}>
             <BrandLogo size={28} />
           </div>
           <span className={styles.sidebarName}>Task Manager</span>
+          <button
+            ref={navigationCloseRef}
+            type="button"
+            className={styles.navigationClose}
+            aria-label={t('task_list.close_navigation')}
+            onClick={closeNavigation}
+          >
+            <span aria-hidden="true">×</span>
+          </button>
         </div>
 
         <nav className={styles.sidebarNav}>
@@ -243,6 +312,7 @@ export default function TasksPage() {
             type="button"
             className={`${styles.sidebarNavItem} ${styles.active}`}
             onClick={() => {
+              closeNavigation();
               setViewMode('list');
               clearAll();
             }}
@@ -261,7 +331,7 @@ export default function TasksPage() {
           <button
             type="button"
             className={styles.sidebarNavItem}
-            onClick={() => navigate('/notifications')}
+            onClick={() => navigateFromSidebar('/notifications')}
             title={t('common.notifications')}
           >
             <NotificationBellIcon size={18} count={unreadCount} />
@@ -272,7 +342,7 @@ export default function TasksPage() {
           <button
             type="button"
             className={styles.sidebarNavItem}
-            onClick={() => navigate('/recurring')}
+            onClick={() => navigateFromSidebar('/recurring')}
             title={t('common.recurring')}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -307,7 +377,7 @@ export default function TasksPage() {
                 className={styles.projectQuickAddBtn}
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigate('/projects');
+                  navigateFromSidebar('/projects');
                 }}
                 title="Tạo dự án mới"
                 aria-label="Tạo dự án mới"
@@ -334,7 +404,7 @@ export default function TasksPage() {
                     <button
                       type="button"
                       className={styles.projectCreateLink}
-                      onClick={() => navigate('/projects')}
+                      onClick={() => navigateFromSidebar('/projects')}
                     >
                       {t('project.create_new', '+ Tạo dự án mới')}
                     </button>
@@ -345,7 +415,7 @@ export default function TasksPage() {
                       <div
                         key={project.id}
                         className={styles.projectSubItem}
-                        onClick={() => navigate(`/projects/${project.id}`)}
+                        onClick={() => navigateFromSidebar(`/projects/${project.id}`)}
                         title={t('project.open_project', { name: project.name, defaultValue: `Mở dự án: ${project.name}` })}
                       >
                         <span
@@ -360,7 +430,7 @@ export default function TasksPage() {
                     <button
                       type="button"
                       className={styles.projectManageAllBtn}
-                      onClick={() => navigate('/projects')}
+                      onClick={() => navigateFromSidebar('/projects')}
                     >
                       <span>{t('project.manage_projects', 'Quản lý dự án')}</span>
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -379,7 +449,7 @@ export default function TasksPage() {
           <button
             type="button"
             className={styles.sidebarNavItem}
-            onClick={() => navigate('/dashboard')}
+            onClick={() => navigateFromSidebar('/dashboard')}
             title={t('common.dashboard')}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -395,7 +465,7 @@ export default function TasksPage() {
           <button
             type="button"
             className={styles.sidebarNavItem}
-            onClick={() => navigate('/account')}
+            onClick={() => navigateFromSidebar('/account')}
             title={t('common.account')}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -409,10 +479,10 @@ export default function TasksPage() {
         <div className={styles.sidebarFooter}>
           <div className={styles.sidebarUserRow}>
             <div
-              onClick={() => navigate('/account')}
+              onClick={() => navigateFromSidebar('/account')}
               role="button"
               tabIndex={0}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigate('/account'); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') navigateFromSidebar('/account'); }}
               title={t('common.account')}
               style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0, cursor: 'pointer' }}
             >
@@ -463,8 +533,21 @@ export default function TasksPage() {
       </aside>
 
       {/* Main */}
-      <main className={styles.tasksMain}>
+      <main className={styles.tasksMain} inert={isMobile && navigationOpen}>
         <header className={styles.tasksHeader}>
+          <button
+            ref={navigationTriggerRef}
+            type="button"
+            className={styles.navigationTrigger}
+            aria-label={t('task_list.open_navigation')}
+            aria-controls="tasks-navigation"
+            aria-expanded={isMobile && navigationOpen}
+            onClick={() => setNavigationOpen(true)}
+          >
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
           <div>
             <h1 className={styles.tasksTitle}>
               <span>
@@ -474,9 +557,11 @@ export default function TasksPage() {
                     ? t('kanban.title')
                     : t('common.task_list')}
               </span>
-              <span className={styles.headerCountPill}>
-                {viewMode === 'calendar' ? tasks.length : stats.total}
-              </span>
+              {!isMobile && (
+                <span className={styles.headerCountPill}>
+                  {viewMode === 'calendar' ? tasks.length : stats.total}
+                </span>
+              )}
             </h1>
             <p className={styles.tasksSubtitle}>
               {viewMode === 'calendar'
@@ -486,16 +571,22 @@ export default function TasksPage() {
                   : `${t('common.total')}: ${stats.total} ${t('common.task').toLowerCase()}`}
             </p>
           </div>
+          {isMobile && <ThemeToggle variant="icon" />}
 
           <div className={styles.headerActions}>
-            <ThemeToggle variant="icon" size="sm" />
+            {!isMobile && <ThemeToggle variant="icon" size="sm" />}
 
             {/* View mode toggle */}
-            <SlidingPillTrack activeKey={viewMode} className={styles.viewToggle} pillClassName={styles.viewTogglePill}>
+            <SlidingPillTrack
+              activeKey={isMobile ? `mobile-${viewMode}` : viewMode}
+              className={styles.viewToggle}
+              pillClassName={styles.viewTogglePill}
+            >
               <button
                 type="button"
                 id="view-list-btn"
                 data-active={viewMode === 'list'}
+                aria-pressed={viewMode === 'list'}
                 className={`btn btn-sm ${styles.viewToggleBtn} ${viewMode === 'list' ? styles.viewToggleActive : styles.viewToggleInactive}`}
                 onClick={() => setViewMode('list')}
                 title={t('common.view_list')}
@@ -511,6 +602,7 @@ export default function TasksPage() {
                 type="button"
                 id="view-kanban-btn"
                 data-active={viewMode === 'kanban'}
+                aria-pressed={viewMode === 'kanban'}
                 className={`btn btn-sm ${styles.viewToggleBtn} ${viewMode === 'kanban' ? styles.viewToggleActive : styles.viewToggleInactive}`}
                 onClick={() => setViewMode('kanban')}
                 title={t('common.view_kanban')}
@@ -526,6 +618,7 @@ export default function TasksPage() {
                 type="button"
                 id="view-calendar-btn"
                 data-active={viewMode === 'calendar'}
+                aria-pressed={viewMode === 'calendar'}
                 className={`btn btn-sm ${styles.viewToggleBtn} ${viewMode === 'calendar' ? styles.viewToggleActive : styles.viewToggleInactive}`}
                 onClick={() => setViewMode('calendar')}
                 title={t('common.view_calendar')}
@@ -550,14 +643,14 @@ export default function TasksPage() {
                 <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
                 <path d="M5 3v4M19 17v4M3 5h4M17 19h4" />
               </svg>
-              <span>{t('quick_ai.btn_open', { defaultValue: 'Tạo bằng AI' })}</span>
+              <span>{isMobile ? 'Quick AI' : t('quick_ai.btn_open', { defaultValue: 'Tạo bằng AI' })}</span>
               <kbd className={styles.quickAiKbd}>Ctrl Q</kbd>
             </button>
 
             <button
               type="button"
               id="create-task-btn"
-              className="btn btn-primary"
+              className={`btn btn-primary ${styles.createTaskBtn}`}
               onClick={() => openCreate('todo')}
             >
               {t('common.create_task')}
@@ -572,7 +665,8 @@ export default function TasksPage() {
               id="task-search"
               value={filters.q}
               onChange={setQuery}
-              resultCount={hasAnyFilter ? (viewMode === 'kanban' ? filteredTasksForKanban.length : resultCount) : undefined}
+              placeholder={isMobile ? t('task_list.mobile_search') : undefined}
+              resultCount={!isMobile && hasAnyFilter ? (viewMode === 'kanban' ? filteredTasksForKanban.length : resultCount) : undefined}
             />
             <FilterBar
               selectedStatus={filters.status}
@@ -589,6 +683,7 @@ export default function TasksPage() {
               activeFilterCount={activeFilterCount}
               onClearAll={clearAll}
               compactPopover={viewMode === 'kanban'}
+              mobile={isMobile}
             />
             {viewMode === 'list' && (() => {
               const total = stats.total || 0;
@@ -604,14 +699,14 @@ export default function TasksPage() {
                 },
                 {
                   key: 'in_progress' as const,
-                  label: t('status.in_progress'),
+                  label: isMobile ? t('status.short_in_progress') : t('status.in_progress'),
                   count: stats.in_progress,
                   color: 'var(--color-in-progress)',
                   isOverdue: false,
                 },
                 {
                   key: 'completed' as const,
-                  label: t('status.completed'),
+                  label: isMobile ? t('status.short_completed') : t('status.completed'),
                   count: stats.completed,
                   color: 'var(--color-completed)',
                   isOverdue: false,
@@ -659,6 +754,7 @@ export default function TasksPage() {
                           type="button"
                           className={`${styles.quickStatItem} ${active ? styles.quickStatItemActive : ''} ${item.isOverdue && item.count > 0 ? styles.quickStatItemOverdue : ''}`}
                           onClick={() => toggleStatus(item.key)}
+                          aria-pressed={active}
                           title={`Lọc: ${item.label}`}
                         >
                           <span className={styles.statDot} style={{ background: item.color }} />
@@ -683,6 +779,7 @@ export default function TasksPage() {
               onEdit={openEdit}
               filters={filters}
               onResultCount={handleResultCount}
+              compactDisplayControls={isMobile}
             />
           )}
           {viewMode === 'kanban' && (
@@ -728,6 +825,7 @@ export default function TasksPage() {
         onClose={closeModal}
         title={editingTask ? t('common.edit_task') : t('common.new_task')}
         maxWidth="760px"
+        mobileForm={isMobile}
       >
         <TaskForm
           task={editingTask}
@@ -735,6 +833,7 @@ export default function TasksPage() {
           defaultStatus={creatingStatus}
           onSuccess={handleFormSuccess}
           onCancel={closeModal}
+          mobile={isMobile}
         />
       </Modal>
 

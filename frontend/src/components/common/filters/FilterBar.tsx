@@ -1,5 +1,6 @@
 ﻿import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TaskStatus, TaskPriority, Tag } from '../../../types';
 import type { DueFilter, SortOption } from '../../../hooks/useTaskFilters';
@@ -25,6 +26,47 @@ interface FilterBarProps {
   activeFilterCount: number;
   onClearAll: () => void;
   compactPopover?: boolean;
+  mobile?: boolean;
+}
+
+function CompactFilterGroup({
+  label,
+  count,
+  mobile,
+  initiallyOpen = false,
+  children,
+}: {
+  label: string;
+  count: number;
+  mobile: boolean;
+  initiallyOpen?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(initiallyOpen);
+
+  if (!mobile) {
+    return (
+      <div className={styles.compactSection}>
+        <span className={styles.compactLabel}>{label}</span>
+        {children}
+      </div>
+    );
+  }
+
+  return (
+    <details className={styles.mobileGroup} open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className={styles.customSelectBtn}>
+        <span className={styles.mobileGroupLabel}>
+          {label}
+          {count > 0 && <span className={styles.badgeCount}>{count}</span>}
+        </span>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={styles.customSelectChevron}>
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </summary>
+      <div className={styles.mobileGroupContent}>{children}</div>
+    </details>
+  );
 }
 
 export default function FilterBar({
@@ -42,6 +84,7 @@ export default function FilterBar({
   activeFilterCount,
   onClearAll,
   compactPopover = false,
+  mobile = false,
 }: FilterBarProps) {
   const { t, i18n } = useTranslation();
   const isVi = !i18n.language?.startsWith('en');
@@ -50,6 +93,7 @@ export default function FilterBar({
   const [compactSortRect, setCompactSortRect] = useState<DOMRect | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const compactSortBtnRef = useRef<HTMLButtonElement>(null);
+  const compactSortMenuRef = useRef<HTMLDivElement>(null);
 
   const STATUS_LABEL: Record<TaskStatus, string> = {
     todo: t('status.with_emoji.todo'),
@@ -82,51 +126,101 @@ export default function FilterBar({
 
   // Close dropdown on click outside
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    function handleClickOutside(event: PointerEvent) {
       const target = event.target as HTMLElement | null;
       if (target?.closest('[data-sort-portal="true"]')) return;
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setOpenDropdown(null);
         setCompactOpen(false);
         setCompactSortRect(null);
+      } else if (!compactSortBtnRef.current?.contains(event.target as Node)) {
+        setCompactSortRect(null);
       }
     }
     const handleResize = () => setCompactSortRect(null);
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('pointerdown', handleClickOutside);
     window.addEventListener('resize', handleResize);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('pointerdown', handleClickOutside);
       window.removeEventListener('resize', handleResize);
     };
   }, []);
+
+  useEffect(() => {
+    if (!mobile || !compactSortRect) return;
+
+    const closeOnScroll = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-sort-portal="true"]')) return;
+      setCompactSortRect(null);
+    };
+    window.addEventListener('scroll', closeOnScroll, true);
+    return () => window.removeEventListener('scroll', closeOnScroll, true);
+  }, [mobile, compactSortRect]);
+
+  useEffect(() => {
+    if (compactSortRect) {
+      const selectedOption = compactSortMenuRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+      selectedOption?.focus({ preventScroll: true });
+    }
+  }, [compactSortRect]);
 
   const toggleDropdown = (name: 'status' | 'priority' | 'due' | 'sort' | 'tag') => {
     setOpenDropdown((prev) => (prev === name ? null : name));
   };
 
-  if (compactPopover) {
+  if (compactPopover || mobile) {
     const compactCount =
       selectedPriority.length + (selectedDue ? 1 : 0) + selectedTagIds.length;
+    const visibleCount = mobile
+      ? activeFilterCount - (compactPopover ? selectedStatus.length : 0)
+      : compactCount;
+    const sortMenuMaxHeight = 230;
+    const sortSpaceBelow = compactSortRect ? window.innerHeight - compactSortRect.bottom - 18 : 0;
+    const sortSpaceAbove = compactSortRect ? compactSortRect.top - 18 : 0;
+    const sortOpensAbove = sortSpaceBelow < sortMenuMaxHeight && sortSpaceAbove > sortSpaceBelow;
 
     return (
-      <div className={styles.compactWrapper} ref={containerRef}>
+      <div className={mobile ? styles.mobileWrapper : styles.compactWrapper} ref={containerRef}>
         <button
           type="button"
-          className={`${styles.triggerBtn} ${compactCount > 0 ? styles.active : ''}`}
-          onClick={() => setCompactOpen((v) => !v)}
+          className={`${styles.triggerBtn} ${visibleCount > 0 ? styles.active : ''}`}
+          onClick={() => {
+            setCompactOpen((v) => !v);
+            setCompactSortRect(null);
+          }}
           title={isVi ? 'Bộ lọc & sắp xếp' : 'Filters & sort'}
+          aria-expanded={compactOpen}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
           </svg>
           <span>{isVi ? 'Bộ lọc' : 'Filters'}</span>
-          {compactCount > 0 && <span className={styles.badgeCount}>{compactCount}</span>}
+          {visibleCount > 0 && <span className={styles.badgeCount}>{visibleCount}</span>}
         </button>
 
         {compactOpen && (
-          <div className={styles.compactPopover}>
-            <div className={styles.compactSection}>
-              <span className={styles.compactLabel}>{t('filter.priority', 'Độ ưu tiên')}</span>
+          <div className={mobile ? styles.mobilePanel : styles.compactPopover}>
+            {mobile && !compactPopover && (
+              <CompactFilterGroup label={t('status.status_label')} count={selectedStatus.length} mobile initiallyOpen>
+                <div className={styles.compactChips}>
+                  {(['todo', 'in_progress', 'completed', 'overdue'] as TaskStatus[]).map((status) => {
+                    const active = selectedStatus.includes(status);
+                    return (
+                      <button
+                        key={status}
+                        type="button"
+                        className={`${styles.compactChip} ${active ? styles.compactChipActive : ''}`}
+                        aria-pressed={active}
+                        onClick={() => onToggleStatus(status)}
+                      >
+                        {STATUS_LABEL[status]}
+                      </button>
+                    );
+                  })}
+                </div>
+              </CompactFilterGroup>
+            )}
+            <CompactFilterGroup label={t('filter.priority', 'Độ ưu tiên')} count={selectedPriority.length} mobile={mobile}>
               <div className={styles.compactChips}>
                 {(['high', 'medium', 'low'] as TaskPriority[]).map((p) => {
                   const active = selectedPriority.includes(p);
@@ -135,6 +229,7 @@ export default function FilterBar({
                       key={p}
                       type="button"
                       className={`${styles.compactChip} ${active ? styles.compactChipActive : ''}`}
+                      aria-pressed={active}
                       onClick={() => onTogglePriority(p)}
                     >
                       {PRIORITY_LABEL[p]}
@@ -142,10 +237,9 @@ export default function FilterBar({
                   );
                 })}
               </div>
-            </div>
+            </CompactFilterGroup>
 
-            <div className={styles.compactSection}>
-              <span className={styles.compactLabel}>{t('filter.due_date', 'Hạn chót')}</span>
+            <CompactFilterGroup label={t('filter.due_date', 'Hạn chót')} count={selectedDue ? 1 : 0} mobile={mobile}>
               <div className={styles.compactChips}>
                 {DUE_OPTIONS.map((opt) => {
                   const active = selectedDue === opt.value;
@@ -154,6 +248,7 @@ export default function FilterBar({
                       key={opt.value}
                       type="button"
                       className={`${styles.compactChip} ${active ? styles.compactChipActive : ''}`}
+                      aria-pressed={active}
                       onClick={() => onSetDue(active ? null : opt.value)}
                     >
                       {opt.label}
@@ -161,11 +256,10 @@ export default function FilterBar({
                   );
                 })}
               </div>
-            </div>
+            </CompactFilterGroup>
 
             {availableTags.length > 0 && (
-              <div className={styles.compactSection}>
-                <span className={styles.compactLabel}>{t('filter.tag', 'Nhãn')}</span>
+              <CompactFilterGroup label={t('filter.tag', 'Nhãn')} count={selectedTagIds.length} mobile={mobile}>
                 <div className={styles.compactChips}>
                   {availableTags.map((tag) => {
                     const active = selectedTagIds.includes(tag.id);
@@ -174,6 +268,7 @@ export default function FilterBar({
                         key={tag.id}
                         type="button"
                         className={`${styles.compactChip} ${active ? styles.compactChipActive : ''}`}
+                        aria-pressed={active}
                         onClick={() => onToggleTag(tag.id)}
                       >
                         {tag.name}
@@ -181,7 +276,7 @@ export default function FilterBar({
                     );
                   })}
                 </div>
-              </div>
+              </CompactFilterGroup>
             )}
 
             <div className={styles.compactSection}>
@@ -191,6 +286,8 @@ export default function FilterBar({
                   ref={compactSortBtnRef}
                   type="button"
                   className={`${styles.customSelectBtn} ${compactSortRect ? styles.customSelectBtnOpen : ''}`}
+                  aria-expanded={Boolean(compactSortRect)}
+                  aria-label={`${t('sort.sort_label')}: ${SORT_OPTIONS.find((option) => option.value === selectedSort)?.label ?? selectedSort}`}
                   onClick={() => {
                     if (compactSortRect) {
                       setCompactSortRect(null);
@@ -220,17 +317,23 @@ export default function FilterBar({
                 {compactSortRect &&
                   createPortal(
                     <div
+                      ref={compactSortMenuRef}
                       data-sort-portal="true"
                       className={styles.customSelectMenu}
                       style={{
                         position: 'fixed',
-                        top:
-                          window.innerHeight - compactSortRect.bottom >= 230
-                            ? compactSortRect.bottom + 6
-                            : Math.max(12, compactSortRect.top - 230),
+                        top: sortOpensAbove ? undefined : compactSortRect.bottom + 6,
+                        bottom: sortOpensAbove ? window.innerHeight - compactSortRect.top + 6 : undefined,
+                        maxHeight: Math.min(sortMenuMaxHeight, sortOpensAbove ? sortSpaceAbove : sortSpaceBelow),
                         left: Math.min(compactSortRect.left, Math.max(12, window.innerWidth - compactSortRect.width - 12)),
                         width: compactSortRect.width,
                         zIndex: 1000010,
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape') {
+                          setCompactSortRect(null);
+                          compactSortBtnRef.current?.focus();
+                        }
                       }}
                     >
                       {SORT_OPTIONS.map((opt) => {
@@ -240,9 +343,11 @@ export default function FilterBar({
                             key={opt.value}
                             type="button"
                             className={`${styles.customSelectOption} ${isSelected ? styles.customSelectOptionActive : ''}`}
+                            aria-pressed={isSelected}
                             onClick={() => {
                               onSetSort(opt.value);
                               setCompactSortRect(null);
+                              compactSortBtnRef.current?.focus();
                             }}
                           >
                             <span>{opt.label}</span>
@@ -260,13 +365,14 @@ export default function FilterBar({
               </div>
             </div>
 
-            {compactCount > 0 && (
+            {visibleCount > 0 && (
               <button
                 type="button"
                 className={styles.compactClearBtn}
                 onClick={() => {
                   onClearAll();
                   setCompactOpen(false);
+                  setCompactSortRect(null);
                 }}
               >
                 {t('filter.clear_all', 'Xoá bộ lọc')}

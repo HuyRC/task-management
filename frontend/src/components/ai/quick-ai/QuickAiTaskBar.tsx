@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo, useId } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { parseQuickTaskAI, type ParsedQuickTask, type ParsedQuickProject } from '../../../api/ai';
@@ -29,6 +29,7 @@ interface Props {
   tags?: Tag[];
   onEditDetail?: (taskData: ParsedQuickTask) => void;
   isModal?: boolean;
+  isMobile?: boolean;
   onSuccess?: () => void;
   onClose?: () => void;
 }
@@ -37,11 +38,13 @@ export default function QuickAiTaskBar({
   projects = [],
   tags = [],
   isModal = false,
+  isMobile = false,
   onSuccess,
   onClose,
 }: Props) {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language.startsWith('en');
+  const promptId = useId();
 
   const activeProjects = useMemo(
     () => projects.filter((p) => !p.is_archived && p.status !== 'completed'),
@@ -53,13 +56,17 @@ export default function QuickAiTaskBar({
   const [loadingStep, setLoadingStep] = useState(0);
   const [previewTasks, setPreviewTasks] = useState<ParsedQuickTask[]>([]);
   const [previewProjects, setPreviewProjects] = useState<ParsedQuickProject[]>([]);
+  const [isEditingPrompt, setIsEditingPrompt] = useState(false);
   const [editingProjectIndex, setEditingProjectIndex] = useState<number | null>(null);
   const [editingTitleIndex, setEditingTitleIndex] = useState<number | null>(null);
   const [activePopover, setActivePopover] = useState<ActivePopoverState | null>(null);
   const [isFlashActive, setIsFlashActive] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  const reviewRef = useRef<HTMLButtonElement>(null);
+  const hasDrafts = previewTasks.length > 0 || previewProjects.length > 0;
+  const showMobileReview = isMobile && !isEditingPrompt && hasDrafts;
   const abortControllerRef = useRef<AbortController | null>(null);
   const lastAnalysisRef = useRef<{
     signature: string;
@@ -77,6 +84,7 @@ export default function QuickAiTaskBar({
     mediaResetRef.current();
     setPreviewTasks([]);
     setPreviewProjects([]);
+    setIsEditingPrompt(false);
     setActivePopover(null);
     onSuccess?.();
   }, [onSuccess]);
@@ -125,11 +133,15 @@ export default function QuickAiTaskBar({
   }, []);
 
   useEffect(() => {
-    if (isModal) {
+    if (isModal && !isMobile) {
       const timer = setTimeout(() => inputRef.current?.focus(), 80);
       return () => clearTimeout(timer);
     }
-  }, [isModal]);
+  }, [isModal, isMobile]);
+
+  useEffect(() => {
+    if (showMobileReview) reviewRef.current?.focus();
+  }, [showMobileReview]);
 
   useEffect(() => {
     const handleFocusCustomEvent = () => triggerFocus();
@@ -211,6 +223,20 @@ export default function QuickAiTaskBar({
     return stages[Math.min(loadingStep, stages.length - 1)];
   };
 
+  const applyAnalysisResult = ({ tasks, projects }: NonNullable<typeof lastAnalysisRef.current>['result']) => {
+    setPreviewTasks(tasks);
+    setPreviewProjects(projects);
+    setIsEditingPrompt(false);
+    setEditingTitleIndex(null);
+    setEditingProjectIndex(null);
+    setActivePopover(null);
+
+    const count = tasks.length + projects.length;
+    if (count > 0) {
+      toast.success(t('quick_ai.toasts.identified_success', { count }));
+    }
+  };
+
   const handleParse = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isRecording) {
@@ -232,23 +258,18 @@ export default function QuickAiTaskBar({
       : 'no_aud';
     const currentSignature = `${rawTrimmed}###${imageSig}###${audioSig}###${isEn ? 'en' : 'vi'}`;
 
-    if (
-      lastAnalysisRef.current &&
-      lastAnalysisRef.current.signature === currentSignature &&
-      (lastAnalysisRef.current.result.tasks.length > 0 || lastAnalysisRef.current.result.projects.length > 0)
-    ) {
-      setLoading(true);
-      await new Promise((r) => setTimeout(r, 180));
-      setPreviewTasks(lastAnalysisRef.current.result.tasks);
-      setPreviewProjects(lastAnalysisRef.current.result.projects);
-      setEditingTitleIndex(null);
-      setEditingProjectIndex(null);
-      setActivePopover(null);
-      const cachedTotal =
-        lastAnalysisRef.current.result.tasks.length + lastAnalysisRef.current.result.projects.length;
-      toast.success(t('quick_ai.toasts.identified_success', { count: cachedTotal }));
-      setLoading(false);
-      return;
+    const previousAnalysis = lastAnalysisRef.current;
+    if (previousAnalysis?.signature === currentSignature) {
+      if (isEditingPrompt && hasDrafts) {
+        setIsEditingPrompt(false);
+        return;
+      }
+
+      const cachedResult = previousAnalysis.result;
+      if (cachedResult.tasks.length > 0 || cachedResult.projects.length > 0) {
+        applyAnalysisResult(cachedResult);
+        return;
+      }
     }
 
     if (abortControllerRef.current) {
@@ -277,17 +298,11 @@ export default function QuickAiTaskBar({
         controller.signal
       );
 
-      lastAnalysisRef.current = { signature: currentSignature, result: parsed };
-      setPreviewTasks(parsed.tasks);
-      setPreviewProjects(parsed.projects);
-      setEditingTitleIndex(null);
-      setEditingProjectIndex(null);
-      setActivePopover(null);
+      if (controller.signal.aborted) return;
+      if (isEditingPrompt && parsed.tasks.length === 0 && parsed.projects.length === 0) return;
 
-      const totalIdentified = parsed.tasks.length + parsed.projects.length;
-      if (totalIdentified > 0) {
-        toast.success(t('quick_ai.toasts.identified_success', { count: totalIdentified }));
-      }
+      lastAnalysisRef.current = { signature: currentSignature, result: parsed };
+      applyAnalysisResult(parsed);
     } catch (err: unknown) {
       if ((err instanceof Error && err.name === 'AbortError') || controller.signal.aborted) return;
       const rawMsg = err instanceof Error ? err.message : String(err || '');
@@ -331,6 +346,7 @@ export default function QuickAiTaskBar({
     lastAnalysisRef.current = null;
     setPreviewTasks([]);
     setPreviewProjects([]);
+    setIsEditingPrompt(false);
     setActivePopover(null);
     setText('');
     resetMedia();
@@ -339,10 +355,11 @@ export default function QuickAiTaskBar({
 
   return (
     <div
-      className={`${styles.container} ${isModal ? styles.containerModal : ''} ${activePopover ? styles.containerActive : ''}`}
+      className={`${styles.container} ${isModal ? styles.containerModal : ''} ${isMobile ? styles.mobile : ''} ${activePopover ? styles.containerActive : ''}`}
       ref={containerRef}
     >
       <form
+        hidden={showMobileReview}
         onSubmit={handleParse}
         className={`${styles.inputWrapper} ${isDragging ? styles.inputWrapperDragging : ''} ${loading ? styles.inputWrapperLoading : ''} ${isFlashActive ? styles.inputWrapperFocusedFlash : ''}`}
         onPaste={handlePaste}
@@ -418,25 +435,41 @@ export default function QuickAiTaskBar({
           </div>
         )}
 
-        <input
-          ref={inputRef}
-          type="text"
-          className={styles.input}
-          placeholder={
-            isModal
-              ? ''
-              : isRecording
-                ? (isEn ? 'Listening to your voice... Speak your schedule...' : 'Đang lắng nghe giọng nói của bạn... Hãy nói nội dung cần lên lịch...')
-                : attachedAudio
-                  ? (isEn ? 'Voice recorded. Type extra notes (optional) or click AI Analyze...' : 'Đã ghi âm giọng nói. Nhập thêm ghi chú (tuỳ chọn) hoặc nhấn Phân tích AI...')
-                  : attachedImage
-                    ? (isEn ? 'Type extra notes/time (optional) or click AI Analyze...' : 'Nhập thêm ghi chú/mốc giờ (tuỳ chọn) hoặc nhấn Phân tích AI...')
-                    : t('quick_ai.placeholder')
-          }
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          disabled={loading || isSaving}
-        />
+        {isMobile ? (
+          <div className={styles.mobilePrompt}>
+            <label htmlFor={promptId}>{t('quick_ai.mobile_prompt_label')}</label>
+            <textarea
+              id={promptId}
+              ref={(element) => { inputRef.current = element; }}
+              rows={3}
+              className={styles.input}
+              placeholder={t('quick_ai.mobile_prompt_example')}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              disabled={loading || isSaving}
+            />
+          </div>
+        ) : (
+          <input
+            ref={(element) => { inputRef.current = element; }}
+            type="text"
+            className={styles.input}
+            placeholder={
+              isModal
+                ? ''
+                : isRecording
+                  ? (isEn ? 'Listening to your voice... Speak your schedule...' : 'Đang lắng nghe giọng nói của bạn... Hãy nói nội dung cần lên lịch...')
+                  : attachedAudio
+                    ? (isEn ? 'Voice recorded. Type extra notes (optional) or click AI Analyze...' : 'Đã ghi âm giọng nói. Nhập thêm ghi chú (tuỳ chọn) hoặc nhấn Phân tích AI...')
+                    : attachedImage
+                      ? (isEn ? 'Type extra notes/time (optional) or click AI Analyze...' : 'Nhập thêm ghi chú/mốc giờ (tuỳ chọn) hoặc nhấn Phân tích AI...')
+                      : t('quick_ai.placeholder')
+            }
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            disabled={loading || isSaving}
+          />
+        )}
 
         {!isModal && !text && !attachedImage && !attachedAudio && !isRecording && (
           <kbd className={styles.shortcutKbd} title="Phím tắt: Ctrl + Q hoặc Ctrl + K (Cmd trên macOS)">
@@ -467,6 +500,7 @@ export default function QuickAiTaskBar({
             disabled={loading || isSaving}
           >
             {isRecording ? <StopIcon size={13} /> : <MicIcon size={15} />}
+            {isMobile && t(isRecording ? 'quick_ai.mobile_stop' : 'quick_ai.mobile_record')}
           </button>
 
           <button
@@ -477,6 +511,7 @@ export default function QuickAiTaskBar({
             disabled={loading || isSaving}
           >
             <ImageIcon size={15} />
+            {isMobile && t('quick_ai.mobile_add_image')}
           </button>
 
           <button
@@ -499,8 +534,27 @@ export default function QuickAiTaskBar({
         </div>
       </form>
 
-      <QuickAiPreviewSection
+      {showMobileReview && (
+        <button
+          ref={reviewRef}
+          type="button"
+          className={`btn btn-ghost ${styles.editPrompt}`}
+          disabled={isSaving}
+          onClick={() => {
+            setIsEditingPrompt(true);
+            setEditingTitleIndex(null);
+            setEditingProjectIndex(null);
+            setActivePopover(null);
+            requestAnimationFrame(() => inputRef.current?.focus());
+          }}
+        >
+          {t('quick_ai.mobile_edit_prompt')}
+        </button>
+      )}
+
+      {(!isMobile || !isEditingPrompt) && <QuickAiPreviewSection
         isEn={isEn}
+        isMobile={isMobile}
         isSaving={isSaving}
         projects={projects}
         activeProjects={activeProjects}
@@ -519,7 +573,7 @@ export default function QuickAiTaskBar({
         removeProjectDraft={removeProjectDraft}
         onCancel={handleCancel}
         onConfirmSaveAll={handleConfirmSaveAll}
-      />
+      />}
     </div>
   );
 }

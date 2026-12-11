@@ -113,6 +113,15 @@
     "showing": "Đang hiện {{count}}"
   },
   "task_list": {
+    "card_actions": "Thao tác công việc",
+    "confirm_action": "Xác nhận",
+    "confirm_delete_hint": "Bấm lần nữa để xác nhận xoá",
+    "completed_date": "Ngày hoàn thành",
+    "more_tags": "Xem thêm {{count}} nhãn",
+    "mobile_search": "Tìm công việc…",
+    "navigation": "Điều hướng công việc",
+    "open_navigation": "Mở menu điều hướng",
+    "close_navigation": "Đóng menu điều hướng",
     "load_error": "Không tải được dữ liệu",
     "empty_title": "Chưa có task nào",
     "empty_hint": "Bấm \"Tạo Task\" để bắt đầu!",
@@ -120,6 +129,8 @@
     "adjust_filters": "Thử thay đổi hoặc xoá bớt bộ lọc"
   },
   "status": {
+    "short_in_progress": "Đang làm",
+    "short_completed": "Đã xong",
     "todo": "Cần làm",
     "in_progress": "Đang thực hiện",
     "completed": "Đã hoàn thành",
@@ -172,6 +183,10 @@
     "clear_filters": "✕ Xoá bộ lọc ({{count}})"
   },
   "form": {
+    "project_and_tags": "Dự án và nhãn",
+    "repeat": "Lặp lại",
+    "save_changes": "Lưu thay đổi",
+    "close_dialog": "Đóng",
     "title_label": "Tiêu đề",
     "title_placeholder": "Nhập tiêu đề công việc...",
     "desc_label": "Mô tả",
@@ -539,6 +554,7 @@
     "toast_deleted": "Đã xoá thông báo"
   },
   "pagination": {
+    "display_options": "Hiển thị",
     "mode_infinite": "Cuộn vô tận",
     "mode_pages": "Phân trang",
     "showing_range": "Hiển thị {{from}} - {{to}} trên {{total}} công việc",
@@ -644,6 +660,13 @@
     "completed_projects": "Hoàn thành"
   },
   "quick_ai": {
+    "mobile_title": "Tạo việc bằng AI",
+    "mobile_prompt_label": "Bạn muốn làm gì?",
+    "mobile_prompt_example": "VD: Thứ Hai lúc 9 giờ, gửi báo cáo cho nhóm…",
+    "mobile_record": "Ghi âm",
+    "mobile_stop": "Dừng ghi",
+    "mobile_add_image": "Thêm ảnh",
+    "mobile_edit_prompt": "← Sửa yêu cầu",
     "btn_open": "Tạo bằng AI",
     "btn_open_tooltip": "Mở Trợ lý tạo việc bằng AI (Ctrl + Q)",
     "modal_title": "Trợ lý tạo công việc bằng AI",

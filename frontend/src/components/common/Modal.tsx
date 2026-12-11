@@ -7,6 +7,7 @@ interface ModalProps {
   title: string;
   children: ReactNode;
   maxWidth?: string;
+  mobileForm?: boolean;
 }
 
 export default function Modal({
@@ -15,6 +16,7 @@ export default function Modal({
   title,
   children,
   maxWidth = '520px',
+  mobileForm = false,
 }: ModalProps) {
   // Close on Escape key
   useEffect(() => {
@@ -35,7 +37,7 @@ export default function Modal({
   if (!isOpen) return null;
 
   return (
-    <div className={styles.overlay} onClick={onClose} role="dialog" aria-modal="true">
+    <div className={mobileForm ? `${styles.overlay} ${styles.mobileForm}` : styles.overlay} onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
       <div
         className={styles.content}
         style={{ maxWidth }}

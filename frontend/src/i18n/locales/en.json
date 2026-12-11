@@ -113,6 +113,15 @@
     "showing": "Showing {{count}}"
   },
   "task_list": {
+    "card_actions": "Task actions",
+    "confirm_action": "Confirm",
+    "confirm_delete_hint": "Click again to confirm deletion",
+    "completed_date": "Completion date",
+    "more_tags": "Show {{count}} more tags",
+    "mobile_search": "Find a task…",
+    "navigation": "Task navigation",
+    "open_navigation": "Open navigation",
+    "close_navigation": "Close navigation",
     "load_error": "Could not load tasks",
     "empty_title": "No tasks yet",
     "empty_hint": "Click \"Create Task\" to get started!",
@@ -120,6 +129,8 @@
     "adjust_filters": "Try changing or removing some filters"
   },
   "status": {
+    "short_in_progress": "In progress",
+    "short_completed": "Done",
     "todo": "To Do",
     "in_progress": "In Progress",
     "completed": "Completed",
@@ -172,6 +183,10 @@
     "clear_filters": "✕ Clear filters ({{count}})"
   },
   "form": {
+    "project_and_tags": "Project and tags",
+    "repeat": "Repeat",
+    "save_changes": "Save changes",
+    "close_dialog": "Close",
     "title_label": "Title",
     "title_placeholder": "Enter task title...",
     "desc_label": "Description",
@@ -539,6 +554,7 @@
     "toast_deleted": "Notification deleted"
   },
   "pagination": {
+    "display_options": "Display",
     "mode_infinite": "Infinite Scroll",
     "mode_pages": "Pagination",
     "showing_range": "Showing {{from}} - {{to}} of {{total}} tasks",
@@ -644,6 +660,13 @@
     "completed_projects": "Completed"
   },
   "quick_ai": {
+    "mobile_title": "Create with AI",
+    "mobile_prompt_label": "What do you want to do?",
+    "mobile_prompt_example": "E.g. Send the report to the team on Monday at 9 AM…",
+    "mobile_record": "Record",
+    "mobile_stop": "Stop recording",
+    "mobile_add_image": "Add image",
+    "mobile_edit_prompt": "← Edit request",
     "btn_open": "Create with AI",
     "btn_open_tooltip": "Open Quick AI Assistant (Ctrl + Q)",
     "modal_title": "Quick AI Task Assistant",
