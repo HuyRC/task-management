@@ -758,6 +758,8 @@
       "image_too_large": "Dung lượng hình ảnh tối đa là 20MB",
       "image_read_error": "Không thể đọc file hình ảnh",
       "mic_permission_error": "Không thể truy cập microphone. Vui lòng cấp quyền ghi âm trong trình duyệt.",
+      "audio_read_error": "Không thể đọc bản ghi âm. Vui lòng ghi âm lại.",
+      "audio_no_results": "Quick AI không tìm thấy công việc hoặc dự án trong bản ghi. Hãy thử nói tên công việc và thời gian cụ thể.",
       "image_compressing": "Hình ảnh đang được tối ưu hóa, vui lòng đợi trong giây lát...",
       "identified_success": "Đã nhận diện thành công {{count}} công việc!",
       "ai_overload_503": "Máy chủ AI đang quá tải tạm thời (503). Vui lòng nhấn thử lại sau vài giây.",

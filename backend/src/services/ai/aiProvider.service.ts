@@ -419,6 +419,8 @@ export async function callGemini(
 
     let cleanMime = (audio.mime_type || 'audio/webm').split(';')[0].trim().toLowerCase();
     if (!cleanMime || cleanMime.startsWith('audio/*')) cleanMime = 'audio/webm';
+    // MediaRecorder's audio-only MP4 uses the same container as M4A.
+    if (cleanMime === 'audio/mp4' || cleanMime === 'audio/x-m4a') cleanMime = 'audio/m4a';
 
     if (base64Data.length > 1000) {
       contents.push({

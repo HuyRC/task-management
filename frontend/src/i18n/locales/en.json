@@ -758,6 +758,8 @@
       "image_too_large": "Maximum image size is 20MB",
       "image_read_error": "Cannot read image file",
       "mic_permission_error": "Cannot access microphone. Please grant audio permission in your browser.",
+      "audio_read_error": "Could not read the recording. Please record again.",
+      "audio_no_results": "Quick AI found no tasks or projects in the recording. Try saying a specific task and time.",
       "image_compressing": "Image is being optimized, please wait a moment...",
       "identified_success": "Successfully identified {{count}} tasks!",
       "ai_overload_503": "AI server is temporarily overloaded (503). Please click retry in a few seconds.",

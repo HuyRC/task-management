@@ -105,6 +105,7 @@ export default function QuickAiTaskBar({
     isDragging,
     setIsDragging,
     isRecording,
+    isPreparingAudio,
     recordingSeconds,
     isPlayingAudio,
     fileInputRef,
@@ -239,10 +240,7 @@ export default function QuickAiTaskBar({
 
   const handleParse = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isRecording) {
-      await stopRecording();
-      await new Promise((r) => setTimeout(r, 200));
-    }
+    if (isRecording || isPreparingAudio) return;
     if ((!text.trim() && !attachedImage && !attachedAudio) || loading) return;
     if (attachedImage?.isCompressing) {
       toast.info(t('quick_ai.toasts.image_compressing'));
@@ -299,6 +297,10 @@ export default function QuickAiTaskBar({
       );
 
       if (controller.signal.aborted) return;
+      if (attachedAudio && parsed.tasks.length === 0 && parsed.projects.length === 0) {
+        toast.info(t('quick_ai.toasts.audio_no_results'));
+        return;
+      }
       if (isEditingPrompt && parsed.tasks.length === 0 && parsed.projects.length === 0) return;
 
       lastAnalysisRef.current = { signature: currentSignature, result: parsed };
@@ -497,7 +499,7 @@ export default function QuickAiTaskBar({
             className={`${styles.micBtn} ${isRecording ? styles.micBtnRecording : ''}`}
             onClick={isRecording ? stopRecording : startRecording}
             title={isRecording ? t('quick_ai.mic_stop_title') : t('quick_ai.mic_record_title')}
-            disabled={loading || isSaving}
+            disabled={loading || isSaving || isPreparingAudio}
           >
             {isRecording ? <StopIcon size={13} /> : <MicIcon size={15} />}
             {isMobile && t(isRecording ? 'quick_ai.mobile_stop' : 'quick_ai.mobile_record')}
@@ -521,6 +523,8 @@ export default function QuickAiTaskBar({
               (!text.trim() && !attachedImage && !attachedAudio) ||
               loading ||
               isSaving ||
+              isRecording ||
+              isPreparingAudio ||
               Boolean(attachedImage?.isCompressing)
             }
           >

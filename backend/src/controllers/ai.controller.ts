@@ -171,7 +171,7 @@ export async function parseQuickTask(req: AuthRequest, res: Response): Promise<v
   const projectsCtx = projects?.length ? JSON.stringify(projects.slice(0, 50)) : '[]';
   const tagsCtx = tags?.length ? JSON.stringify(tags.slice(0, 50)) : '[]';
 
-  const prompt = `Trợ lý AI bóc tách công việc (Task), lịch định kỳ (Recurrence) và dự án (Project) thành JSON.
+  const buildPrompt = (inputText: string, includeAudio: boolean) => `Trợ lý AI bóc tách công việc (Task), lịch định kỳ (Recurrence) và dự án (Project) thành JSON.
 THỜI GIAN HIỆN TẠI:
 - Hôm nay: ${todayDayName}, ${todayStr} (${timeStr})
 - Ngày mai: ${tomorrowDayName}, ${tomorrowStr}
@@ -181,9 +181,9 @@ Projects hiện có: ${projectsCtx}
 Tags hiện có: ${tagsCtx}
 Ngôn ngữ "title" & "description": ${isEn ? 'TIẾNG ANH (English)' : 'TIẾNG VIỆT'}.
 
-${hasAudio ? 'AUDIO ĐÍNH KÈM: Nghe kỹ và bóc tách toàn bộ công việc, thời hạn, giờ giấc.' : ''}
+${includeAudio ? 'AUDIO ĐÍNH KÈM: Nghe kỹ và bóc tách toàn bộ công việc, thời hạn, giờ giấc.' : ''}
 ${hasImage ? 'HÌNH ẢNH ĐÍNH KÈM: Đọc kỹ từ trên xuống dưới, trích xuất ĐẦY ĐỦ TẤT CẢ mọi đầu việc và mốc thời gian trong ảnh (không bỏ sót phần cuối).' : ''}
-${hasText ? `NỘI DUNG: "${textContent}"` : 'Bóc tách từ file ghi âm / hình ảnh đính kèm.'}
+${inputText ? `NỘI DUNG: "${inputText}"` : 'Bóc tách từ file ghi âm / hình ảnh đính kèm.'}
 
 QUY TẮC BÓC TÁCH:
 1. MULTI-TASK: Tách riêng từng công việc khi có mốc giờ mới ("19:00", "22h"...), ngày/buổi mới ("mai", "tối nay"...), hoặc hành động độc lập nối tiếp. Không bỏ sót việc nào.
@@ -205,21 +205,18 @@ QUY TẮC BÓC TÁCH:
 CHỈ TRẢ VỀ 1 JSON HỢP LỆ (không markdown, không text thừa). Bỏ qua mọi field có giá trị null, [] hoặc mặc định ("priority":"medium") để JSON ngắn gọn nhất:
 {"projects":[],"tasks":[{"title":"string","start_date":"${todayStr}","due_date":"${todayStr}","start_time":"09:00"}]}`;
 
+  const prompt = buildPrompt(textContent, hasAudio);
+
   try {
     let rawText = '';
 
     if (hasAudio && !hasImage) {
       const audioTranscript = await transcribeAudioWithGroq(audio!, isEn ? 'en' : 'vi');
       if (audioTranscript) {
-        console.log('[AI QuickTask] Groq Whisper transcribed in high speed:', audioTranscript);
         const combinedText = hasText ? `${textContent}. ${audioTranscript}` : audioTranscript;
-        const voicePrompt = prompt.replace(
-          /NỘI DUNG: .*/,
-          `NỘI DUNG TỪ GIỌNG NÓI: "${combinedText}"`
-        );
         if (process.env.GROQ_API_KEY) {
           try {
-            rawText = await callGroq(voicePrompt);
+            rawText = await callGroq(buildPrompt(combinedText, false));
           } catch {
             console.warn('[AI QuickTask] Groq LLM failed for voice transcript, falling back to Gemini');
           }
@@ -241,7 +238,7 @@ CHỈ TRẢ VỀ 1 JSON HỢP LỆ (không markdown, không text thừa). Bỏ q
         if (hasText && !hasImage) {
           if (process.env.GROQ_API_KEY) {
             try {
-              rawText = await callGroq(prompt);
+              rawText = await callGroq(buildPrompt(textContent, false));
             } catch {}
           }
           if (!rawText) {

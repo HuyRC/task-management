@@ -45,6 +45,7 @@ export function useQuickAiMedia({
   const [attachedAudio, setAttachedAudio] = useState<AttachedAudio | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const [isPreparingAudio, setIsPreparingAudio] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
@@ -172,48 +173,39 @@ export function useQuickAiMedia({
     }
   };
 
-  const stopRecording = (): Promise<void> => {
-    return new Promise((resolve) => {
-      if (recordingTimerRef.current) {
-        clearInterval(recordingTimerRef.current);
-        recordingTimerRef.current = null;
-      }
+  const stopRecording = () => {
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
 
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop();
-        } catch {
-          // Ignore stop errors if recognition already ended
-        }
-        recognitionRef.current = null;
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // Ignore stop errors if recognition already ended
       }
+      recognitionRef.current = null;
+    }
 
-      const recorder = mediaRecorderRef.current;
-      if (recorder && recorder.state !== 'inactive') {
-        const prevOnStop = recorder.onstop;
-        recorder.onstop = (ev) => {
-          if (prevOnStop) prevOnStop.call(recorder, ev);
-          resolve();
-        };
-        try {
-          recorder.stop();
-        } catch {
-          resolve();
-        }
-      } else {
-        if (mediaStreamRef.current) {
-          mediaStreamRef.current.getTracks().forEach((track) => track.stop());
-          mediaStreamRef.current = null;
-        }
-        resolve();
+    const recorder = mediaRecorderRef.current;
+    if (recorder && recorder.state !== 'inactive') {
+      setIsPreparingAudio(true);
+      try {
+        recorder.stop();
+      } catch {
+        setIsPreparingAudio(false);
+        toast.error(t('quick_ai.toasts.audio_read_error'));
+        mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
+        mediaStreamRef.current = null;
       }
+    }
 
-      setIsRecording(false);
-    });
+    setIsRecording(false);
   };
 
   const startRecording = async () => {
-    if (loading || isSaving || isRecording || isStartingRecordingRef.current) return;
+    if (loading || isSaving || isRecording || isPreparingAudio || isStartingRecordingRef.current) return;
     isStartingRecordingRef.current = true;
 
     setAttachedAudio(null);
@@ -286,11 +278,17 @@ export function useQuickAiMedia({
           mediaStreamRef.current = null;
         }
 
-        const cleanType = (recorder.mimeType || mimeType || 'audio/webm').split(';')[0].trim();
+        if (!isMountedRef.current) return;
+        mediaRecorderRef.current = null;
+        stopRecording();
+        const cleanType = (audioChunksRef.current[0]?.type || recorder.mimeType || mimeType || 'audio/webm')
+          .split(';')[0].trim().toLowerCase();
         const audioBlob = new Blob(audioChunksRef.current, { type: cleanType });
         if (audioBlob.size > 1500) {
+          setIsPreparingAudio(true);
           const reader = new FileReader();
           reader.onload = () => {
+            if (!isMountedRef.current) return;
             setAttachedAudio({
               blob: audioBlob,
               previewUrl: URL.createObjectURL(audioBlob),
@@ -299,7 +297,16 @@ export function useQuickAiMedia({
               duration: seconds,
             });
           };
+          reader.onerror = () => {
+            if (isMountedRef.current) toast.error(t('quick_ai.toasts.audio_read_error'));
+          };
+          reader.onloadend = () => {
+            if (isMountedRef.current) setIsPreparingAudio(false);
+          };
           reader.readAsDataURL(audioBlob);
+        } else {
+          setIsPreparingAudio(false);
+          toast.error(t('quick_ai.toasts.audio_read_error'));
         }
       };
 
@@ -389,6 +396,7 @@ export function useQuickAiMedia({
     isDragging,
     setIsDragging,
     isRecording,
+    isPreparingAudio,
     recordingSeconds,
     isPlayingAudio,
     fileInputRef,
