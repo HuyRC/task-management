@@ -35,10 +35,19 @@ export function SlidingPillTrack({
       return;
     }
 
-    pill.style.opacity = '1';
-    pill.style.width = `${activeEl.offsetWidth}px`;
-    pill.style.height = `${activeEl.offsetHeight}px`;
-    pill.style.transform = `translate3d(${activeEl.offsetLeft}px, ${activeEl.offsetTop}px, 0)`;
+    const measure = () => {
+      if (!activeEl.offsetWidth) return;
+      pill.style.opacity = '1';
+      pill.style.width = `${activeEl.offsetWidth}px`;
+      pill.style.height = `${activeEl.offsetHeight}px`;
+      pill.style.transform = `translate3d(${activeEl.offsetLeft}px, ${activeEl.offsetTop}px, 0)`;
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    observer.observe(activeEl);
+    return () => observer.disconnect();
   }, [activeKey]);
 
   return (

@@ -68,6 +68,10 @@
   gap: 10px;
 }
 
+.modeOnly {
+  justify-content: flex-end;
+}
+
 .summaryText {
   font-size: 12.5px;
   color: var(--color-text-muted);

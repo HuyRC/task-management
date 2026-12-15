@@ -70,6 +70,7 @@ interface PaginationToolbarProps {
   onPageSizeChange: (size: number) => void;
   onModeChange: (mode: PaginationDisplayMode) => void;
   selectId?: string;
+  modeOnly?: boolean;
 }
 
 export function PaginationToolbar({
@@ -84,6 +85,7 @@ export function PaginationToolbar({
   onPageSizeChange,
   onModeChange,
   selectId = 'list-page-size-select',
+  modeOnly = false,
 }: PaginationToolbarProps) {
   const { t, i18n } = useTranslation();
   const isVi = !i18n.language?.startsWith('en');
@@ -91,39 +93,43 @@ export function PaginationToolbar({
   if (totalItems === 0) return null;
 
   return (
-    <div className={styles.controlsBar}>
-      <div className={styles.summaryText}>
-        {mode === 'pages' ? (
-          <span>
-            {isVi
-              ? `Hiển thị ${startIndex} - ${endIndex} trên ${totalItems} ${itemLabel}`
-              : `Showing ${startIndex} - ${endIndex} of ${totalItems} ${itemLabel}`}
-          </span>
-        ) : (
-          <span>
-            {isVi
-              ? `Hiển thị ${visibleCount} trên ${totalItems} ${itemLabel}`
-              : `Showing ${visibleCount} of ${totalItems} ${itemLabel}`}
-          </span>
-        )}
-      </div>
+    <div className={`${styles.controlsBar} ${modeOnly ? styles.modeOnly : ''}`}>
+      {!modeOnly && (
+        <div className={styles.summaryText}>
+          {mode === 'pages' ? (
+            <span>
+              {isVi
+                ? `Hiển thị ${startIndex} - ${endIndex} trên ${totalItems} ${itemLabel}`
+                : `Showing ${startIndex} - ${endIndex} of ${totalItems} ${itemLabel}`}
+            </span>
+          ) : (
+            <span>
+              {isVi
+                ? `Hiển thị ${visibleCount} trên ${totalItems} ${itemLabel}`
+                : `Showing ${visibleCount} of ${totalItems} ${itemLabel}`}
+            </span>
+          )}
+        </div>
+      )}
 
       <div className={styles.toolbarRight}>
-        <div className={styles.pageSizeWrapper}>
-          <label htmlFor={selectId}>{t('pagination.per_page', 'Mỗi trang')}:</label>
-          <select
-            id={selectId}
-            className={styles.pageSizeSelect}
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
-          >
-            {pageSizeOptions.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
-        </div>
+        {!modeOnly && (
+          <div className={styles.pageSizeWrapper}>
+            <label htmlFor={selectId}>{t('pagination.per_page', 'Mỗi trang')}:</label>
+            <select
+              id={selectId}
+              className={styles.pageSizeSelect}
+              value={pageSize}
+              onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            >
+              {pageSizeOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <SlidingPillTrack
           activeKey={mode}

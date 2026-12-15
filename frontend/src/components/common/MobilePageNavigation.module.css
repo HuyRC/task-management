@@ -1,0 +1,95 @@
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: max(6px, env(safe-area-inset-top)) var(--space-4) 6px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 700;
+}
+
+.bar > .button {
+  flex-shrink: 0;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  padding: 0;
+  width: min(320px, calc(100% - 36px));
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: var(--color-sidebar-bg);
+  color: var(--color-sidebar-text);
+}
+
+.drawer::backdrop {
+  background: var(--modal-backdrop-bg, rgba(15, 23, 42, 0.48));
+}
+
+.drawerContent {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  padding-block: max(0px, env(safe-area-inset-top)) env(safe-area-inset-bottom);
+}
+
+.drawerContent > aside {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  overflow: visible;
+  border: 0;
+  box-shadow: none;
+}
+
+.drawerContent > aside > :first-child {
+  padding-right: 50px;
+}
+
+.drawerContent nav :is(button, a) {
+  min-height: 44px;
+}
+
+.close {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: 10px;
+}
+
+@media (max-width: 768px) {
+  :global(div[data-mobile-navigation-page]) {
+    --mobile-support-space: calc(64px + env(safe-area-inset-bottom));
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: var(--mobile-support-space);
+  }
+
+  :global([data-mobile-navigation-page]) > main {
+    min-height: 0;
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}

@@ -546,6 +546,7 @@
     "view_task": "View Task",
     "mark_as_read": "Mark as read",
     "mark_as_unread": "Mark as unread",
+    "card_actions": "Notification actions",
     "delete": "Delete",
     "badge_due_soon": "Due Soon",
     "badge_overdue": "Overdue",

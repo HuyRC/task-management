@@ -1,6 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import MobilePageNavigation from '../components/common/MobilePageNavigation';
 import { toast } from 'sonner';
 import { useAuthStore } from '../store/authStore';
 import {
@@ -16,6 +17,7 @@ import { ThemeToggle } from '../components/common/ThemeToggle';
 import { BrandLogo, NotificationBellIcon } from '../components/common/Icons';
 import { UserAvatar } from '../components/common/UserAvatar';
 import { useListPagination } from '../hooks/useListPagination';
+import { useMobileViewport } from '../hooks/useMobileViewport';
 import { SlidingPillTrack } from '../components/common/SlidingPillTrack';
 import {
   SearchInputBar,
@@ -31,14 +33,52 @@ import {
 import styles from './NotificationsPage.module.css';
 
 type Tab = 'all' | 'unread' | 'read';
+const CONFIRMATION_TIMEOUT_MS = 3000;
 
 export default function NotificationsPage() {
   const { t, i18n } = useTranslation();
+  const isMobile = useMobileViewport();
   const navigate = useNavigate();
   const { user, signOut } = useAuthStore();
 
   const [activeTab, setActiveTab] = useState<Tab>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmClearRead, setConfirmClearRead] = useState(false);
+  const [openCardActionsId, setOpenCardActionsId] = useState<string | null>(null);
+  const openCardActionsRef = useRef<HTMLDivElement>(null);
+  const searchPlaceholder = isMobile
+    ? i18n.language.startsWith('vi')
+      ? 'Tìm theo tiêu đề, nội dung...'
+      : 'Search by title or content...'
+    : i18n.language.startsWith('vi')
+      ? 'Tìm kiếm thông báo theo tiêu đề, nội dung hoặc công việc...'
+      : 'Search notifications by title, body, or task...';
+
+  useEffect(() => {
+    if (!isMobile || !openCardActionsId) return;
+
+    const handleOutsidePointer = (event: PointerEvent) => {
+      if (event.target instanceof Node && openCardActionsRef.current?.contains(event.target)) return;
+      setOpenCardActionsId(null);
+      setConfirmDeleteId(null);
+    };
+
+    document.addEventListener('pointerdown', handleOutsidePointer);
+    return () => document.removeEventListener('pointerdown', handleOutsidePointer);
+  }, [isMobile, openCardActionsId]);
+
+  useEffect(() => {
+    if (!confirmDeleteId) return;
+    const timeout = window.setTimeout(() => setConfirmDeleteId(null), CONFIRMATION_TIMEOUT_MS);
+    return () => window.clearTimeout(timeout);
+  }, [confirmDeleteId]);
+
+  useEffect(() => {
+    if (!confirmClearRead) return;
+    const timeout = window.setTimeout(() => setConfirmClearRead(false), CONFIRMATION_TIMEOUT_MS);
+    return () => window.clearTimeout(timeout);
+  }, [confirmClearRead]);
 
   const { data: notifications = [], isLoading, isFetching, refetch } = useNotificationsList();
   const unreadCount = useUnreadNotificationCount();
@@ -82,7 +122,11 @@ export default function NotificationsPage() {
 
   const handleClearRead = async () => {
     if (readCount === 0) return;
-    if (!window.confirm(t('notifications_page.clear_read_confirm'))) return;
+    if (!confirmClearRead) {
+      setConfirmClearRead(true);
+      return;
+    }
+    setConfirmClearRead(false);
 
     try {
       await clearReadMutation.mutateAsync();
@@ -95,6 +139,8 @@ export default function NotificationsPage() {
 
   const handleToggleRead = async (notif: Notification, e: React.MouseEvent) => {
     e.stopPropagation();
+    setOpenCardActionsId(null);
+    setConfirmDeleteId(null);
     try {
       await markAsReadMutation.mutateAsync({ id: notif.id, is_read: !notif.is_read });
     } catch {
@@ -104,6 +150,12 @@ export default function NotificationsPage() {
 
   const handleDelete = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (confirmDeleteId !== id) {
+      setConfirmDeleteId(id);
+      return;
+    }
+    setConfirmDeleteId(null);
+    setOpenCardActionsId(null);
     try {
       await deleteMutation.mutateAsync(id);
       toast.success(t('notifications_page.toast_deleted'));
@@ -124,10 +176,58 @@ export default function NotificationsPage() {
     }
   };
 
+  const refreshButton = (
+    <button
+      type="button"
+      className={styles.refreshButton}
+      onClick={() => refetch()}
+      disabled={isFetching}
+      title={t('notifications_page.refresh')}
+      aria-label={t('notifications_page.refresh')}
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{ animation: isFetching ? 'spin 1s linear infinite' : 'none' }}
+        aria-hidden="true"
+      >
+        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+      </svg>
+    </button>
+  );
+
+  const pageHeading = (
+    <div className={styles.headerInfo}>
+      <h1>
+        <span>{t('notifications_page.title')}</span>
+        {unreadCount > 0 && (
+          <span className={styles.headerUnreadPill}>
+            {unreadCount} {i18n.language.startsWith('vi') ? 'mới' : 'new'}
+          </span>
+        )}
+      </h1>
+      {!isMobile && <p>{t('notifications_page.subtitle')}</p>}
+    </div>
+  );
+
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-mobile-navigation-page>
       {/* Sidebar */}
-      <aside className={styles.sidebar}>
+      <MobilePageNavigation
+        sidebarClassName={styles.sidebar}
+        mobileHeader={
+          <div className={styles.mobileHeader}>
+            {pageHeading}
+            <ThemeToggle variant="icon" size="sm" />
+          </div>
+        }
+      >
         <div className={styles.sidebarBrand}>
           <BrandLogo size={28} />
           <span className={styles.sidebarName}>Task Manager</span>
@@ -269,49 +369,15 @@ export default function NotificationsPage() {
             </button>
           </div>
         </div>
-      </aside>
+      </MobilePageNavigation>
 
       {/* Main Content */}
       <main className={styles.mainContainer}>
         <div className={styles.headerBar}>
-          <div className={styles.headerInfo}>
-            <h1>
-              <span>{t('notifications_page.title')}</span>
-              {unreadCount > 0 && (
-                <span className={styles.headerUnreadPill}>
-                  {unreadCount} {i18n.language.startsWith('vi') ? 'mới' : 'new'}
-                </span>
-              )}
-            </h1>
-            <p>{t('notifications_page.subtitle')}</p>
-          </div>
+          {!isMobile && pageHeading}
 
           <div className={styles.headerActions}>
-            <ThemeToggle variant="icon" size="sm" />
-
-            <button
-              type="button"
-              className={styles.btnSecondary}
-              onClick={() => refetch()}
-              disabled={isFetching}
-              title={t('notifications_page.refresh')}
-            >
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                style={{ animation: isFetching ? 'spin 1s linear infinite' : 'none' }}
-              >
-                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
-              </svg>
-              <span>{t('notifications_page.refresh')}</span>
-            </button>
-
+            {!isMobile && refreshButton}
             <button
               type="button"
               className={styles.btnSecondary}
@@ -327,15 +393,17 @@ export default function NotificationsPage() {
 
             <button
               type="button"
-              className={styles.btnDangerOutline}
+              className={`${styles.btnDangerOutline} ${confirmClearRead ? styles.btnDangerConfirm : ''}`}
               onClick={handleClearRead}
               disabled={readCount === 0 || clearReadMutation.isPending}
+              title={confirmClearRead ? t('task_list.confirm_delete_hint') : undefined}
+              aria-label={confirmClearRead ? t('task_list.confirm_action') : t('notifications_page.clear_read')}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="3 6 5 6 21 6" />
                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
               </svg>
-              <span>{t('notifications_page.clear_read')}</span>
+              <span>{confirmClearRead ? t('task_list.confirm_action') : t('notifications_page.clear_read')}</span>
             </button>
           </div>
         </div>
@@ -349,11 +417,7 @@ export default function NotificationsPage() {
                 setSearchQuery(val);
                 notifPagination.resetPagination();
               }}
-              placeholder={
-                i18n.language.startsWith('vi')
-                  ? 'Tìm kiếm thông báo theo tiêu đề, nội dung hoặc công việc...'
-                  : 'Search notifications by title, body, or task...'
-              }
+              placeholder={searchPlaceholder}
             />
 
             {/* Filter Tabs */}
@@ -396,9 +460,11 @@ export default function NotificationsPage() {
                   <span className={styles.tabBadge}>{readCount}</span>
                 </button>
               </SlidingPillTrack>
+              {isMobile && refreshButton}
             </div>
 
             <PaginationToolbar
+              modeOnly={isMobile}
               mode={notifPagination.mode}
               startIndex={notifPagination.startIndex}
               endIndex={notifPagination.endIndex}
@@ -460,12 +526,15 @@ export default function NotificationsPage() {
                       {group.items.map((notif) => {
                         const isOverdue = notif.type === 'overdue';
                         const isDueSoon = notif.type === 'due_soon';
+                        const actionsOpen = isMobile && openCardActionsId === notif.id;
+                        const toggleReadLabel = t(notif.is_read ? 'notifications_page.mark_as_unread' : 'notifications_page.mark_as_read');
 
                         return (
                           <div
                             key={notif.id}
                             className={`
                           ${styles.card}
+                          ${actionsOpen ? styles.cardActionsOpen : ''}
                           ${!notif.is_read ? styles.cardUnread : ''}
                           ${isOverdue ? styles.cardOverdue : isDueSoon ? styles.cardDueSoon : styles.cardGeneral}
                         `}
@@ -540,41 +609,71 @@ export default function NotificationsPage() {
                               )}
                             </div>
 
-                            {/* Card Actions */}
-                            <div className={styles.cardActions}>
-                              <button
-                                type="button"
-                                className={styles.iconBtn}
-                                onClick={(e) => handleToggleRead(notif, e)}
-                                title={
-                                  notif.is_read
-                                    ? t('notifications_page.mark_as_unread')
-                                    : t('notifications_page.mark_as_read')
-                                }
-                              >
-                                {notif.is_read ? (
-                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <circle cx="12" cy="12" r="9" />
-                                    <path d="M12 8v4l2.5 2.5" />
-                                  </svg>
-                                ) : (
-                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-                                    <polyline points="20 6 9 17 4 12" />
-                                  </svg>
-                                )}
-                              </button>
+                            <div
+                              className={styles.cardActions}
+                              ref={actionsOpen ? openCardActionsRef : undefined}
+                              onClick={(event) => event.stopPropagation()}
+                              onKeyDown={(event) => {
+                                if (!actionsOpen || event.key !== 'Escape') return;
+                                event.stopPropagation();
+                                event.currentTarget.querySelector('button')?.focus();
+                                setOpenCardActionsId(null);
+                                setConfirmDeleteId(null);
+                              }}
+                            >
+                              {isMobile && (
+                                <button
+                                  type="button"
+                                  className={styles.cardActionsTrigger}
+                                  aria-label={t('notifications_page.card_actions')}
+                                  aria-expanded={actionsOpen}
+                                  onClick={() => {
+                                    setConfirmDeleteId(null);
+                                    setOpenCardActionsId(actionsOpen ? null : notif.id);
+                                  }}
+                                >
+                                  <span aria-hidden="true">⋯</span>
+                                </button>
+                              )}
+                              {(!isMobile || actionsOpen) && (
+                                <div className={styles.cardActionButtons}>
+                                  <button
+                                    type="button"
+                                    className={styles.iconBtn}
+                                    onClick={(e) => handleToggleRead(notif, e)}
+                                    title={toggleReadLabel}
+                                  >
+                                    {notif.is_read ? (
+                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M12 8v4l2.5 2.5" />
+                                      </svg>
+                                    ) : (
+                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                                        <polyline points="20 6 9 17 4 12" />
+                                      </svg>
+                                    )}
+                                    {isMobile && <span>{toggleReadLabel}</span>}
+                                  </button>
 
-                              <button
-                                type="button"
-                                className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-                                onClick={(e) => handleDelete(notif.id, e)}
-                                title={t('notifications_page.delete')}
-                              >
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                  <polyline points="3 6 5 6 21 6" />
-                                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                </svg>
-                              </button>
+                                  <button
+                                    type="button"
+                                    className={`${styles.iconBtn} ${styles.iconBtnDanger} ${confirmDeleteId === notif.id ? styles.iconBtnConfirm : ''}`}
+                                    onClick={(e) => handleDelete(notif.id, e)}
+                                    aria-label={t(confirmDeleteId === notif.id ? 'task_list.confirm_action' : 'notifications_page.delete')}
+                                    title={t(confirmDeleteId === notif.id ? 'task_list.confirm_delete_hint' : 'notifications_page.delete')}
+                                    disabled={deleteMutation.isPending}
+                                  >
+                                    {confirmDeleteId === notif.id ? t('task_list.confirm_action') : (
+                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <polyline points="3 6 5 6 21 6" />
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                      </svg>
+                                    )}
+                                    {isMobile && confirmDeleteId !== notif.id && <span>{t('notifications_page.delete')}</span>}
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           </div>
                         );
