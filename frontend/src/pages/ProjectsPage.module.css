@@ -1372,3 +1372,89 @@
   box-shadow: 0 0 14px rgba(13, 148, 136, 0.3);
   transform: translateY(-1px);
 }
+
+@media (max-width: 768px) {
+  .pageHeaderLeft {
+    display: none;
+  }
+
+  .desktopTheme {
+    display: none !important;
+  }
+
+  .pageHeader,
+  .directoryControlsBar,
+  .directoryArea,
+  .workspaceHeader,
+  .content {
+    padding-inline: var(--space-4);
+  }
+
+  .projectHubControls > *,
+  .hubSearchBox,
+  .hubSearchInput,
+  .switcherWrap,
+  .switcherTrigger {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .hubSearchBox,
+  .hubSearchInput {
+    width: 100%;
+  }
+
+  .projectsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspaceHeaderLeft,
+  .topBarActions {
+    flex: 1 0 100%;
+  }
+
+  .switcherWrap {
+    flex: 1 1 140px;
+    position: static;
+  }
+
+  .switcherPopover {
+    top: calc(100% + 4px);
+    inset-inline: var(--space-4);
+    width: auto;
+  }
+
+  .topBarActions {
+    position: relative;
+  }
+
+  .moreMenuWrap {
+    position: static;
+  }
+
+  .moreMenuDropdown {
+    inset-inline-end: 0;
+  }
+
+  .projectCardFooter,
+  .modalActions {
+    flex-wrap: wrap;
+  }
+
+  .topBarActions button,
+  .cardActionIconBtn {
+    min-height: 44px;
+  }
+
+  .directoryArea,
+  .content {
+    flex: none;
+    overflow: visible;
+    padding-bottom: var(--mobile-support-scroll-clearance);
+  }
+
+  .kanbanWrap {
+    flex: 1 0 340px;
+    padding-inline: var(--space-2);
+  }
+}

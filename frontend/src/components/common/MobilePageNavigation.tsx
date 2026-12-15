@@ -2,11 +2,30 @@ import { useId, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
 import styles from './MobilePageNavigation.module.css';
+import ThemeToggle from './ThemeToggle';
 
-export default function MobilePageNavigation({ children, sidebarClassName, mobileHeader }: {
+export function MobilePageTitleBar({ menu, title, subtitle }: {
+  menu: ReactNode;
+  title: string;
+  subtitle?: string;
+}) {
+  return (
+    <div className={styles.bar}>
+      {menu}
+      <div className={styles.heading}>
+        <h1 className={styles.title} title={title}>{title}</h1>
+        {subtitle && <p className={styles.subtitle} title={subtitle}>{subtitle}</p>}
+      </div>
+      <ThemeToggle variant="icon" size="sm" />
+    </div>
+  );
+}
+
+export default function MobilePageNavigation({ children, sidebarClassName, title, subtitle }: {
   children: ReactNode;
   sidebarClassName: string;
-  mobileHeader?: ReactNode;
+  title: string;
+  subtitle?: string;
 }) {
   const { t } = useTranslation();
   const isMobile = useMobileViewport();
@@ -18,7 +37,7 @@ export default function MobilePageNavigation({ children, sidebarClassName, mobil
 
   return (
     <>
-      <div className={styles.bar}>
+      <MobilePageTitleBar title={title} subtitle={subtitle} menu={(
         <button
           type="button"
           className={styles.button}
@@ -31,8 +50,7 @@ export default function MobilePageNavigation({ children, sidebarClassName, mobil
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
-        {mobileHeader ?? <span>Task Manager</span>}
-      </div>
+      )} />
       <dialog
         ref={drawerRef}
         id={id}

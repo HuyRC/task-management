@@ -116,19 +116,12 @@ export default function RecurringTasksPage() {
   );
 
   return (
-    <div className={styles.layout} data-mobile-navigation-page data-mobile-support-layout="floating">
+    <div className={styles.layout} data-mobile-navigation-page>
       {/* Sidebar */}
       <MobilePageNavigation
         sidebarClassName={styles.sidebar}
-        mobileHeader={
-          <div className={styles.mobileHeader}>
-            <div className={styles.mobileHeading}>
-              <h1 className={styles.mobileTitle}>{pageTitle}</h1>
-              <p className={styles.mobileSubtitle}>{scheduleCounts}</p>
-            </div>
-            <ThemeToggle variant="icon" size="md" />
-          </div>
-        }
+        title={pageTitle}
+        subtitle={scheduleCounts}
       >
         <div className={styles.sidebarBrand} onClick={() => navigate('/tasks')} style={{ cursor: 'pointer' }}>
           <BrandLogo size={32} />

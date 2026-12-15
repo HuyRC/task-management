@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import MobilePageNavigation from '../components/common/MobilePageNavigation';
 import { useAnalytics } from '../hooks/useAnalytics';
 import { useUnreadNotificationCount } from '../hooks/useNotifications';
 import { useAuthStore } from '../store/authStore';
@@ -126,9 +127,9 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className={styles.dashPage}>
+    <div className={styles.dashPage} data-mobile-navigation-page>
       {/* Sidebar */}
-      <aside className={styles.sidebar}>
+      <MobilePageNavigation sidebarClassName={styles.sidebar} title={t('dashboard.title')} subtitle={t('dashboard.subtitle')}>
         <div className={styles.sidebarBrand}>
           <div className={styles.sidebarLogoIcon}>
             <BrandLogo size={28} />
@@ -236,17 +237,17 @@ export default function DashboardPage() {
             </button>
           </div>
         </div>
-      </aside>
+      </MobilePageNavigation>
 
       {/* Main */}
       <main className={styles.dashMain}>
         <header className={styles.dashHeader}>
-          <div>
+          <div className={styles.desktopHeading}>
             <h1 className={styles.dashTitle}>{t('dashboard.title')}</h1>
             <p className={styles.dashSubtitle}>{t('dashboard.subtitle')}</p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <ThemeToggle variant="icon" size="sm" />
+            <ThemeToggle variant="icon" size="sm" className={styles.desktopTheme} />
             <button
               id="dashboard-refresh-btn"
               type="button"

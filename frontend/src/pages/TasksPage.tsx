@@ -7,6 +7,7 @@ import { useProjects } from '../hooks/useProjects';
 import { useTaskFilters, type DueFilter } from '../hooks/useTaskFilters';
 import { useGuideView } from '../hooks/useGuideView';
 import { useMobileViewport } from '../hooks/useMobileViewport';
+import { MobilePageTitleBar } from '../components/common/MobilePageNavigation';
 import { SlidingPillTrack } from '../components/common/SlidingPillTrack';
 import TaskList from '../components/tasks/TaskList';
 import TaskForm from '../components/tasks/TaskForm';
@@ -247,6 +248,12 @@ export default function TasksPage() {
 
   const hasActiveSearch = filters.q.trim().length > 0;
   const hasAnyFilter = activeFilterCount > 0 || hasActiveSearch;
+  const pageTitle = viewMode === 'calendar' ? t('common.task_calendar') : viewMode === 'kanban' ? t('kanban.title') : t('common.task_list');
+  const pageSubtitle = viewMode === 'calendar'
+    ? `${t('common.total')}: ${tasks.length} ${t('common.task').toLowerCase()}`
+    : hasAnyFilter
+      ? `${t('common.filtering')}: ${viewMode === 'kanban' ? filteredTasksForKanban.length : (resultCount ?? '…')} / ${t('common.total')}: ${stats.total} ${t('common.task').toLowerCase()}`
+      : `${t('common.total')}: ${stats.total} ${t('common.task').toLowerCase()}`;
 
   return (
     <div className={styles.tasksPage}>
@@ -527,43 +534,33 @@ export default function TasksPage() {
       {/* Main */}
       <main className={styles.tasksMain} inert={isMobile && navigationOpen}>
         <header className={styles.tasksHeader}>
-          <button
-            ref={navigationTriggerRef}
-            type="button"
-            className={styles.navigationTrigger}
-            aria-label={t('task_list.open_navigation')}
-            aria-controls="tasks-navigation"
-            aria-expanded={isMobile && navigationOpen}
-            onClick={() => setNavigationOpen(true)}
-          >
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-          <div>
-            <h1 className={styles.tasksTitle}>
-              <span>
-                {viewMode === 'calendar'
-                  ? t('common.task_calendar')
-                  : viewMode === 'kanban'
-                    ? t('kanban.title')
-                    : t('common.task_list')}
-              </span>
-              {!isMobile && (
+          {isMobile ? (
+            <MobilePageTitleBar title={pageTitle} subtitle={pageSubtitle} menu={(
+              <button
+                ref={navigationTriggerRef}
+                type="button"
+                className={styles.navigationTrigger}
+                aria-label={t('task_list.open_navigation')}
+                aria-controls="tasks-navigation"
+                aria-expanded={navigationOpen}
+                onClick={() => setNavigationOpen(true)}
+              >
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+            )} />
+          ) : (
+            <div>
+              <h1 className={styles.tasksTitle}>
+                <span>{pageTitle}</span>
                 <span className={styles.headerCountPill}>
                   {viewMode === 'calendar' ? tasks.length : stats.total}
                 </span>
-              )}
-            </h1>
-            <p className={styles.tasksSubtitle}>
-              {viewMode === 'calendar'
-                ? `${t('common.total')}: ${tasks.length} ${t('common.task').toLowerCase()}`
-                : hasAnyFilter
-                  ? `${t('common.filtering')}: ${viewMode === 'kanban' ? filteredTasksForKanban.length : (resultCount ?? '…')} / ${t('common.total')}: ${stats.total} ${t('common.task').toLowerCase()}`
-                  : `${t('common.total')}: ${stats.total} ${t('common.task').toLowerCase()}`}
-            </p>
-          </div>
-          {isMobile && <ThemeToggle variant="icon" />}
+              </h1>
+              <p className={styles.tasksSubtitle}>{pageSubtitle}</p>
+            </div>
+          )}
 
           <div className={styles.headerActions}>
             {!isMobile && <ThemeToggle variant="icon" size="sm" />}

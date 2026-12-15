@@ -1,8 +1,10 @@
 :global(:root) {
   --support-button-size: 48px;
   --mobile-support-button-gap: 8px;
-  --mobile-support-row-inset: 8px;
   --mobile-support-floating-inset: 12px;
+  --mobile-support-scroll-clearance: calc(
+    2 * var(--support-button-size) + var(--mobile-support-button-gap) + var(--mobile-support-floating-inset) + 4px
+  );
 }
 
 .wrapper {
@@ -16,7 +18,7 @@
 
 .launchers {
   display: flex;
-  flex-direction: var(--support-launcher-direction, column);
+  flex-direction: column;
   gap: var(--support-launcher-gap, 12px);
 }
 
@@ -545,28 +547,14 @@
 
 
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .wrapper {
-    right: 12px;
-    bottom: max(var(--mobile-support-floating-inset), env(safe-area-inset-bottom));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(var(--mobile-support-floating-inset) + env(safe-area-inset-bottom));
     --support-launcher-gap: var(--mobile-support-button-gap);
   }
-}
 
-@media (max-width: 768px) {
   .panel {
     max-height: calc(100dvh - 24px - env(safe-area-inset-bottom));
-  }
-
-  :global(#root:has([data-mobile-navigation-page])) .wrapper {
-    right: max(12px, env(safe-area-inset-right));
-    bottom: calc(var(--mobile-support-row-inset) + env(safe-area-inset-bottom));
-    --support-launcher-direction: row;
-    --support-launcher-gap: var(--mobile-support-button-gap);
-  }
-
-  :global(#root:has([data-mobile-navigation-page][data-mobile-support-layout='floating'])) .wrapper {
-    bottom: calc(var(--mobile-support-floating-inset) + env(safe-area-inset-bottom));
-    --support-launcher-direction: column;
   }
 }

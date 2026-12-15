@@ -1181,3 +1181,62 @@
   font-size: var(--text-sm);
 }
 
+@media (max-width: 768px) {
+  .desktopHeading {
+    display: none;
+  }
+
+  .desktopTheme {
+    display: none !important;
+  }
+
+  .dashHeader,
+  .dashContent {
+    padding: var(--space-4);
+  }
+
+  .dashHeader,
+  .projectsSectionHeader {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .dashContent {
+    flex: none;
+    overflow: visible;
+    padding-bottom: var(--mobile-support-scroll-clearance);
+  }
+
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .kpiCard,
+  .chartCard,
+  .chartStackCol,
+  .projectsSection {
+    min-width: 0;
+  }
+
+  .chartsGrid,
+  .projectCardsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workloadTable {
+    overflow-x: auto;
+  }
+
+  .workloadHead,
+  .workloadRow {
+    display: grid;
+    grid-template-columns: minmax(140px, 1.6fr) repeat(5, minmax(52px, 0.6fr));
+  }
+
+  .workloadHead,
+  .workloadBody {
+    min-width: 460px;
+  }
+}
+

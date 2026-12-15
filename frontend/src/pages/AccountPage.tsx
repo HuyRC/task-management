@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import MobilePageNavigation from '../components/common/MobilePageNavigation';
 import { useAuthStore } from '../store/authStore';
 import { useUnreadNotificationCount } from '../hooks/useNotifications';
 import { BrandLogo, NotificationBellIcon } from '../components/common/Icons';
@@ -123,8 +124,8 @@ export default function AccountPage() {
   );
 
   return (
-    <div className={styles.accountPage}>
-      <aside className={styles.sidebar}>
+    <div className={styles.accountPage} data-mobile-navigation-page>
+      <MobilePageNavigation sidebarClassName={styles.sidebar} title={t('account.page_title')} subtitle={t('account.page_subtitle')}>
         <div className={styles.sidebarBrand}>
           <BrandLogo size={28} />
           <span className={styles.sidebarName}>Task Manager</span>
@@ -219,7 +220,7 @@ export default function AccountPage() {
             </button>
           </div>
         </div>
-      </aside>
+      </MobilePageNavigation>
 
       <main className={styles.main}>
         <header className={styles.pageHeader}>

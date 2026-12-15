@@ -215,7 +215,7 @@ export const ProjectWorkspaceView = memo(function ProjectWorkspaceView({
           </div>
 
           <div className={styles.topBarActions}>
-            <ThemeToggle variant="icon" size="sm" />
+            <ThemeToggle variant="icon" size="sm" className={styles.desktopTheme} />
 
             <SlidingPillTrack
               activeKey={viewMode}

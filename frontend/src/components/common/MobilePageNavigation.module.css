@@ -2,15 +2,41 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-3);
-  padding: max(6px, env(safe-area-inset-top)) var(--space-4) 6px;
+  gap: var(--space-2);
+  min-height: calc(61px + env(safe-area-inset-top, 0px));
+  padding: calc(8px + env(safe-area-inset-top, 0px)) var(--space-4) 8px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   font-weight: 700;
 }
 
-.bar > .button {
+.bar > button {
   flex-shrink: 0;
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.title, .subtitle {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-size: clamp(1.0625rem, 5vw, 1.3125rem);
+  line-height: 1.2;
+}
+
+.subtitle {
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.25;
 }
 
 .button {
@@ -78,14 +104,11 @@
 
 @media (max-width: 768px) {
   :global(div[data-mobile-navigation-page]) {
-    --mobile-support-space: calc(
-      var(--support-button-size) + 2 * var(--mobile-support-row-inset) + env(safe-area-inset-bottom)
-    );
     flex-direction: column;
     height: 100dvh;
     min-height: 0;
     overflow: hidden;
-    padding-bottom: var(--mobile-support-space);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   :global([data-mobile-navigation-page]) > main {
@@ -93,13 +116,5 @@
     min-width: 0;
     overflow-x: hidden;
     overflow-y: auto;
-  }
-
-  :global([data-mobile-navigation-page][data-mobile-support-layout='floating']) {
-    --mobile-support-space: env(safe-area-inset-bottom, 0px);
-    /* Clear both buttons at the end of the list, with 4px to spare. */
-    --mobile-support-scroll-clearance: calc(
-      2 * var(--support-button-size) + var(--mobile-support-button-gap) + var(--mobile-support-floating-inset) + 4px
-    );
   }
 }

@@ -1390,59 +1390,35 @@
 }
 
 @media (max-width: 768px) {
-  .accountPage {
-    flex-direction: column;
-    height: auto;
-    min-height: 100vh;
-    overflow: visible;
-  }
-
   .sidebar {
-    width: 100%;
-    min-width: 0;
-    border-right: none;
-    border-bottom: 1px solid var(--color-sidebar-border);
     padding: var(--space-3) var(--space-4);
     gap: var(--space-3);
-    overflow: visible;
-    box-shadow: none;
-  }
-
-  .sidebarBrand {
-    padding-bottom: var(--space-2);
-  }
-
-  .sidebarNav {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: var(--space-1);
-  }
-
-  .sidebarAccountNav {
-    padding-top: var(--space-3);
-  }
-
-  .accountNavTrack {
-    flex-direction: row;
-    overflow-x: auto;
-    gap: var(--space-1);
-    padding-bottom: 2px;
-    scrollbar-width: none;
-  }
-
-  .accountNavTrack::-webkit-scrollbar {
-    display: none;
   }
 
   .accountNavItem {
-    width: auto;
-    flex: 0 0 auto;
-    white-space: nowrap;
-    padding: var(--space-2) var(--space-3);
+    min-height: 44px;
   }
 
-  .sidebarFooter {
-    padding-top: var(--space-3);
+  .pageHeader, .content, .section {
+    padding: var(--space-4);
+  }
+
+  .pageHeader {
+    display: none;
+  }
+
+  .content {
+    flex: none;
+    overflow: visible;
+    padding-bottom: var(--mobile-support-scroll-clearance);
+  }
+
+  .avatarPreviewRow, .avatarActionsRow, .infoRow {
+    flex-wrap: wrap;
+  }
+
+  .infoRowValue {
+    overflow-wrap: anywhere;
   }
 }
 

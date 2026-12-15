@@ -99,7 +99,7 @@ export const ProjectDirectoryView = memo(function ProjectDirectoryView({
         </div>
 
         <div className={styles.pageHeaderRight}>
-          <ThemeToggle variant="icon" size="sm" />
+          <ThemeToggle variant="icon" size="sm" className={styles.desktopTheme} />
           <button type="button" className="btn btn-primary" onClick={onCreateProject}>
             {t('project.create_new', '+ Tạo dự án mới')}
           </button>

@@ -13,7 +13,6 @@ import {
   useClearReadNotifications,
 } from '../hooks/useNotifications';
 import type { Notification } from '../types';
-import { ThemeToggle } from '../components/common/ThemeToggle';
 import { BrandLogo, NotificationBellIcon } from '../components/common/Icons';
 import { UserAvatar } from '../components/common/UserAvatar';
 import { useListPagination } from '../hooks/useListPagination';
@@ -217,16 +216,12 @@ export default function NotificationsPage() {
   );
 
   return (
-    <div className={styles.page} data-mobile-navigation-page data-mobile-support-layout="floating">
+    <div className={styles.page} data-mobile-navigation-page>
       {/* Sidebar */}
       <MobilePageNavigation
         sidebarClassName={styles.sidebar}
-        mobileHeader={
-          <div className={styles.mobileHeader}>
-            {pageHeading}
-            <ThemeToggle variant="icon" size="sm" />
-          </div>
-        }
+        title={t('notifications_page.title')}
+        subtitle={unreadCount > 0 ? `${unreadCount} ${i18n.language.startsWith('vi') ? 'mới' : 'new'}` : undefined}
       >
         <div className={styles.sidebarBrand}>
           <BrandLogo size={28} />

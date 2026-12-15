@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, lazy, Suspense } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import MobilePageNavigation from '../components/common/MobilePageNavigation';
 import { useAuthStore } from '../store/authStore';
 import { useProjects, useCreateProject, useUpdateProject, useDeleteProject } from '../hooks/useProjects';
 import { useTasks } from '../hooks/useTasks';
@@ -219,8 +220,12 @@ export default function ProjectsPage() {
   }, []);
 
   return (
-    <div className={styles.projectsPage}>
-      <aside className={styles.appSidebar}>
+    <div className={styles.projectsPage} data-mobile-navigation-page>
+      <MobilePageNavigation
+        sidebarClassName={styles.appSidebar}
+        title={isWorkspaceView && selectedProject ? selectedProject.name : t('project.sidebar_title', 'Dự án')}
+        subtitle={!isWorkspaceView ? `${activeProjects.length} ${t('project.tab_active', 'đang hoạt động').toLowerCase()} · ${archivedProjects.length} ${t('project.tab_archived', 'đã lưu trữ').toLowerCase()}` : undefined}
+      >
         <div
           className={styles.sidebarBrand}
           onClick={() => navigate('/tasks')}
@@ -339,7 +344,7 @@ export default function ProjectsPage() {
             </button>
           </div>
         </div>
-      </aside>
+      </MobilePageNavigation>
 
       <main className={styles.main}>
         {!isWorkspaceView ? (
