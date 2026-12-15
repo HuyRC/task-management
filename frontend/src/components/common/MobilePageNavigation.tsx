@@ -4,16 +4,17 @@ import { useMobileViewport } from '../../hooks/useMobileViewport';
 import styles from './MobilePageNavigation.module.css';
 import ThemeToggle from './ThemeToggle';
 
-export function MobilePageTitleBar({ menu, title, subtitle }: {
+export function MobilePageTitleBar({ menu, title, subtitle, titleContent }: {
   menu: ReactNode;
   title: string;
   subtitle?: string;
+  titleContent?: ReactNode;
 }) {
   return (
     <div className={styles.bar}>
       {menu}
       <div className={styles.heading}>
-        <h1 className={styles.title} title={title}>{title}</h1>
+        {titleContent ?? <h1 className={styles.title} title={title}>{title}</h1>}
         {subtitle && <p className={styles.subtitle} title={subtitle}>{subtitle}</p>}
       </div>
       <ThemeToggle variant="icon" size="sm" />
@@ -21,11 +22,12 @@ export function MobilePageTitleBar({ menu, title, subtitle }: {
   );
 }
 
-export default function MobilePageNavigation({ children, sidebarClassName, title, subtitle }: {
+export default function MobilePageNavigation({ children, sidebarClassName, title, subtitle, titleContent }: {
   children: ReactNode;
   sidebarClassName: string;
   title: string;
   subtitle?: string;
+  titleContent?: ReactNode;
 }) {
   const { t } = useTranslation();
   const isMobile = useMobileViewport();
@@ -37,7 +39,7 @@ export default function MobilePageNavigation({ children, sidebarClassName, title
 
   return (
     <>
-      <MobilePageTitleBar title={title} subtitle={subtitle} menu={(
+      <MobilePageTitleBar title={title} subtitle={subtitle} titleContent={titleContent} menu={(
         <button
           type="button"
           className={styles.button}

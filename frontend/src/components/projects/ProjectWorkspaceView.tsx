@@ -1,6 +1,7 @@
-import { memo, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { memo, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
+import { useTwoStepConfirm } from '../../hooks/useTwoStepConfirm';
 import type { Project, Task, TaskStatus } from '../../types';
 import { SlidingPillTrack } from '../common/SlidingPillTrack';
 import TaskList from '../tasks/TaskList';
@@ -12,9 +13,9 @@ import {
   RestoreIcon,
   ListIcon,
   KanbanIcon,
+  CalendarIcon,
 } from '../common/Icons';
 import {
-  DEFAULT_PROJECT_COLOR,
   formatProjectDate,
   checkProjectOverdue,
 } from './projectUtils';
@@ -24,21 +25,18 @@ const KanbanBoard = lazy(() => import('../kanban/KanbanBoard'));
 
 interface ProjectWorkspaceViewProps {
   selectedProject: Project;
-  switcherProjects: Project[];
-  switcherQuery: string;
+  projectSwitcher: ReactNode;
   projectTasks: Task[];
   completedCount: number;
   progress: number;
   viewMode: 'list' | 'kanban';
   isEn: boolean;
-  onSwitcherQueryChange: (val: string) => void;
   onBackToProjects: () => void;
-  onSelectProject: (id: string) => void;
-  onCreateProject: () => void;
   onChangeViewMode: (mode: 'list' | 'kanban') => void;
   onToggleArchive: (project: Project, archive: boolean) => void;
   onEditProject: (project: Project) => void;
-  onDeleteProject: (project: Project) => void;
+  onDeleteProject: (project: Project) => Promise<void>;
+  isDeletingProject: boolean;
   onOpenAiDecompose: () => void;
   onCreateTask: (defaultStatus?: TaskStatus) => void;
   onEditTask: (task: Task) => void;
@@ -46,45 +44,128 @@ interface ProjectWorkspaceViewProps {
 
 export const ProjectWorkspaceView = memo(function ProjectWorkspaceView({
   selectedProject,
-  switcherProjects,
-  switcherQuery,
+  projectSwitcher,
   projectTasks,
   completedCount,
   progress,
   viewMode,
   isEn,
-  onSwitcherQueryChange,
   onBackToProjects,
-  onSelectProject,
-  onCreateProject,
   onChangeViewMode,
   onToggleArchive,
   onEditProject,
   onDeleteProject,
+  isDeletingProject,
   onOpenAiDecompose,
   onCreateTask,
   onEditTask,
 }: ProjectWorkspaceViewProps) {
   const { t } = useTranslation();
   const isMobile = useMobileViewport();
-  const [switcherOpen, setSwitcherOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const { confirmKey, requestConfirm, resetConfirm } = useTwoStepConfirm();
+  const confirmDelete = confirmKey === selectedProject.id;
 
-  const switcherRef = useRef<HTMLDivElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
 
+  const closeMoreMenu = useCallback(() => {
+    setMoreMenuOpen(false);
+    resetConfirm();
+  }, [resetConfirm]);
+
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (switcherRef.current && !switcherRef.current.contains(e.target as Node)) {
-        setSwitcherOpen(false);
-      }
+    if (!moreMenuOpen) return;
+
+    const handleClickOutside = (e: PointerEvent) => {
       if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
-        setMoreMenuOpen(false);
+        closeMoreMenu();
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeMoreMenu();
+    };
+    document.addEventListener('pointerdown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('pointerdown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [closeMoreMenu, moreMenuOpen]);
+
+  const moreMenu = (
+    <div className={styles.moreMenuWrap} ref={moreMenuRef}>
+      <button
+        type="button"
+        className={styles.moreMenuBtn}
+        onClick={() => {
+          resetConfirm();
+          setMoreMenuOpen((open) => !open);
+        }}
+        title={t('common.more', 'Thao tác khác')}
+        aria-label={t('common.more', 'Thao tác khác')}
+        aria-expanded={moreMenuOpen}
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="5" cy="12" r="2" />
+          <circle cx="12" cy="12" r="2" />
+          <circle cx="19" cy="12" r="2" />
+        </svg>
+      </button>
+
+      {moreMenuOpen && (
+        <div className={styles.moreMenuDropdown}>
+          <button
+            type="button"
+            className={styles.moreMenuItem}
+            onClick={() => {
+              closeMoreMenu();
+              onToggleArchive(selectedProject, !selectedProject.is_archived);
+            }}
+          >
+            {selectedProject.is_archived ? (
+              <RestoreIcon size={14} />
+            ) : (
+              <ArchiveIcon size={14} />
+            )}
+            <span>
+              {selectedProject.is_archived
+                ? t('project.unarchive_btn', 'Khôi phục')
+                : t('project.archive_btn', 'Lưu trữ')}
+            </span>
+          </button>
+          <button
+            type="button"
+            className={styles.moreMenuItem}
+            onClick={() => {
+              closeMoreMenu();
+              onEditProject(selectedProject);
+            }}
+          >
+            <EditIcon size={14} />
+            <span>{t('project.edit_project', 'Chỉnh sửa dự án')}</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.moreMenuItem} ${styles.moreMenuItemDanger} ${confirmDelete ? styles.moreMenuItemConfirm : ''}`}
+            disabled={isDeletingProject}
+            onClick={() => {
+              if (!requestConfirm(selectedProject.id)) return;
+
+              closeMoreMenu();
+              void onDeleteProject(selectedProject);
+            }}
+          >
+            <TrashIcon size={14} />
+            <span>
+              {confirmDelete
+                ? t('project.confirm_delete_btn')
+                : t('project.delete_project', 'Xoá dự án')}
+            </span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <>
@@ -112,86 +193,12 @@ export const ProjectWorkspaceView = memo(function ProjectWorkspaceView({
               <span>{t('project.sidebar_title', 'Dự án')}</span>
             </button>
 
-            <span className={styles.headerSep}>/</span>
-
-            <div className={styles.switcherWrap} ref={switcherRef}>
-              <button
-                type="button"
-                className={styles.switcherTrigger}
-                onClick={() => setSwitcherOpen((v) => !v)}
-                title={t('project.switch_project', 'Chuyển nhanh dự án')}
-              >
-                <span
-                  className={styles.projectColorDot}
-                  style={{ background: selectedProject.color ?? DEFAULT_PROJECT_COLOR }}
-                />
-                <span className={styles.topBarName}>{selectedProject.name}</span>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ opacity: 0.6 }}
-                >
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
-
-              {switcherOpen && (
-                <div className={styles.switcherPopover}>
-                  <input
-                    type="text"
-                    className={styles.switcherSearch}
-                    placeholder={t('project.search_placeholder', 'Tìm dự án...')}
-                    value={switcherQuery}
-                    onChange={(e) => onSwitcherQueryChange(e.target.value)}
-                    autoFocus
-                  />
-                  <div className={styles.switcherList}>
-                    {switcherProjects.length === 0 ? (
-                      <div className={styles.switcherEmpty}>
-                        {t('project.no_search_results', 'Không tìm thấy dự án nào.')}
-                      </div>
-                    ) : (
-                      switcherProjects.map((p) => (
-                        <button
-                          key={p.id}
-                          type="button"
-                          className={`${styles.switcherItem} ${
-                            p.id === selectedProject.id ? styles.switcherItemActive : ''
-                          }`}
-                          onClick={() => {
-                            setSwitcherOpen(false);
-                            onSelectProject(p.id);
-                          }}
-                        >
-                          <span
-                            className={styles.navDot}
-                            style={{ background: p.color ?? DEFAULT_PROJECT_COLOR }}
-                          />
-                          <span className={styles.switcherItemName}>{p.name}</span>
-                          <span className={styles.switcherItemCount}>{p.task_count ?? 0}</span>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    className={styles.switcherCreateBtn}
-                    onClick={() => {
-                      setSwitcherOpen(false);
-                      onCreateProject();
-                    }}
-                  >
-                    {t('project.create_new', '+ Tạo dự án mới')}
-                  </button>
-                </div>
-              )}
-            </div>
+            {!isMobile && (
+              <>
+                <span className={styles.headerSep}>/</span>
+                {projectSwitcher}
+              </>
+            )}
 
             <span className={styles.workspaceProgressPill}>
               {completedCount}/{projectTasks.length} · {progress}%
@@ -205,9 +212,12 @@ export const ProjectWorkspaceView = memo(function ProjectWorkspaceView({
                     : ''
                 }`}
               >
+                {isMobile && <CalendarIcon size={14} aria-hidden="true" />}
                 {formatProjectDate(selectedProject.due_date)}
               </span>
             )}
+
+            {isMobile && moreMenu}
 
             {selectedProject.is_archived && (
               <span className={styles.archivedTag}>
@@ -248,83 +258,29 @@ export const ProjectWorkspaceView = memo(function ProjectWorkspaceView({
               </button>
             </SlidingPillTrack>
 
-            <div className={styles.moreMenuWrap} ref={moreMenuRef}>
-              <button
-                type="button"
-                className={styles.moreMenuBtn}
-                onClick={() => setMoreMenuOpen((v) => !v)}
-                title={t('common.more', 'Thao tác khác')}
-                aria-label={t('common.more', 'Thao tác khác')}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <circle cx="5" cy="12" r="2" />
-                  <circle cx="12" cy="12" r="2" />
-                  <circle cx="19" cy="12" r="2" />
-                </svg>
-              </button>
+            {!isMobile && moreMenu}
 
-              {moreMenuOpen && (
-                <div className={styles.moreMenuDropdown}>
-                  <button
-                    type="button"
-                    className={styles.moreMenuItem}
-                    onClick={() => {
-                      setMoreMenuOpen(false);
-                      onToggleArchive(selectedProject, !selectedProject.is_archived);
-                    }}
-                  >
-                    {selectedProject.is_archived ? (
-                      <RestoreIcon size={14} />
-                    ) : (
-                      <ArchiveIcon size={14} />
-                    )}
-                    <span>
-                      {selectedProject.is_archived
-                        ? t('project.unarchive_btn', 'Khôi phục')
-                        : t('project.archive_btn', 'Lưu trữ')}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.moreMenuItem}
-                    onClick={() => {
-                      setMoreMenuOpen(false);
-                      onEditProject(selectedProject);
-                    }}
-                  >
-                    <EditIcon size={14} />
-                    <span>{t('project.edit_project', 'Chỉnh sửa dự án')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.moreMenuItem} ${styles.moreMenuItemDanger}`}
-                    onClick={() => {
-                      setMoreMenuOpen(false);
-                      onDeleteProject(selectedProject);
-                    }}
-                  >
-                    <TrashIcon size={14} />
-                    <span>{t('project.delete_project', 'Xoá dự án')}</span>
-                  </button>
-                </div>
+            <div className={styles.workspaceTaskActions}>
+              {!selectedProject.is_archived && (
+                <button
+                  type="button"
+                  className={styles.aiDecomposeBtn}
+                  onClick={onOpenAiDecompose}
+                  title={isEn ? 'Decompose project with AI' : 'Phân tích dự án bằng AI'}
+                >
+                  <span aria-hidden="true">✨</span>
+                  <span>{isEn ? 'AI Decompose' : 'Phân tích AI'}</span>
+                </button>
               )}
-            </div>
 
-            {!selectedProject.is_archived && (
               <button
                 type="button"
-                className={styles.aiDecomposeBtn}
-                onClick={onOpenAiDecompose}
-                title={isEn ? 'Decompose project with AI' : 'Phân tích dự án bằng AI'}
+                className={`btn btn-primary btn-sm ${styles.workspaceCreateTask}`}
+                onClick={() => onCreateTask()}
               >
-                <span>✨</span>
-                <span>{isEn ? 'AI Decompose' : 'Phân tích AI'}</span>
+                {t('project.create_task', '+ Tạo task')}
               </button>
-            )}
-
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => onCreateTask()}>
-              {t('project.create_task', '+ Tạo task')}
-            </button>
+            </div>
           </div>
         </div>
 

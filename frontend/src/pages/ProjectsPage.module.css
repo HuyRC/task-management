@@ -235,23 +235,16 @@
   gap: 12px;
 }
 
-/* Project Hub Strip (Tabs + Search + Horizontal Pills) */
-.projectHubBar {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px var(--space-8);
-  background: var(--color-bg);
-  border-bottom: 1px solid var(--color-border);
-  flex-shrink: 0;
-}
-
 .projectHubControls {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.mobileCreateProjectButton {
+  display: none;
 }
 
 .segmentedTabs {
@@ -316,112 +309,6 @@
 .segmentedTabActive .segmentedTabCount {
   background: var(--color-accent-muted);
   color: var(--color-accent);
-}
-
-.hubSearchBox {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 240px;
-  max-width: 100%;
-}
-
-.hubSearchIcon {
-  position: absolute;
-  left: 11px;
-  color: var(--color-text-faint);
-  pointer-events: none;
-}
-
-.hubSearchInput {
-  width: 100%;
-  padding: 7px 30px 7px 32px;
-  border-radius: 10px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: 13px;
-  outline: none;
-  transition: border-color 0.15s ease;
-}
-
-.hubSearchInput:focus {
-  border-color: var(--color-accent);
-}
-
-.hubSearchClear {
-  position: absolute;
-  right: 8px;
-  background: none;
-  border: none;
-  color: var(--color-text-faint);
-  cursor: pointer;
-  font-size: 12px;
-  padding: 2px 4px;
-}
-
-.projectPillsRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-}
-
-.projectPillItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  border-radius: 10px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-  flex-shrink: 0;
-}
-
-.projectPillItem:hover {
-  border-color: var(--color-border-hover);
-  color: var(--color-text);
-  transform: translateY(-1px);
-}
-
-.projectPillActive {
-  background: var(--color-accent-muted);
-  border-color: rgba(13, 148, 136, 0.45);
-  color: var(--color-text);
-  font-weight: 600;
-  box-shadow: var(--shadow-xs);
-}
-
-.projectPillName {
-  max-width: 180px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.projectPillCount {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 1px 6px;
-  border-radius: 9999px;
-  background: var(--color-surface-2);
-  color: var(--color-text-muted);
-}
-
-.projectPillActive .projectPillCount {
-  background: rgba(13, 148, 136, 0.2);
-  color: var(--color-accent);
-}
-
-.noProjectsHint {
-  font-size: 13px;
-  color: var(--color-text-faint);
 }
 
 /* Directory Grid (/projects) */
@@ -646,6 +533,12 @@
   background: rgba(239, 68, 68, 0.1);
   border-color: rgba(239, 68, 68, 0.25);
   color: #ef4444;
+}
+
+.cardActionIconBtn:global(.btn-delete-std-confirm) {
+  width: auto;
+  padding-inline: 8px;
+  white-space: nowrap;
 }
 
 /* Compact Workspace Header (/projects/:id) */
@@ -895,6 +788,11 @@
   background: rgba(239, 68, 68, 0.1);
 }
 
+.moreMenuItemConfirm {
+  background: rgba(239, 68, 68, 0.1);
+  font-weight: 600;
+}
+
 .thinProgressTrack {
   width: 100%;
   height: 3px;
@@ -957,6 +855,10 @@
   align-items: center;
   gap: var(--space-2);
   flex-wrap: wrap;
+}
+
+.workspaceTaskActions {
+  display: contents;
 }
 
 /* Progress bar */
@@ -1079,22 +981,6 @@
 .colorSwatchActive {
   border-color: var(--color-text);
   transform: scale(1.15);
-}
-
-/* Delete confirm */
-.deleteConfirm {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.deleteWarning {
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-sm);
-  color: var(--color-overdue);
 }
 
 .modalActions {
@@ -1374,15 +1260,32 @@
 }
 
 @media (max-width: 768px) {
-  .pageHeaderLeft {
+  .projectsPage {
+    height: 100dvh;
+  }
+
+  .main {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .pageHeader {
     display: none;
+  }
+
+  .mobileCreateProjectButton {
+    display: inline-flex;
+    margin-inline-start: auto;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
   }
 
   .desktopTheme {
     display: none !important;
   }
 
-  .pageHeader,
   .directoryControlsBar,
   .directoryArea,
   .workspaceHeader,
@@ -1391,49 +1294,146 @@
   }
 
   .projectHubControls > *,
-  .hubSearchBox,
-  .hubSearchInput,
   .switcherWrap,
   .switcherTrigger {
     min-width: 0;
     max-width: 100%;
   }
 
-  .hubSearchBox,
-  .hubSearchInput {
+  .projectHubControls {
     width: 100%;
+  }
+
+  .segmentedTabs {
+    flex: 1 1 max-content;
+    min-width: 0;
+  }
+
+  .segmentedTabBtn {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 8px;
+  }
+
+  .segmentedTabBtn > :first-child {
+    overflow-wrap: anywhere;
   }
 
   .projectsGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .workspaceHeaderLeft,
-  .topBarActions {
-    flex: 1 0 100%;
+  .directoryPagination {
+    flex-wrap: wrap;
   }
 
-  .switcherWrap {
-    flex: 1 1 140px;
-    position: static;
+  .workspaceHeader {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-block: 8px 10px;
   }
 
-  .switcherPopover {
-    top: calc(100% + 4px);
-    inset-inline: var(--space-4);
-    width: auto;
+  .workspaceHeaderLeft {
+    display: grid;
+    grid-template-columns: auto auto auto minmax(44px, 1fr);
+    gap: 6px;
   }
 
-  .topBarActions {
+  .workspaceHeaderLeft .workspaceProgressPill {
+    white-space: nowrap;
+  }
+
+  .workspaceHeaderLeft .moreMenuWrap {
+    grid-column: 4;
+    justify-self: end;
+  }
+
+  .workspaceHeaderLeft .archivedTag {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .backToProjectsBtn {
+    min-height: 36px;
+  }
+
+  .mobileProjectSwitcher {
     position: relative;
   }
 
-  .moreMenuWrap {
-    position: static;
+  .switcherHeading {
+    margin: 0;
   }
 
-  .moreMenuDropdown {
-    inset-inline-end: 0;
+  .mobileProjectSwitcher .switcherTrigger {
+    min-height: 44px;
+    max-width: 100%;
+    padding-inline: 0;
+  }
+
+  .mobileProjectSwitcher .switcherTrigger svg {
+    flex: none;
+  }
+
+  .mobileProjectSwitcher .switcherPopover {
+    top: calc(100% + 4px);
+    width: min(270px, calc(100vw - 88px));
+  }
+
+  .topBarActions {
+    gap: 6px;
+  }
+
+  .topBarActions .viewSwitcher {
+    flex: 1 1 max-content;
+    min-width: 0;
+  }
+
+  .workspaceTaskActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+
+  .topBarActions .viewBtn {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 4px;
+    white-space: nowrap;
+  }
+
+  .topBarActions .viewBtn svg {
+    flex: none;
+  }
+
+  .topBarActions .viewSwitcherPill {
+    background: var(--color-accent-muted);
+  }
+
+  .workspaceHeaderLeft .moreMenuBtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .topBarActions .aiDecomposeBtn,
+  .topBarActions .workspaceCreateTask {
+    flex: none;
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+
+  .topBarActions .aiDecomposeBtn {
+    color: var(--color-accent);
+  }
+
+  .workspaceHeaderLeft .moreMenuItem {
+    min-height: 44px;
   }
 
   .projectCardFooter,
@@ -1448,13 +1448,33 @@
 
   .directoryArea,
   .content {
-    flex: none;
-    overflow: visible;
-    padding-bottom: var(--mobile-support-scroll-clearance);
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding-bottom: var(--mobile-support-scroll-clearance, var(--space-6));
   }
 
   .kanbanWrap {
     flex: 1 0 340px;
     padding-inline: var(--space-2);
+  }
+}
+
+@media (max-width: 380px) {
+  .workspaceHeaderLeft .backToProjectsBtn,
+  .workspaceHeaderLeft .workspaceProgressPill,
+  .workspaceHeaderLeft .dueBadge {
+    padding-inline: 6px;
+  }
+
+  .topBarActions .viewBtn svg,
+  .topBarActions .aiDecomposeBtn > [aria-hidden="true"] {
+    display: none;
+  }
+
+  .topBarActions .aiDecomposeBtn,
+  .topBarActions .workspaceCreateTask {
+    padding-inline: 6px;
   }
 }

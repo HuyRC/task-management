@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Project } from '../../types';
 import type { PaginationDisplayMode } from '../../hooks/useListPagination';
+import { useTwoStepConfirm } from '../../hooks/useTwoStepConfirm';
 import {
   SearchInputBar,
   PaginationToolbar,
@@ -57,7 +58,8 @@ interface ProjectDirectoryViewProps {
   onSelectProject: (id: string) => void;
   onToggleArchive: (project: Project, archive: boolean) => void;
   onEditProject: (project: Project) => void;
-  onDeleteProject: (project: Project) => void;
+  onDeleteProject: (project: Project) => Promise<void>;
+  isDeletingProject: boolean;
 }
 
 export const ProjectDirectoryView = memo(function ProjectDirectoryView({
@@ -76,8 +78,10 @@ export const ProjectDirectoryView = memo(function ProjectDirectoryView({
   onToggleArchive,
   onEditProject,
   onDeleteProject,
+  isDeletingProject,
 }: ProjectDirectoryViewProps) {
   const { t } = useTranslation();
+  const { confirmKey, requestConfirm } = useTwoStepConfirm();
 
   return (
     <>
@@ -100,7 +104,11 @@ export const ProjectDirectoryView = memo(function ProjectDirectoryView({
 
         <div className={styles.pageHeaderRight}>
           <ThemeToggle variant="icon" size="sm" className={styles.desktopTheme} />
-          <button type="button" className="btn btn-primary" onClick={onCreateProject}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={onCreateProject}
+          >
             {t('project.create_new', '+ Tạo dự án mới')}
           </button>
         </div>
@@ -153,6 +161,13 @@ export const ProjectDirectoryView = memo(function ProjectDirectoryView({
                 <span className={styles.segmentedTabCount}>{archivedCount}</span>
               </button>
             </SlidingPillTrack>
+            <button
+              type="button"
+              className={`btn btn-primary ${styles.mobileCreateProjectButton}`}
+              onClick={onCreateProject}
+            >
+              {t('project.create_new', '+ Tạo dự án mới')}
+            </button>
           </div>
 
           <PaginationToolbar
@@ -167,6 +182,7 @@ export const ProjectDirectoryView = memo(function ProjectDirectoryView({
             onPageSizeChange={pagination.handlePageSizeChange}
             onModeChange={pagination.handleModeChange}
             selectId="projects-page-size"
+            mobileCompact
           />
         </div>
       </div>
@@ -211,6 +227,7 @@ export const ProjectDirectoryView = memo(function ProjectDirectoryView({
                   const done = project.completed_count ?? 0;
                   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
                   const isOverdue = checkProjectOverdue(project.due_date, project.status);
+                  const confirmDelete = confirmKey === project.id;
 
                   return (
                     <div
@@ -220,7 +237,10 @@ export const ProjectDirectoryView = memo(function ProjectDirectoryView({
                       role="button"
                       tabIndex={0}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') onSelectProject(project.id);
+                        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                          e.preventDefault();
+                          onSelectProject(project.id);
+                        }
                       }}
                     >
                       <div className={styles.projectCardTop}>
@@ -315,11 +335,16 @@ export const ProjectDirectoryView = memo(function ProjectDirectoryView({
                           </button>
                           <button
                             type="button"
-                            className={`${styles.cardActionIconBtn} ${styles.cardActionDanger}`}
-                            onClick={() => onDeleteProject(project)}
-                            title={t('project.delete', 'Xoá')}
+                            className={`${styles.cardActionIconBtn} ${styles.cardActionDanger} ${confirmDelete ? 'btn-delete-std-confirm' : ''}`}
+                            disabled={isDeletingProject}
+                            onClick={() => {
+                              if (requestConfirm(project.id)) void onDeleteProject(project);
+                            }}
+                            title={confirmDelete ? t('task_list.confirm_delete_hint') : t('project.delete', 'Xoá')}
                           >
-                            <TrashIcon size={14} />
+                            {confirmDelete
+                              ? t('project.confirm_delete_btn')
+                              : <TrashIcon size={14} />}
                           </button>
                         </div>
                       </div>
@@ -329,6 +354,7 @@ export const ProjectDirectoryView = memo(function ProjectDirectoryView({
               </div>
 
               <PaginationFooter
+                className={styles.directoryPagination}
                 mode={pagination.mode}
                 currentPage={pagination.currentPage}
                 totalPages={pagination.totalPages}

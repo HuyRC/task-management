@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ProjectStatus } from '../../types';
+import DatePicker from '../common/pickers/DatePicker';
 import {
   DEFAULT_PROJECT_COLOR,
   PROJECT_COLORS,
@@ -24,6 +25,7 @@ export default function ProjectFormModal({
   title: string;
 }) {
   const { t } = useTranslation();
+  const dueDateId = useId();
   const [name, setName] = useState(initial?.name ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [color, setColor] = useState(initial?.color ?? DEFAULT_PROJECT_COLOR);
@@ -99,12 +101,14 @@ export default function ProjectFormModal({
       </div>
 
       <div className={styles.formGroup}>
-        <label className={styles.formLabel}>{t('project.due_date_label', 'Hạn chót dự án (tuỳ chọn)')}</label>
-        <input
-          type="date"
-          className="form-input"
+        <label htmlFor={dueDateId} className={styles.formLabel}>
+          {t('project.due_date_label', 'Hạn chót dự án (tuỳ chọn)')}
+        </label>
+        <DatePicker
+          id={dueDateId}
           value={dueDate}
-          onChange={(e) => setDueDate(e.target.value)}
+          onChange={setDueDate}
+          placeholder={t('project.due_date_placeholder', 'Chọn hạn chót...')}
         />
       </div>
 

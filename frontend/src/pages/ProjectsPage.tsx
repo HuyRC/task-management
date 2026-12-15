@@ -17,6 +17,7 @@ import ProjectFormModal, {
 import { DEFAULT_PROJECT_COLOR } from '../components/projects/projectUtils';
 import { ProjectDirectoryView } from '../components/projects/ProjectDirectoryView';
 import { ProjectWorkspaceView } from '../components/projects/ProjectWorkspaceView';
+import { ProjectSwitcher } from '../components/projects/ProjectSwitcher';
 import { BrandLogo, FolderIcon, NotificationBellIcon } from '../components/common/Icons';
 import { UserAvatar } from '../components/common/UserAvatar';
 import { toast } from '../store/toastStore';
@@ -100,7 +101,6 @@ export default function ProjectsPage() {
 
   const [showCreateProject, setShowCreateProject] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
-  const [deletingProject, setDeletingProject] = useState<Project | null>(null);
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | undefined>();
   const [aiDecomposeOpen, setAiDecomposeOpen] = useState(false);
@@ -152,7 +152,7 @@ export default function ProjectsPage() {
           description: data.description || undefined,
           color: data.color,
           status: data.status,
-          due_date: data.due_date || undefined,
+          due_date: data.due_date || null,
         },
       });
       setEditingProject(null);
@@ -189,18 +189,16 @@ export default function ProjectsPage() {
     [updateProject, t]
   );
 
-  const handleDeleteProject = async () => {
-    if (!deletingProject) return;
+  const handleDeleteProject = async (project: Project) => {
     try {
-      await deleteProject.mutateAsync(deletingProject.id);
-      if (routeProjectId === deletingProject.id) {
+      await deleteProject.mutateAsync(project.id);
+      if (routeProjectId === project.id) {
         navigate('/projects');
       }
-      setDeletingProject(null);
       toast.success(
         t('project.toast_deleted', {
-          name: deletingProject.name,
-          defaultValue: `Đã xoá dự án "${deletingProject.name}"`,
+          name: project.name,
+          defaultValue: `Đã xoá dự án "${project.name}"`,
         })
       );
     } catch (err: unknown) {
@@ -221,11 +219,24 @@ export default function ProjectsPage() {
     setTaskModalOpen(true);
   }, []);
 
+  const projectSwitcher = isWorkspaceView && selectedProject ? (
+    <ProjectSwitcher
+      selectedProject={selectedProject}
+      switcherProjects={switcherProjects}
+      switcherQuery={switcherQuery}
+      onSwitcherQueryChange={setSwitcherQuery}
+      onSelectProject={handleSelectProject}
+      onCreateProject={() => setShowCreateProject(true)}
+      mobile={isMobile}
+    />
+  ) : null;
+
   return (
     <div className={styles.projectsPage} data-mobile-navigation-page>
       <MobilePageNavigation
         sidebarClassName={styles.appSidebar}
         title={isWorkspaceView && selectedProject ? selectedProject.name : t('project.sidebar_title', 'Dự án')}
+        titleContent={isMobile ? projectSwitcher : undefined}
         subtitle={!isWorkspaceView ? `${activeProjects.length} ${t('project.tab_active', 'đang hoạt động').toLowerCase()} · ${archivedProjects.length} ${t('project.tab_archived', 'đã lưu trữ').toLowerCase()}` : undefined}
       >
         <div
@@ -365,7 +376,8 @@ export default function ProjectsPage() {
             onSelectProject={handleSelectProject}
             onToggleArchive={handleToggleArchive}
             onEditProject={setEditingProject}
-            onDeleteProject={setDeletingProject}
+            onDeleteProject={handleDeleteProject}
+            isDeletingProject={deleteProject.isPending}
           />
         ) : !selectedProject ? (
           <div className={styles.emptyState}>
@@ -386,22 +398,19 @@ export default function ProjectsPage() {
         ) : (
           <ProjectWorkspaceView
             selectedProject={selectedProject}
-            switcherProjects={switcherProjects}
-            switcherQuery={switcherQuery}
+            projectSwitcher={isMobile ? null : projectSwitcher}
             projectTasks={projectTasks}
             completedCount={completedCount}
             progress={progress}
             viewMode={viewMode}
             isEn={isEn}
-            onSwitcherQueryChange={setSwitcherQuery}
             onBackToProjects={() => navigate('/projects')}
-            onSelectProject={handleSelectProject}
-            onCreateProject={() => setShowCreateProject(true)}
             onChangeViewMode={setViewMode}
             onToggleArchive={handleToggleArchive}
             onEditProject={setEditingProject}
-            onDeleteProject={setDeletingProject}
+            onDeleteProject={handleDeleteProject}
             onOpenAiDecompose={() => setAiDecomposeOpen(true)}
+            isDeletingProject={deleteProject.isPending}
             onCreateTask={handleCreateTask}
             onEditTask={handleEditTask}
           />
@@ -443,44 +452,6 @@ export default function ProjectsPage() {
             isPending={updateProject.isPending}
             title={t('project.update_btn', 'Cập nhật')}
           />
-        )}
-      </Modal>
-
-      <Modal
-        isOpen={Boolean(deletingProject)}
-        onClose={() => setDeletingProject(null)}
-        title={t('project.delete_project_modal_title', 'Xoá dự án')}
-      >
-        {deletingProject && (
-          <div className={styles.deleteConfirm}>
-            <p>
-              {t('project.delete_confirm_msg', {
-                name: deletingProject.name,
-                defaultValue: `Bạn có chắc muốn xoá dự án "${deletingProject.name}"?`,
-              })}
-            </p>
-            <div className={styles.deleteWarning}>
-              {t(
-                'project.delete_warning',
-                '⚠️ Các công việc trong dự án sẽ không bị xoá, chúng sẽ trở thành công việc tự do (không thuộc dự án nào).'
-              )}
-            </div>
-            <div className={styles.modalActions}>
-              <button className="btn btn-secondary" onClick={() => setDeletingProject(null)}>
-                {t('project.cancel', 'Huỷ')}
-              </button>
-              <button
-                className="btn btn-primary"
-                style={{ background: 'var(--color-overdue)' }}
-                onClick={handleDeleteProject}
-                disabled={deleteProject.isPending}
-              >
-                {deleteProject.isPending
-                  ? t('project.deleting_btn', 'Đang xoá...')
-                  : t('project.delete_btn', 'Xoá dự án')}
-              </button>
-            </div>
-          </div>
         )}
       </Modal>
 

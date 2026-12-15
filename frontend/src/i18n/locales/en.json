@@ -606,6 +606,7 @@
     "delete": "Delete",
     "edit_project": "Edit project",
     "delete_project": "Delete project",
+    "confirm_delete_btn": "Confirm delete",
     "new_project_modal_title": "New project",
     "edit_project_modal_title": "Edit: {{name}}",
     "delete_project_modal_title": "Delete project",

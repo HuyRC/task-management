@@ -606,6 +606,7 @@
     "delete": "Xoá",
     "edit_project": "Chỉnh sửa dự án",
     "delete_project": "Xoá dự án",
+    "confirm_delete_btn": "Xác nhận xoá",
     "new_project_modal_title": "Tạo dự án mới",
     "edit_project_modal_title": "Chỉnh sửa: {{name}}",
     "delete_project_modal_title": "Xoá dự án",

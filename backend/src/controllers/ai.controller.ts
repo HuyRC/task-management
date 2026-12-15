@@ -65,9 +65,10 @@ export async function warmupAiModels(_req: AuthRequest, res: Response): Promise<
  * Analyzes project name and description to suggest 5-15 actionable tasks.
  */
 export async function decomposeProject(req: AuthRequest, res: Response): Promise<void> {
-  const { project_name, project_description } = req.body as {
+  const { project_name, project_description, language } = req.body as {
     project_name: string;
     project_description?: string;
+    language?: 'vi' | 'en';
   };
 
   if (!project_name?.trim()) {
@@ -75,11 +76,13 @@ export async function decomposeProject(req: AuthRequest, res: Response): Promise
     return;
   }
 
-  const prompt = `Ban la chuyen gia quan ly du an. Tao 5-15 cong viec thuc te cho du an (toi da 20 neu du an phuc tap).
-Du an: "${project_name.trim()}"
-${project_description?.trim() ? 'Mo ta: ' + project_description.trim() : ''}
-priority chi dung: "high", "medium", hoac "low".
-Tra ve JSON (CHI JSON): {"tasks":[{"title":"string","description":"string","priority":"high","estimated_days":3}]}`;
+  const outputLanguage = language === 'en' ? 'tiếng Anh' : 'tiếng Việt có dấu';
+  const prompt = `Bạn là chuyên gia quản lý dự án. Tạo 5-15 công việc thực tế cho dự án (tối đa 20 nếu dự án phức tạp).
+Dự án: "${project_name.trim()}"
+${project_description?.trim() ? 'Mô tả: ' + project_description.trim() : ''}
+Viết toàn bộ nội dung "title" và "description" của mỗi công việc bằng ${outputLanguage}. Giữ nguyên tên riêng.
+Giữ nguyên tên các trường JSON. "priority" chỉ nhận "high", "medium" hoặc "low".
+Chỉ trả về JSON: {"tasks":[{"title":"string","description":"string","priority":"high","estimated_days":3}]}`;
 
   try {
     let text = '';

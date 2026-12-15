@@ -1,5 +1,7 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo, useId } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
+import { formatDateStr, parseManualDate } from './dateInput';
 import styles from './DatePicker.module.css';
 
 interface DatePickerProps {
@@ -14,12 +16,6 @@ interface DatePickerProps {
 }
 
 const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-
-const pad = (n: number) => String(n).padStart(2, '0');
-
-function formatDateStr(year: number, month: number, day: number): string {
-  return `${year}-${pad(month + 1)}-${pad(day)}`;
-}
 
 function toLocalDateStr(str?: string): string {
   if (!str) return '';
@@ -51,11 +47,15 @@ export default function DatePicker({
   minDate,
   maxDate,
 }: DatePickerProps) {
+  const { i18n } = useTranslation();
+  const validationId = useId();
   const cleanValue = useMemo(() => toLocalDateStr(value), [value]);
   const [isOpen, setIsOpen] = useState(false);
   const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const [inputValue, setInputValue] = useState(cleanValue);
+  const [validationMessage, setValidationMessage] = useState('');
 
+  const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -71,11 +71,16 @@ export default function DatePicker({
   if (cleanValue !== prevCleanValue) {
     setPrevCleanValue(cleanValue);
     setInputValue(cleanValue);
+    setValidationMessage('');
     if (parsedVal) {
       setViewYear(parsedVal.year);
       setViewMonth(parsedVal.month);
     }
   }
+
+  useEffect(() => {
+    inputRef.current?.setCustomValidity(validationMessage);
+  }, [validationMessage]);
 
   const updatePlacement = useCallback(() => {
     if (!containerRef.current) return;
@@ -218,65 +223,49 @@ export default function DatePicker({
     }
   };
 
-  const handleSelectDate = (dateStr: string) => {
+  const commitDate = (dateStr: string) => {
+    inputRef.current?.setCustomValidity('');
+    setValidationMessage('');
     onChange(dateStr);
     setInputValue(dateStr);
+  };
+
+  const handleSelectDate = (dateStr: string) => {
+    commitDate(dateStr);
     setIsOpen(false);
   };
 
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (disabled) return;
-    onChange('');
-    setInputValue('');
+    commitDate('');
   };
 
   const handleQuickToday = () => {
-    const todayStr = formatDateStr(now.getFullYear(), now.getMonth(), now.getDate());
-    onChange(todayStr);
-    setInputValue(todayStr);
-    setIsOpen(false);
+    handleSelectDate(formatDateStr(now.getFullYear(), now.getMonth(), now.getDate()));
   };
 
   const handleQuickTomorrow = () => {
     const tmr = new Date();
     tmr.setDate(tmr.getDate() + 1);
-    const tmrStr = formatDateStr(tmr.getFullYear(), tmr.getMonth(), tmr.getDate());
-    onChange(tmrStr);
-    setInputValue(tmrStr);
-    setIsOpen(false);
+    handleSelectDate(formatDateStr(tmr.getFullYear(), tmr.getMonth(), tmr.getDate()));
   };
 
   const todayStr = formatDateStr(now.getFullYear(), now.getMonth(), now.getDate());
 
   const normalizeManualInput = (raw: string) => {
-    const trimmed = raw.trim();
-    if (!trimmed) {
-      onChange('');
-      setInputValue('');
+    const date = parseManualDate(raw);
+    if (date !== null) {
+      commitDate(date);
       return;
     }
-    // Accept YYYY-MM-DD or DD/MM/YYYY or DD-MM-YYYY
-    let y = 0, m = 0, d = 0;
-    const isoMatch = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
-    const vnMatch = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
-    if (isoMatch) {
-      y = parseInt(isoMatch[1], 10);
-      m = parseInt(isoMatch[2], 10);
-      d = parseInt(isoMatch[3], 10);
-    } else if (vnMatch) {
-      d = parseInt(vnMatch[1], 10);
-      m = parseInt(vnMatch[2], 10);
-      y = parseInt(vnMatch[3], 10);
-    }
 
-    if (y >= 1970 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-      const formatted = `${y}-${pad(m)}-${pad(d)}`;
-      onChange(formatted);
-      setInputValue(formatted);
-    } else {
-      setInputValue(value || '');
-    }
+    const message = i18n.language?.startsWith('en')
+      ? 'Enter a valid calendar date.'
+      : 'Vui lòng nhập ngày hợp lệ.';
+    // Apply validity before a click on the submit button can submit the form.
+    inputRef.current?.setCustomValidity(message);
+    setValidationMessage(message);
   };
 
   return (
@@ -299,9 +288,12 @@ export default function DatePicker({
         </button>
 
         <input
+          ref={inputRef}
           id={id}
           type="text"
-          className={`${styles.input} ${isOpen ? styles.inputActive : ''} ${error ? styles.inputError : ''}`}
+          className={`${styles.input} ${isOpen ? styles.inputActive : ''} ${error || validationMessage ? styles.inputError : ''}`}
+          aria-invalid={Boolean(error || validationMessage)}
+          aria-describedby={validationMessage ? validationId : undefined}
           placeholder={placeholder}
           value={inputValue}
           disabled={disabled}
@@ -329,6 +321,12 @@ export default function DatePicker({
           </button>
         )}
       </div>
+
+      {validationMessage && (
+        <p id={validationId} className={styles.validationMessage} role="alert">
+          {validationMessage}
+        </p>
+      )}
 
       {/* Floating Calendar Dropdown */}
       {isOpen &&
@@ -404,9 +402,7 @@ export default function DatePicker({
                 type="button"
                 className={`${styles.footerBtn} ${styles.footerBtnClear}`}
                 onClick={() => {
-                  onChange('');
-                  setInputValue('');
-                  setIsOpen(false);
+                  handleSelectDate('');
                 }}
               >
                 Xóa

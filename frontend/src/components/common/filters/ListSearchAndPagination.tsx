@@ -71,6 +71,7 @@ interface PaginationToolbarProps {
   onModeChange: (mode: PaginationDisplayMode) => void;
   selectId?: string;
   modeOnly?: boolean;
+  mobileCompact?: boolean;
 }
 
 export function PaginationToolbar({
@@ -86,6 +87,7 @@ export function PaginationToolbar({
   onModeChange,
   selectId = 'list-page-size-select',
   modeOnly = false,
+  mobileCompact = false,
 }: PaginationToolbarProps) {
   const { t, i18n } = useTranslation();
   const isVi = !i18n.language?.startsWith('en');
@@ -93,7 +95,9 @@ export function PaginationToolbar({
   if (totalItems === 0) return null;
 
   return (
-    <div className={`${styles.controlsBar} ${modeOnly ? styles.modeOnly : ''}`}>
+    <div
+      className={`${styles.controlsBar} ${modeOnly ? styles.modeOnly : ''} ${mobileCompact ? styles.mobileCompact : ''}`}
+    >
       {!modeOnly && (
         <div className={styles.summaryText}>
           {mode === 'pages' ? (
@@ -171,6 +175,7 @@ export function PaginationToolbar({
 }
 
 interface PaginationFooterProps {
+  className?: string;
   mode: PaginationDisplayMode;
   currentPage: number;
   totalPages: number;
@@ -182,6 +187,7 @@ interface PaginationFooterProps {
 }
 
 export function PaginationFooter({
+  className = '',
   mode,
   currentPage,
   totalPages,
@@ -218,7 +224,7 @@ export function PaginationFooter({
   if (mode === 'pages') {
     if (totalPages <= 1) return null;
     return (
-      <nav className={styles.paginationBar} aria-label="Pagination Navigation">
+      <nav className={`${styles.paginationBar} ${className}`} aria-label="Pagination Navigation">
         <button
           type="button"
           className={styles.pageBtn}

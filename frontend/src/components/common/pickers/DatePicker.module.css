@@ -65,6 +65,12 @@
   border-color: var(--color-overdue, #ef4444) !important;
 }
 
+.validationMessage {
+  margin: 4px 0 0;
+  color: var(--color-overdue, #ef4444);
+  font-size: var(--text-xs, 12px);
+}
+
 .clearBtn {
   position: absolute;
   right: 10px;

@@ -72,6 +72,19 @@
   justify-content: flex-end;
 }
 
+@media (max-width: 768px) {
+  .mobileCompact .summaryText,
+  .mobileCompact .pageSizeWrapper {
+    display: none;
+  }
+
+  .mobileCompact,
+  .mobileCompact .toolbarRight {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
 .summaryText {
   font-size: 12.5px;
   color: var(--color-text-muted);
