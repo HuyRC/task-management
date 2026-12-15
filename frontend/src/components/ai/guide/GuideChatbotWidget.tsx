@@ -391,7 +391,7 @@ function AccountGuideWidget({ userId }: { userId: string }) {
         onClose={() => setViewMode(mode => mode === 'feedback' ? null : mode)} />
 
       {!viewMode && (
-        <>
+        <div className={styles.launchers}>
           <button
             type="button"
             className={styles.feedbackFab}
@@ -413,7 +413,7 @@ function AccountGuideWidget({ userId }: { userId: string }) {
               <path d="M12 8V4H9M2 14h2m16 0h2M9 13v2m6-2v2" />
             </svg>
           </button>
-        </>
+        </div>
       )}
     </div>
   );

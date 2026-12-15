@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import MobilePageNavigation from '../components/common/MobilePageNavigation';
+import { useMobileViewport } from '../hooks/useMobileViewport';
 import { useAuthStore } from '../store/authStore';
 import {
   useRecurringTasks,
@@ -43,6 +45,8 @@ type FilterTab = 'all' | 'active' | 'paused';
 export default function RecurringTasksPage() {
   const { t, i18n } = useTranslation();
   const isEn = Boolean(i18n.language?.startsWith('en'));
+  const isMobile = useMobileViewport();
+  const pageTitle = isEn ? 'Recurring Schedules' : 'Lịch công việc định kỳ';
   const navigate = useNavigate();
   const { user, signOut } = useAuthStore();
 
@@ -81,6 +85,10 @@ export default function RecurringTasksPage() {
 
   const activeCount = useMemo(() => rules.filter((r) => r.is_active).length, [rules]);
   const pausedCount = useMemo(() => rules.filter((r) => !r.is_active).length, [rules]);
+  const scheduleCounts = isEn
+    ? `${activeCount} active · ${pausedCount} paused`
+    : `${activeCount} đang chạy · ${pausedCount} tạm dừng`;
+  const pageDescription = `${scheduleCounts} · ${isEn ? 'Auto-generates tasks on schedule' : 'Tự động sinh task đúng chu kỳ'}`;
 
   const filteredRules = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -101,10 +109,27 @@ export default function RecurringTasksPage() {
     pageSizeOptions: [6, 10, 12, 20],
   });
 
+  const createScheduleButton = (
+    <button type="button" className={`btn btn-primary ${styles.createScheduleBtn}`} onClick={() => setCreateModalOpen(true)}>
+      + {isEn ? 'New schedule' : 'Tạo lịch mới'}
+    </button>
+  );
+
   return (
-    <div className={styles.layout}>
+    <div className={styles.layout} data-mobile-navigation-page data-mobile-support-layout="floating">
       {/* Sidebar */}
-      <aside className={styles.sidebar}>
+      <MobilePageNavigation
+        sidebarClassName={styles.sidebar}
+        mobileHeader={
+          <div className={styles.mobileHeader}>
+            <div className={styles.mobileHeading}>
+              <h1 className={styles.mobileTitle}>{pageTitle}</h1>
+              <p className={styles.mobileSubtitle}>{scheduleCounts}</p>
+            </div>
+            <ThemeToggle variant="icon" size="md" />
+          </div>
+        }
+      >
         <div className={styles.sidebarBrand} onClick={() => navigate('/tasks')} style={{ cursor: 'pointer' }}>
           <BrandLogo size={32} />
           <span className={styles.brandName}>Task Manager</span>
@@ -204,46 +229,35 @@ export default function RecurringTasksPage() {
             </button>
           </div>
         </div>
-      </aside>
+      </MobilePageNavigation>
 
       {/* Main Content */}
       <main className={styles.main}>
-        <header className={styles.header}>
-          <div className={styles.headerTitleGroup}>
-            <div className={styles.headerIconBadge}>
-              <RepeatIcon size={20} />
-            </div>
-            <div>
-              <div className={styles.titleRow}>
-                <h1 className={styles.title}>
-                  {isEn ? 'Recurring Schedules' : 'Lịch công việc định kỳ'}
-                </h1>
-                {activeCount > 0 && (
-                  <span className={styles.headerActivePill}>
-                    <span className={styles.headerActiveDot} />
-                    {isEn ? `${activeCount} active` : `${activeCount} đang chạy`}
-                  </span>
-                )}
+        {!isMobile && (
+          <header className={styles.header}>
+            <div className={styles.headerTitleGroup}>
+              <div className={styles.headerIconBadge}>
+                <RepeatIcon size={20} />
               </div>
-              <p className={styles.subtitle}>
-                {isEn
-                  ? `${activeCount} active · ${pausedCount} paused · Auto-generates tasks on schedule`
-                  : `${activeCount} đang chạy · ${pausedCount} tạm dừng · Tự động sinh task đúng chu kỳ`}
-              </p>
+              <div>
+                <div className={styles.titleRow}>
+                  <h1 className={styles.title}>{pageTitle}</h1>
+                  {activeCount > 0 && (
+                    <span className={styles.headerActivePill}>
+                      <span className={styles.headerActiveDot} />
+                      {isEn ? `${activeCount} active` : `${activeCount} đang chạy`}
+                    </span>
+                  )}
+                </div>
+                <p className={styles.subtitle}>{pageDescription}</p>
+              </div>
             </div>
-          </div>
-
-          <div className={styles.headerActions}>
-            <ThemeToggle variant="icon" size="sm" />
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setCreateModalOpen(true)}
-            >
-              + {isEn ? 'New schedule' : 'Tạo lịch mới'}
-            </button>
-          </div>
-        </header>
+            <div className={styles.headerActions}>
+              <ThemeToggle variant="icon" size="sm" />
+              {createScheduleButton}
+            </div>
+          </header>
+        )}
 
         <div className={styles.controlsBar}>
           <div className={styles.controlsInner}>
@@ -259,39 +273,53 @@ export default function RecurringTasksPage() {
                 placeholder={isEn ? 'Search recurring schedules by title or project...' : 'Tìm kiếm lịch định kỳ theo tên hoặc dự án...'}
               />
 
-              {import.meta.env.DEV && (
-                <div className={styles.simBar}>
-                  <span className={styles.simLabel}>
-                    {isEn ? 'Test date:' : 'Giả lập ngày:'}
-                  </span>
-                  <div style={{ width: 146 }}>
-                    <DatePicker value={simDate} onChange={setSimDate} placeholder="YYYY-MM-DD" />
+              <div className={styles.scheduleActions}>
+                {import.meta.env.DEV && (
+                  <div className={styles.simBar}>
+                    {isMobile ? (
+                      <input
+                        type="date"
+                        className={styles.simDateInput}
+                        aria-label={isEn ? 'Cron test date' : 'Ngày chạy thử Cron'}
+                        value={simDate}
+                        onChange={(event) => setSimDate(event.target.value)}
+                      />
+                    ) : (
+                      <>
+                        <span className={styles.simLabel}>{isEn ? 'Test date:' : 'Giả lập ngày:'}</span>
+                        <div style={{ width: 146 }}>
+                          <DatePicker value={simDate} onChange={setSimDate} placeholder="YYYY-MM-DD" />
+                        </div>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      className={styles.simBtn}
+                      aria-label={isEn ? 'Run Cron simulation' : 'Chạy thử Cron'}
+                      disabled={simulateCron.isPending || !simDate}
+                      onClick={async () => {
+                        try {
+                          const res = await simulateCron.mutateAsync(simDate);
+                          toast.success(
+                            isEn
+                              ? `Simulated ${res.simulated_date}: generated ${res.spawned_count} task(s)`
+                              : `Đã chạy thử ngày ${formatShortRecurringDate(res.simulated_date, isEn)}: tự động tạo ${res.spawned_count} công việc`
+                          );
+                          const [y, m, d] = simDate.split('-').map(Number);
+                          const next = new Date(y, m - 1, d + 1, 12, 0, 0, 0);
+                          const pad = (n: number) => String(n).padStart(2, '0');
+                          setSimDate(`${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`);
+                        } catch (err: unknown) {
+                          toast.error(err instanceof Error ? err.message : 'Simulation failed');
+                        }
+                      }}
+                    >
+                      {simulateCron.isPending ? '...' : isMobile ? 'Cron' : (isEn ? 'Run Cron' : 'Chạy thử Cron')}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className={styles.simBtn}
-                    disabled={simulateCron.isPending || !simDate}
-                    onClick={async () => {
-                      try {
-                        const res = await simulateCron.mutateAsync(simDate);
-                        toast.success(
-                          isEn
-                            ? `Simulated ${res.simulated_date}: generated ${res.spawned_count} task(s)`
-                            : `Đã chạy thử ngày ${formatShortRecurringDate(res.simulated_date, isEn)}: tự động tạo ${res.spawned_count} công việc`
-                        );
-                        const [y, m, d] = simDate.split('-').map(Number);
-                        const next = new Date(y, m - 1, d + 1, 12, 0, 0, 0);
-                        const pad = (n: number) => String(n).padStart(2, '0');
-                        setSimDate(`${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`);
-                      } catch (err: unknown) {
-                        toast.error(err instanceof Error ? err.message : 'Simulation failed');
-                      }
-                    }}
-                  >
-                    {simulateCron.isPending ? '...' : (isEn ? 'Run Cron' : 'Chạy thử Cron')}
-                  </button>
-                </div>
-              )}
+                )}
+                {isMobile && createScheduleButton}
+              </div>
             </div>
 
             <div className={styles.tabsRow}>
@@ -321,6 +349,7 @@ export default function RecurringTasksPage() {
             </div>
 
             <PaginationToolbar
+              modeOnly={isMobile}
               mode={rulesPagination.mode}
               startIndex={rulesPagination.startIndex}
               endIndex={rulesPagination.endIndex}

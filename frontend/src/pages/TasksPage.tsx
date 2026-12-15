@@ -772,6 +772,7 @@ export default function TasksPage() {
               filters={filters}
               onResultCount={handleResultCount}
               compactDisplayControls={isMobile}
+              inlineDisplayMode
             />
           )}
           {viewMode === 'kanban' && (

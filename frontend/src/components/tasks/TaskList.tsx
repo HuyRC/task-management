@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useTasks } from '../../hooks/useTasks';
 import type { Task } from '../../types';
 import type { TaskFilters, DueFilter } from '../../hooks/useTaskFilters';
+import { PaginationToolbar } from '../common/filters/ListSearchAndPagination';
 import TaskItem from './TaskItem';
 import styles from './TaskList.module.css';
 
@@ -16,6 +17,7 @@ interface TaskListProps {
   /** Callback so parent can know how many results are showing */
   onResultCount?: (count: number) => void;
   compactDisplayControls?: boolean;
+  inlineDisplayMode?: boolean;
 }
 
 type DisplayMode = 'pages' | 'infinite';
@@ -118,6 +120,7 @@ export default function TaskList({
   filters: propFilters,
   onResultCount,
   compactDisplayControls = false,
+  inlineDisplayMode = false,
 }: TaskListProps) {
   const { t } = useTranslation();
   const { data: fetchedTasks, isLoading: isTasksLoading, isError } = useTasks();
@@ -141,9 +144,10 @@ export default function TaskList({
   const topRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const displayMenuRef = useRef<HTMLDetailsElement>(null);
+  const showDisplayMenu = compactDisplayControls && !inlineDisplayMode;
 
   useEffect(() => {
-    if (!compactDisplayControls) return;
+    if (!showDisplayMenu) return;
 
     const closeMenuOutside = (event: PointerEvent) => {
       const menu = displayMenuRef.current;
@@ -151,7 +155,7 @@ export default function TaskList({
     };
     document.addEventListener('pointerdown', closeMenuOutside);
     return () => document.removeEventListener('pointerdown', closeMenuOutside);
-  }, [compactDisplayControls]);
+  }, [showDisplayMenu]);
 
   // Display Mode & Page Size (Persisted in localStorage)
   const [mode, setMode] = useState<DisplayMode>(() => {
@@ -408,7 +412,24 @@ export default function TaskList({
   return (
     <div className={compactDisplayControls ? `${styles.container} ${styles.compactContainer}` : styles.container} ref={topRef}>
       {/* --- Toolbar: Mode Switcher & Page Size --- */}
-      {compactDisplayControls && (
+      {compactDisplayControls && inlineDisplayMode && (
+        <div className={`${styles.mobileControlsBar} ${styles.inlineModeBar}`}>
+          <PaginationToolbar
+            modeOnly
+            mode={mode}
+            startIndex={startIndex}
+            endIndex={endIndex}
+            visibleCount={shownCount}
+            totalItems={totalTasks}
+            itemLabel={t('common.all_tasks')}
+            pageSize={pageSize}
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+            onPageSizeChange={handlePageSizeChange}
+            onModeChange={handleModeChange}
+          />
+        </div>
+      )}
+      {showDisplayMenu && (
         <div className={styles.mobileControlsBar}>
           <div className={styles.summaryText}>{summaryText}</div>
           <details

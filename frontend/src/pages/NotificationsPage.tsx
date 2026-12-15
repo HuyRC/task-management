@@ -217,7 +217,7 @@ export default function NotificationsPage() {
   );
 
   return (
-    <div className={styles.page} data-mobile-navigation-page>
+    <div className={styles.page} data-mobile-navigation-page data-mobile-support-layout="floating">
       {/* Sidebar */}
       <MobilePageNavigation
         sidebarClassName={styles.sidebar}

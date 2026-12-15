@@ -43,6 +43,10 @@
   font-size: var(--text-xs);
 }
 
+.inlineModeBar {
+  display: block;
+}
+
 .displayMenu {
   position: relative;
   z-index: 15;

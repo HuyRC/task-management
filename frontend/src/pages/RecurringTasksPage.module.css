@@ -276,6 +276,10 @@
   min-width: 240px;
 }
 
+.scheduleActions {
+  display: contents;
+}
+
 .tabsRow {
   display: flex;
   align-items: center;
@@ -823,25 +827,179 @@
 }
 
 @media (max-width: 768px) {
-  .layout {
-    flex-direction: column;
-    height: auto;
-    min-height: 100vh;
-    overflow: visible;
+  .mobileHeader {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    padding-block: 4px;
   }
 
-  .sidebar {
+  .mobileHeading {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mobileTitle {
+    margin: 0;
+    font-size: clamp(1.0625rem, 5.25vw, 1.3125rem);
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .mobileSubtitle {
+    margin: 2px 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .layout > .main {
+    overflow: hidden;
+  }
+
+  .controlsBar, .contentArea {
+    padding: var(--space-4);
+  }
+
+  .controlsBar {
+    padding-block: 8px;
+  }
+
+  .controlsInner, .searchAndDemoRow {
+    gap: 8px;
+  }
+
+  .contentArea {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding-top: 8px;
+    padding-bottom: var(--mobile-support-scroll-clearance, var(--space-6));
+  }
+
+  .searchBarFlex {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .scheduleActions {
+    display: flex;
     width: 100%;
-    height: auto;
-    border-right: none;
-    border-bottom: 1px solid var(--color-sidebar-border);
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
   }
 
-  .main {
-    padding: 18px;
+  .simBar {
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
-  .grid {
-    grid-template-columns: 1fr;
+  .simDateInput {
+    display: block;
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: 34px;
+    padding-inline: 4px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 12px;
+  }
+
+  .simBtn, .scheduleActions .createScheduleBtn {
+    flex-shrink: 0;
+    min-height: 34px;
+    padding: 4px 7px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .tabsRow {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabsRow::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabsGroup {
+    flex: 1;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tabBtn {
+    flex: 1;
+    justify-content: center;
+    min-height: 36px;
+    padding-block: 4px;
+    gap: 4px;
+    padding-inline: 8px;
+  }
+
+  .cardActions, .editFooter {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .cardActions {
+    padding-top: 6px;
+  }
+
+  .cardActionsRight {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-inline-start: auto;
+  }
+
+  .cardActionsRight > :global(.btn-delete-std) {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .cardTitleGroup {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .grid, .editGrid2, .editGrid3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    min-width: 0;
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .statLabel {
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 420px) {
+  .cardStats {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .statValue {
+    font-size: 12px;
   }
 }

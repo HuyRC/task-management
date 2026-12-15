@@ -78,7 +78,9 @@
 
 @media (max-width: 768px) {
   :global(div[data-mobile-navigation-page]) {
-    --mobile-support-space: calc(64px + env(safe-area-inset-bottom));
+    --mobile-support-space: calc(
+      var(--support-button-size) + 2 * var(--mobile-support-row-inset) + env(safe-area-inset-bottom)
+    );
     flex-direction: column;
     height: 100dvh;
     min-height: 0;
@@ -91,5 +93,13 @@
     min-width: 0;
     overflow-x: hidden;
     overflow-y: auto;
+  }
+
+  :global([data-mobile-navigation-page][data-mobile-support-layout='floating']) {
+    --mobile-support-space: env(safe-area-inset-bottom, 0px);
+    /* Clear both buttons at the end of the list, with 4px to spare. */
+    --mobile-support-scroll-clearance: calc(
+      2 * var(--support-button-size) + var(--mobile-support-button-gap) + var(--mobile-support-floating-inset) + 4px
+    );
   }
 }

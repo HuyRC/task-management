@@ -811,6 +811,7 @@
     overflow-y: auto;
     overscroll-behavior-y: contain;
     padding: 8px 14px 12px;
+    padding-bottom: var(--mobile-support-scroll-clearance, 12px);
   }
 
   .contentInner, .groupsContainer { gap: var(--space-3); }
