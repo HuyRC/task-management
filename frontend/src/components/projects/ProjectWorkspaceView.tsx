@@ -1,5 +1,6 @@
 import { memo, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMobileViewport } from '../../hooks/useMobileViewport';
 import type { Project, Task, TaskStatus } from '../../types';
 import { SlidingPillTrack } from '../common/SlidingPillTrack';
 import TaskList from '../tasks/TaskList';
@@ -65,6 +66,7 @@ export const ProjectWorkspaceView = memo(function ProjectWorkspaceView({
   onEditTask,
 }: ProjectWorkspaceViewProps) {
   const { t } = useTranslation();
+  const isMobile = useMobileViewport();
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
 
@@ -358,7 +360,12 @@ export const ProjectWorkspaceView = memo(function ProjectWorkspaceView({
               </button>
             </div>
           ) : (
-            <TaskList tasks={projectTasks} onEditTask={onEditTask} onResultCount={() => {}} />
+            <TaskList
+              tasks={projectTasks}
+              onEditTask={onEditTask}
+              onResultCount={() => {}}
+              compactDisplayControls={isMobile}
+            />
           )}
         </div>
       ) : (

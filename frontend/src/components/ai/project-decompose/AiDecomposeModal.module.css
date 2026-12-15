@@ -510,6 +510,50 @@
   transform: none;
 }
 
+@media (max-width: 768px) {
+  .overlay {
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .modal {
+    max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)));
+  }
+
+  .header, .stepBar, .body, .footer {
+    padding: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .stepItem {
+    gap: 4px;
+  }
+
+  .stepNum {
+    flex: none;
+  }
+
+  .footer {
+    flex-wrap: wrap;
+  }
+
+  .closeBtn, .footer button {
+    min-height: 44px;
+  }
+
+  .closeBtn {
+    min-width: 44px;
+  }
+
+  .body {
+    overscroll-behavior-y: contain;
+  }
+
+  .body :is(input, textarea, select) {
+    font-size: 16px;
+    max-width: 100%;
+  }
+}
+
 /* Spinner */
 .spinner {
   width: 14px;

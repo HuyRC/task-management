@@ -410,6 +410,36 @@
   }
 }
 
+@media (max-width: 768px) {
+  .backdrop {
+    padding: 12px;
+  }
+
+  .modal {
+    max-height: calc(100dvh - 24px);
+  }
+
+  .header {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .headerRight {
+    margin-inline-start: auto;
+  }
+
+  .headerRight button {
+    min-height: 44px;
+  }
+
+  .body {
+    min-height: 0;
+    padding: var(--space-3);
+    overscroll-behavior-y: contain;
+  }
+}
+
 .editFooter {
   display: flex;
   align-items: center;

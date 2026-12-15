@@ -771,7 +771,7 @@
   }
 
   .viewTogglePill {
-    display: none;
+    display: block;
   }
 
   .viewToggleBtn {
@@ -787,11 +787,11 @@
   }
 
   .viewToggleActive {
-    background: var(--color-accent) !important;
+    background: transparent !important;
   }
 
   .viewToggleActive:hover {
-    background: var(--color-accent-hover) !important;
+    background: transparent !important;
   }
 
   .quickAiBtn,

@@ -8,6 +8,7 @@ import { useTasks } from '../hooks/useTasks';
 import { useUnreadNotificationCount } from '../hooks/useNotifications';
 import { useListPagination } from '../hooks/useListPagination';
 import { useGuideView } from '../hooks/useGuideView';
+import { useMobileViewport } from '../hooks/useMobileViewport';
 import Modal from '../components/common/Modal';
 import TaskForm from '../components/tasks/TaskForm';
 import ProjectFormModal, {
@@ -27,6 +28,7 @@ const AiDecomposeModal = lazy(() => import('../components/ai/project-decompose/A
 export default function ProjectsPage() {
   const { t, i18n } = useTranslation();
   const isEn = Boolean(i18n.language?.startsWith('en'));
+  const isMobile = useMobileViewport();
   const navigate = useNavigate();
   const { projectId: routeProjectId } = useParams<{ projectId?: string }>();
   const { user, signOut } = useAuthStore();
@@ -494,8 +496,10 @@ export default function ProjectsPage() {
             : t('common.new_task', 'Tạo Công Việc Mới')
         }
         maxWidth="760px"
+        mobileForm={isMobile}
       >
         <TaskForm
+          mobile={isMobile}
           task={editingTask}
           defaultStatus={taskModalDefaultStatus}
           defaultProjectId={selectedProject?.id}

@@ -97,3 +97,26 @@
   padding: 0;
   overflow: hidden;
 }
+
+@media (max-width: 768px) {
+  .overlay {
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .content {
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  }
+
+  .header, .body {
+    padding: var(--space-4);
+  }
+
+  .title {
+    overflow-wrap: anywhere;
+  }
+
+  .body {
+    min-height: 0;
+    overscroll-behavior-y: contain;
+  }
+}

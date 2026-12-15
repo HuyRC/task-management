@@ -2,7 +2,9 @@ import { memo } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { ParsedQuickTask } from '../../../api/ai';
+import { useMobileViewport } from '../../../hooks/useMobileViewport';
 import TaskForm from '../../tasks/TaskForm';
+import styles from './QuickAiModal.module.css';
 
 interface QuickAiDetailModalProps {
   taskDraft: ParsedQuickTask;
@@ -16,10 +18,12 @@ export const QuickAiDetailModal = memo(function QuickAiDetailModal({
   onSaveDraft,
 }: QuickAiDetailModalProps) {
   const { t } = useTranslation();
+  const isMobile = useMobileViewport();
 
   return createPortal(
     <div
       data-quickai-detail="true"
+      className={styles.detailBackdrop}
       style={{
         position: 'fixed',
         inset: 0,
@@ -28,7 +32,6 @@ export const QuickAiDetailModal = memo(function QuickAiDetailModal({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '24px',
         zIndex: 10050,
       }}
       onClick={(e) => {
@@ -40,10 +43,11 @@ export const QuickAiDetailModal = memo(function QuickAiDetailModal({
       <div
         role="dialog"
         aria-modal="true"
+        aria-label={t('common.edit_task')}
+        className={styles.detailContent}
         style={{
           width: '100%',
           maxWidth: '760px',
-          maxHeight: '90vh',
           display: 'flex',
           flexDirection: 'column',
           background: 'var(--color-surface)',
@@ -54,11 +58,11 @@ export const QuickAiDetailModal = memo(function QuickAiDetailModal({
         }}
       >
         <div
+          className={styles.detailHeader}
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '16px 24px',
             borderBottom: '1px solid var(--color-border)',
           }}
         >
@@ -67,23 +71,23 @@ export const QuickAiDetailModal = memo(function QuickAiDetailModal({
           </h2>
           <button
             type="button"
+            className={styles.detailClose}
             onClick={onClose}
             style={{
-              width: 30,
-              height: 30,
               borderRadius: 8,
               border: '1px solid var(--color-border)',
               background: 'var(--color-surface-2)',
               color: 'var(--color-text-muted)',
               cursor: 'pointer',
             }}
-            aria-label="Close"
+            aria-label={t('common.close')}
           >
             ✕
           </button>
         </div>
-        <div style={{ padding: '20px 24px', overflowY: 'auto' }}>
+        <div className={styles.detailBody}>
           <TaskForm
+            mobile={isMobile}
             initialData={taskDraft}
             onSuccess={onClose}
             onCancel={onClose}
