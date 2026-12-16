@@ -48,6 +48,7 @@
     "start_to_done": "Từ ngày bắt đầu đến xong",
     "completion_rate": "Tỷ lệ hoàn thành",
     "chart_bar_title": "Thống kê công việc theo hạn chót",
+    "charts_overview": "Biểu đồ tổng quan",
     "chart_bar_sub": "Mỗi tuần có bao nhiêu việc đến hạn: đã xong bao nhiêu, trễ bao nhiêu",
     "chart_throughput_title": "Thống kê công việc đã hoàn thành",
     "chart_throughput_sub": "Mỗi tuần thực tế làm xong bao nhiêu việc, tính theo ngày hoàn thành",

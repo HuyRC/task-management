@@ -36,41 +36,43 @@ export function DueDateBarChart({ isLoading, barData }: DueDateBarChartProps) {
       </div>
 
       {isLoading ? (
-        <div className={styles.skeletonBlock} style={{ height: 300 }} />
+        <div className={`${styles.skeletonBlock} ${styles.barChartPlot}`} />
       ) : barData.every((d) => (Number(d[completedKey]) + Number(d[overdueKey])) === 0) ? (
-        <div className={styles.emptyState} style={{ height: 300 }}>
+        <div className={`${styles.emptyState} ${styles.barChartPlot}`}>
           <span style={{ fontSize: 28 }}>📊</span>
           <p>{t('dashboard.no_data')}</p>
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={barData} margin={{ top: 4, right: 8, left: -12, bottom: 0 }} barCategoryGap="28%" barGap={2}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
-            <XAxis
-              dataKey="week"
-              tick={{ fontSize: 11, fill: 'var(--color-text-faint)', fontWeight: 500 }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <YAxis
-              allowDecimals={false}
-              tick={{ fontSize: 11, fill: 'var(--color-text-faint)' }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <Tooltip content={<BarTooltip />} cursor={{ fill: 'rgba(99,102,241,0.05)' }} />
-            <Bar dataKey={completedKey} stackId="a" fill={COMPLETED_COLOR} radius={[0, 0, 0, 0]}>
-              {barData.map((_, i) => (
-                <Cell key={i} fill={COMPLETED_COLOR} fillOpacity={0.9} />
-              ))}
-            </Bar>
-            <Bar dataKey={overdueKey} stackId="a" fill={OVERDUE_COLOR} radius={[4, 4, 0, 0]}>
-              {barData.map((_, i) => (
-                <Cell key={i} fill={OVERDUE_COLOR} fillOpacity={0.85} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <div className={styles.barChartPlot}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={barData} margin={{ top: 4, right: 8, left: -12, bottom: 0 }} barCategoryGap="28%" barGap={2}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+              <XAxis
+                dataKey="week"
+                tick={{ fontSize: 11, fill: 'var(--color-text-faint)', fontWeight: 500 }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                allowDecimals={false}
+                tick={{ fontSize: 11, fill: 'var(--color-text-faint)' }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <Tooltip content={<BarTooltip />} cursor={{ fill: 'rgba(99,102,241,0.05)' }} />
+              <Bar dataKey={completedKey} stackId="a" fill={COMPLETED_COLOR} radius={[0, 0, 0, 0]}>
+                {barData.map((_, i) => (
+                  <Cell key={i} fill={COMPLETED_COLOR} fillOpacity={0.9} />
+                ))}
+              </Bar>
+              <Bar dataKey={overdueKey} stackId="a" fill={OVERDUE_COLOR} radius={[4, 4, 0, 0]}>
+                {barData.map((_, i) => (
+                  <Cell key={i} fill={OVERDUE_COLOR} fillOpacity={0.85} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       )}
     </div>
   );

@@ -352,6 +352,10 @@
   box-shadow: var(--shadow-sm);
 }
 
+.barChartPlot {
+  height: 300px;
+}
+
 .chartHeader {
   display: flex;
   align-items: flex-start;
@@ -400,6 +404,95 @@
   flex-shrink: 0;
 }
 
+.chartAccordion {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.chartOverviewTitle {
+  font-size: var(--text-lg);
+  color: var(--color-text);
+}
+
+.chartAccordionItem {
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.chartAccordionButton {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chartAccordionIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-muted);
+  color: var(--color-accent);
+}
+
+.chartAccordionText {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chartAccordionChevron {
+  color: var(--color-accent);
+}
+
+.chartAccordionButton[aria-expanded='true'] .chartAccordionChevron {
+  transform: rotate(180deg);
+}
+
+.chartAccordionPanel > .chartCard,
+.chartAccordionPanel > .projectsSection {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: none;
+}
+
+.chartAccordionPanel > .projectsSection {
+  margin-top: 0;
+  padding: var(--space-3);
+  gap: var(--space-3);
+}
+
+.chartAccordionPanel .projectsSectionHeader > div {
+  display: none;
+}
+
+.chartAccordionPanel .chartHeader {
+  display: contents;
+}
+
+.chartAccordionPanel .chartHeader > :first-child {
+  display: none;
+}
+
+.chartAccordionPanel .chartLegend {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
 /* Donut Legend */
 .donutBody {
   display: grid;
@@ -412,7 +505,8 @@
 .donutWrap {
   position: relative;
   width: 100%;
-  min-height: 248px;
+  height: 248px;
+  align-self: center;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -515,9 +609,6 @@
 
 @media (max-width: 720px) {
   .donutBody {
-    grid-template-columns: 1fr;
-  }
-  .donutSummaryRow {
     grid-template-columns: 1fr;
   }
 }
@@ -834,6 +925,13 @@
   min-width: 0;
 }
 
+.tagStatsName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .stackTrack {
   height: 10px;
   background: var(--color-surface-2);
@@ -843,8 +941,7 @@
 
 .stackFill {
   display: flex;
-  height: 100%;
-  min-width: 4px;
+  height: 20px;
   border-radius: 999px;
   overflow: hidden;
 }
@@ -867,10 +964,16 @@
 }
 
 .priorityTrack {
-  height: 20px;
+  min-width: 0;
+  min-height: 20px;
   background: var(--color-surface-2);
   border-radius: 999px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .stackFill span.prioritySeg {
@@ -878,10 +981,7 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  min-width: 18px;
-  padding: 0 4px;
-  font-size: 11px;
-  font-weight: 700;
+  padding: 0 3px;
   color: #ffffff;
   line-height: 1;
   white-space: nowrap;
@@ -1077,15 +1177,14 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  max-height: 288px;
+  overflow: auto;
 }
 
 .workloadBody {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-height: 264px;
-  overflow-y: auto;
-  padding-right: 4px;
 }
 
 .workloadHead,
@@ -1098,12 +1197,16 @@
 }
 
 .workloadHead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-text-faint);
-  padding: 0 var(--space-3);
+  padding: 0 calc(var(--space-3) + 1px);
 }
 
 .workloadHead span:first-child,
@@ -1139,6 +1242,8 @@
 }
 
 .workloadName > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1160,11 +1265,84 @@
 
 @media (max-width: 800px) {
   .recurringGrid { grid-template-columns: 1fr; }
-  .stackRow { grid-template-columns: 1fr; }
-  .workloadHead { display: none; }
-  .workloadRow {
-    grid-template-columns: 1fr 1fr;
-    text-align: left;
+}
+
+@media (max-width: 768px) {
+  .timeOfDayRow,
+  .tagStatsRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+    row-gap: 5px;
+  }
+
+  .timeOfDayRow .stackLabel,
+  .tagStatsRow .stackLabel {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .timeOfDayRow .stackLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .timeOfDayRow .stackTrack,
+  .tagStatsRow .stackTrack {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+  }
+
+  .timeOfDayRow .stackMeta,
+  .tagStatsRow .stackMeta {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .priorityLegend {
+    gap: 4px 8px;
+  }
+
+  .priorityLegend .legendItem {
+    min-width: 0;
+    gap: 4px;
+    font-size: 9px;
+    overflow-wrap: anywhere;
+  }
+
+  .priorityLegend .legendDot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .priorityStackList {
+    gap: 8px;
+  }
+
+  .priorityStackRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+    row-gap: 5px;
+  }
+
+  .priorityStackRow .stackLabel {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .priorityStackRow .priorityTrack {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .priorityStackRow .stackMeta {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
   }
 }
 
@@ -1212,6 +1390,30 @@
     gap: var(--space-2);
   }
 
+  .kpiCard {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .kpiIconWrap {
+    width: 28px;
+    height: 28px;
+  }
+
+  .kpiLabel {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .kpiValue {
+    font-size: 22px;
+  }
+
+  .kpiSub {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
   .kpiCard,
   .chartCard,
   .chartStackCol,
@@ -1224,19 +1426,157 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .barChartPlot {
+    height: 180px;
+  }
+
+  .donutWrap {
+    height: 152px;
+  }
+
+  .chartCard:has(.donutBody) {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .donutBody {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .donutLegend {
+    gap: 6px;
+  }
+
+  .donutLegendItem {
+    gap: 5px;
+    padding: 7px 10px;
+  }
+
+  .donutCenterNum {
+    font-size: 24px;
+  }
+
+  .donutSummaryRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding-top: 8px;
+  }
+
+  .donutSummaryPill {
+    min-width: 0;
+    padding: 7px 8px;
+  }
+
+  .donutSummaryValue {
+    font-size: 14px;
+  }
+
+  .donutSummaryLabel {
+    font-size: 10px;
+    line-height: 1.25;
+  }
+
+  .projectKpiRow {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .projectKpiPill {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 8px;
+  }
+
+  .projectKpiNum {
+    font-size: 12px;
+  }
+
+  .projectKpiLabel {
+    min-width: 0;
+    font-size: 10px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 900px) {
   .workloadTable {
+    max-height: none;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
   }
 
   .workloadHead,
   .workloadRow {
     display: grid;
-    grid-template-columns: minmax(140px, 1.6fr) repeat(5, minmax(52px, 0.6fr));
+    grid-template-columns: 132px repeat(5, minmax(56px, 1fr));
+    box-sizing: border-box;
+    text-align: center;
+  }
+
+  .workloadHead {
+    position: static;
+    padding-inline: 12px;
+  }
+
+  .workloadRow {
+    padding-inline: 11px;
   }
 
   .workloadHead,
   .workloadBody {
-    min-width: 460px;
+    min-width: 560px;
+  }
+
+  .workloadHead > span:first-child,
+  .workloadRow > .workloadName {
+    width: 132px;
+    min-width: 0;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-surface-2);
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  .workloadHead > span:first-child {
+    z-index: 2;
+    background: var(--color-surface);
+  }
+}
+
+@media (max-width: 380px) {
+  .barChartPlot {
+    height: 160px;
+  }
+
+  .donutWrap {
+    height: 136px;
+  }
+
+  .projectKpiPill {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+
+  .donutSummaryRow {
+    gap: 4px;
+  }
+
+  .donutSummaryPill {
+    padding: 6px;
+  }
+
+  .donutSummaryValue {
+    font-size: 13px;
   }
 }
 

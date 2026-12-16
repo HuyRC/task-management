@@ -48,6 +48,7 @@
     "start_to_done": "From start date to done",
     "completion_rate": "Completion rate",
     "chart_bar_title": "Tasks by due date",
+    "charts_overview": "Charts overview",
     "chart_bar_sub": "Tasks due each week: how many completed vs. overdue",
     "chart_throughput_title": "Completed tasks per week",
     "chart_throughput_sub": "Tasks actually finished each week, grouped by completion date",

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
+import { useMobileViewport } from '../../hooks/useMobileViewport';
 import { STATUS_COLORS } from './dashboardConstants';
 import styles from '../../pages/DashboardPage.module.css';
 
@@ -41,6 +42,7 @@ export function StatusDistributionCard({
   donutData,
 }: StatusDistributionCardProps) {
   const { t } = useTranslation();
+  const isMobile = useMobileViewport();
 
   return (
     <div className={styles.chartCard}>
@@ -62,14 +64,14 @@ export function StatusDistributionCard({
         <>
           <div className={styles.donutBody}>
             <div className={styles.donutWrap}>
-              <ResponsiveContainer width="100%" height={248}>
+              <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={donutData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={70}
-                    outerRadius={108}
+                    innerRadius={isMobile ? '55%' : '40%'}
+                    outerRadius={isMobile ? '90%' : '68%'}
                     paddingAngle={3}
                     dataKey="value"
                     strokeWidth={0}

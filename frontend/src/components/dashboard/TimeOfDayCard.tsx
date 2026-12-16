@@ -41,13 +41,15 @@ export function TimeOfDayCard({ isLoading, timeRows }: TimeOfDayCardProps) {
             <span>{t('dashboard.time_col_count')}</span>
           </div>
           {timeRows.map((row) => (
-            <div key={row.bucket} className={styles.stackRow}>
+            <div key={row.bucket} className={`${styles.stackRow} ${styles.timeOfDayRow}`}>
               <span className={styles.stackLabel}>{timeLabels[row.bucket]}</span>
               <div className={styles.stackTrack}>
-                <div
-                  className={styles.timeFill}
-                  style={{ width: `${(row.count / timeMax) * 100}%` }}
-                />
+                {row.count > 0 && (
+                  <div
+                    className={styles.timeFill}
+                    style={{ width: `${(row.count / timeMax) * 100}%` }}
+                  />
+                )}
               </div>
               <span className={styles.stackMeta}>{row.count}</span>
             </div>

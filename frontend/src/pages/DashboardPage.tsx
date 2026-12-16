@@ -1,14 +1,16 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import MobilePageNavigation from '../components/common/MobilePageNavigation';
 import { useAnalytics } from '../hooks/useAnalytics';
+import { useMobileViewport } from '../hooks/useMobileViewport';
 import { useUnreadNotificationCount } from '../hooks/useNotifications';
 import { useAuthStore } from '../store/authStore';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { BrandLogo, NotificationBellIcon } from '../components/common/Icons';
 import { UserAvatar } from '../components/common/UserAvatar';
 import { shortWeekLabel } from '../components/dashboard/dashboardConstants';
+import { DashboardChartAccordion } from '../components/dashboard/DashboardChartAccordion';
 import { DueDateBarChart } from '../components/dashboard/DueDateBarChart';
 import { ThroughputBarChart } from '../components/dashboard/ThroughputBarChart';
 import { StatusDistributionCard } from '../components/dashboard/StatusDistributionCard';
@@ -26,6 +28,8 @@ export default function DashboardPage() {
   const { user, signOut } = useAuthStore();
   const { data, isLoading, isError, refetch, isFetching } = useAnalytics();
   const unreadCount = useUnreadNotificationCount();
+  const isMobile = useMobileViewport();
+  const [openChart, setOpenChart] = useState<string | null>('dueDate');
 
   const cw = data?.current_week;
   const cwTotal = cw?.total ?? 0;
@@ -125,6 +129,60 @@ export default function DashboardPage() {
       ),
     },
   ];
+
+  const charts = {
+    dueDate: {
+      title: t('dashboard.chart_bar_title'),
+      summary: t('dashboard.chart_bar_sub'),
+      content: <DueDateBarChart isLoading={isLoading} barData={barData} />,
+    },
+    throughput: {
+      title: t('dashboard.chart_throughput_title'),
+      summary: t('dashboard.chart_throughput_sub'),
+      content: <ThroughputBarChart isLoading={isLoading} throughputData={throughputData} />,
+    },
+    status: {
+      title: t('dashboard.chart_donut_title'),
+      summary: data && !isError
+        ? `${total} · ${t('dashboard.donut_total_tasks')}`
+        : t('dashboard.chart_donut_sub'),
+      content: (
+        <StatusDistributionCard
+          isLoading={isLoading}
+          total={total}
+          openTasksCount={openTasksCount}
+          completionRate={data?.completion_rate}
+          avgDays={data?.avg_completion_days}
+          donutData={donutData}
+        />
+      ),
+    },
+    priority: {
+      title: t('dashboard.priority_title'),
+      summary: t('dashboard.priority_sub'),
+      content: <PriorityDistributionCard isLoading={isLoading} priorityRows={data?.priority_distribution ?? []} />,
+    },
+    recurring: {
+      title: t('dashboard.recurring_title'),
+      summary: t('dashboard.recurring_sub'),
+      content: <RecurringStatsCard isEn={isEn} recurring={data?.recurring} />,
+    },
+    time: {
+      title: t('dashboard.time_title'),
+      summary: t('dashboard.time_sub'),
+      content: <TimeOfDayCard isLoading={isLoading} timeRows={data?.time_of_day ?? []} />,
+    },
+    tags: {
+      title: t('dashboard.tags_title'),
+      summary: t('dashboard.tags_sub'),
+      content: <TagStatsCard isLoading={isLoading} tagRows={data?.tags ?? []} />,
+    },
+    projects: {
+      title: t('project.dashboard_section_title'),
+      summary: t('project.dashboard_section_sub'),
+      content: <ProjectWorkloadSection isError={isError} projects={data?.projects ?? []} />,
+    },
+  };
 
   return (
     <div className={styles.dashPage} data-mobile-navigation-page>
@@ -296,35 +354,33 @@ export default function DashboardPage() {
             </div>
           )}
 
-          <div className={styles.chartsGrid}>
-            <DueDateBarChart isLoading={isLoading} barData={barData} />
-            <ThroughputBarChart isLoading={isLoading} throughputData={throughputData} />
-          </div>
-
-          <div className={styles.chartsGrid}>
-            <StatusDistributionCard
-              isLoading={isLoading}
-              total={total}
-              openTasksCount={openTasksCount}
-              completionRate={data?.completion_rate}
-              avgDays={data?.avg_completion_days}
-              donutData={donutData}
+          {isMobile ? (
+            <DashboardChartAccordion
+              heading={t('dashboard.charts_overview')}
+              charts={charts}
+              openChart={openChart}
+              onToggle={(id) => setOpenChart((current) => current === id ? null : id)}
             />
-            <div className={styles.chartStackCol}>
-              <PriorityDistributionCard
-                isLoading={isLoading}
-                priorityRows={data?.priority_distribution ?? []}
-              />
-              <RecurringStatsCard isEn={isEn} recurring={data?.recurring} />
-            </div>
-          </div>
-
-          <div className={styles.chartsGrid}>
-            <TimeOfDayCard isLoading={isLoading} timeRows={data?.time_of_day ?? []} />
-            <TagStatsCard isLoading={isLoading} tagRows={data?.tags ?? []} />
-          </div>
-
-          <ProjectWorkloadSection isError={isError} projects={data?.projects ?? []} />
+          ) : (
+            <>
+              <div className={styles.chartsGrid}>
+                {charts.dueDate.content}
+                {charts.throughput.content}
+              </div>
+              <div className={styles.chartsGrid}>
+                {charts.status.content}
+                <div className={styles.chartStackCol}>
+                  {charts.priority.content}
+                  {charts.recurring.content}
+                </div>
+              </div>
+              <div className={styles.chartsGrid}>
+                {charts.time.content}
+                {charts.tags.content}
+              </div>
+              {charts.projects.content}
+            </>
+          )}
         </div>
       </main>
     </div>

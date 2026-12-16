@@ -24,32 +24,34 @@ export function ThroughputBarChart({ isLoading, throughputData }: ThroughputBarC
         </div>
       </div>
       {isLoading ? (
-        <div className={styles.skeletonBlock} style={{ height: 300 }} />
+        <div className={`${styles.skeletonBlock} ${styles.barChartPlot}`} />
       ) : throughputData.every((d) => Number(d[completedKey]) === 0) ? (
-        <div className={styles.emptyState} style={{ height: 300 }}>
+        <div className={`${styles.emptyState} ${styles.barChartPlot}`}>
           <span style={{ fontSize: 28 }}>📈</span>
           <p>{t('dashboard.no_data')}</p>
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={throughputData} margin={{ top: 4, right: 8, left: -12, bottom: 0 }} barCategoryGap="28%">
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
-            <XAxis
-              dataKey="week"
-              tick={{ fontSize: 11, fill: 'var(--color-text-faint)', fontWeight: 500 }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <YAxis
-              allowDecimals={false}
-              tick={{ fontSize: 11, fill: 'var(--color-text-faint)' }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <Tooltip content={<BarTooltip />} cursor={{ fill: 'rgba(99,102,241,0.05)' }} />
-            <Bar dataKey={completedKey} fill={THROUGHPUT_COLOR} fillOpacity={0.85} radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
+        <div className={styles.barChartPlot}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={throughputData} margin={{ top: 4, right: 8, left: -12, bottom: 0 }} barCategoryGap="28%">
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+              <XAxis
+                dataKey="week"
+                tick={{ fontSize: 11, fill: 'var(--color-text-faint)', fontWeight: 500 }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                allowDecimals={false}
+                tick={{ fontSize: 11, fill: 'var(--color-text-faint)' }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <Tooltip content={<BarTooltip />} cursor={{ fill: 'rgba(99,102,241,0.05)' }} />
+              <Bar dataKey={completedKey} fill={THROUGHPUT_COLOR} fillOpacity={0.85} radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       )}
     </div>
   );

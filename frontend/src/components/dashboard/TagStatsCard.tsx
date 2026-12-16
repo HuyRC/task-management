@@ -34,10 +34,10 @@ export function TagStatsCard({ isLoading, tagRows }: TagStatsCardProps) {
           </div>
           <div className={styles.tagScrollList}>
             {tagRows.map((tag) => (
-              <div key={tag.id} className={styles.stackRow}>
+              <div key={tag.id} className={`${styles.stackRow} ${styles.tagStatsRow}`}>
                 <span className={styles.stackLabel}>
                   <span className={styles.tagDot} style={{ background: tag.color ?? '#94a3b8' }} />
-                  {tag.name}
+                  <span className={styles.tagStatsName} title={tag.name}>{tag.name}</span>
                 </span>
                 <div className={styles.stackTrack}>
                   {tag.total > 0 && (
