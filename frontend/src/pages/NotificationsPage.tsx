@@ -44,6 +44,9 @@ export default function NotificationsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [confirmClearRead, setConfirmClearRead] = useState(false);
+  const [bulkActionsOpen, setBulkActionsOpen] = useState(false);
+  const bulkActionsRef = useRef<HTMLDivElement>(null);
+  const bulkActionsTriggerRef = useRef<HTMLButtonElement>(null);
   const [openCardActionsId, setOpenCardActionsId] = useState<string | null>(null);
   const openCardActionsRef = useRef<HTMLDivElement>(null);
   const searchPlaceholder = isMobile
@@ -79,6 +82,19 @@ export default function NotificationsPage() {
     return () => window.clearTimeout(timeout);
   }, [confirmClearRead]);
 
+  useEffect(() => {
+    if (!isMobile || !bulkActionsOpen) return;
+
+    const handleOutsidePointer = (event: PointerEvent) => {
+      if (event.target instanceof Node && bulkActionsRef.current?.contains(event.target)) return;
+      setBulkActionsOpen(false);
+      setConfirmClearRead(false);
+    };
+
+    document.addEventListener('pointerdown', handleOutsidePointer);
+    return () => document.removeEventListener('pointerdown', handleOutsidePointer);
+  }, [isMobile, bulkActionsOpen]);
+
   const { data: notifications = [], isLoading, isFetching, refetch } = useNotificationsList();
   const unreadCount = useUnreadNotificationCount();
 
@@ -110,7 +126,15 @@ export default function NotificationsPage() {
 
   const readCount = notifications.filter((n) => n.is_read).length;
 
+  const closeBulkActions = () => {
+    if (!isMobile) return;
+    setBulkActionsOpen(false);
+    setConfirmClearRead(false);
+    bulkActionsTriggerRef.current?.focus();
+  };
+
   const handleMarkAllRead = async () => {
+    closeBulkActions();
     try {
       await markAllMutation.mutateAsync();
       toast.success(t('notifications_page.toast_marked_all_read'));
@@ -126,6 +150,7 @@ export default function NotificationsPage() {
       return;
     }
     setConfirmClearRead(false);
+    closeBulkActions();
 
     try {
       await clearReadMutation.mutateAsync();
@@ -178,8 +203,11 @@ export default function NotificationsPage() {
   const refreshButton = (
     <button
       type="button"
-      className={styles.refreshButton}
-      onClick={() => refetch()}
+      className={isMobile ? styles.bulkActionItem : styles.refreshButton}
+      onClick={() => {
+        closeBulkActions();
+        void refetch();
+      }}
       disabled={isFetching}
       title={t('notifications_page.refresh')}
       aria-label={t('notifications_page.refresh')}
@@ -198,6 +226,44 @@ export default function NotificationsPage() {
       >
         <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
       </svg>
+      {isMobile && <span>{t('notifications_page.refresh')}</span>}
+    </button>
+  );
+
+  const markAllButton = (
+    <button
+      type="button"
+      className={isMobile ? styles.bulkActionItem : styles.btnSecondary}
+      onClick={handleMarkAllRead}
+      disabled={unreadCount === 0 || markAllMutation.isPending}
+    >
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M18 6L7 17l-5-5" />
+        <path d="m22 10-7.5 7.5L13 16" />
+      </svg>
+      <span>{t(isMobile ? 'notifications_page.mark_all_read_short' : 'notifications_page.mark_all_read')}</span>
+    </button>
+  );
+
+  const clearReadLabel = confirmClearRead
+    ? t(isMobile ? 'notifications_page.confirm_clear_read_short' : 'task_list.confirm_action')
+    : t(isMobile ? 'notifications_page.clear_read_short' : 'notifications_page.clear_read');
+
+  const clearReadButton = (
+    <button
+      type="button"
+      className={isMobile
+        ? `${styles.bulkActionItem} ${confirmClearRead ? styles.bulkActionConfirm : ''}`
+        : `${styles.btnDangerOutline} ${confirmClearRead ? styles.btnDangerConfirm : ''}`}
+      onClick={handleClearRead}
+      disabled={readCount === 0 || clearReadMutation.isPending}
+      title={confirmClearRead ? t('task_list.confirm_delete_hint') : undefined}
+    >
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <polyline points="3 6 5 6 21 6" />
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      </svg>
+      <span>{clearReadLabel}</span>
     </button>
   );
 
@@ -211,7 +277,7 @@ export default function NotificationsPage() {
           </span>
         )}
       </h1>
-      {!isMobile && <p>{t('notifications_page.subtitle')}</p>}
+      <p>{t('notifications_page.subtitle')}</p>
     </div>
   );
 
@@ -368,40 +434,16 @@ export default function NotificationsPage() {
 
       {/* Main Content */}
       <main className={styles.mainContainer}>
-        <div className={styles.headerBar}>
-          {!isMobile && pageHeading}
-
-          <div className={styles.headerActions}>
-            {!isMobile && refreshButton}
-            <button
-              type="button"
-              className={styles.btnSecondary}
-              onClick={handleMarkAllRead}
-              disabled={unreadCount === 0 || markAllMutation.isPending}
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 6L7 17l-5-5" />
-                <path d="m22 10-7.5 7.5L13 16" />
-              </svg>
-              <span>{t('notifications_page.mark_all_read')}</span>
-            </button>
-
-            <button
-              type="button"
-              className={`${styles.btnDangerOutline} ${confirmClearRead ? styles.btnDangerConfirm : ''}`}
-              onClick={handleClearRead}
-              disabled={readCount === 0 || clearReadMutation.isPending}
-              title={confirmClearRead ? t('task_list.confirm_delete_hint') : undefined}
-              aria-label={confirmClearRead ? t('task_list.confirm_action') : t('notifications_page.clear_read')}
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="3 6 5 6 21 6" />
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-              </svg>
-              <span>{confirmClearRead ? t('task_list.confirm_action') : t('notifications_page.clear_read')}</span>
-            </button>
+        {!isMobile && (
+          <div className={styles.headerBar}>
+            {pageHeading}
+            <div className={styles.headerActions}>
+              {refreshButton}
+              {markAllButton}
+              {clearReadButton}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className={styles.controlsBar}>
           <div className={styles.controlsInner}>
@@ -455,7 +497,44 @@ export default function NotificationsPage() {
                   <span className={styles.tabBadge}>{readCount}</span>
                 </button>
               </SlidingPillTrack>
-              {isMobile && refreshButton}
+              {isMobile && (
+                <div
+                  className={styles.bulkActions}
+                  ref={bulkActionsRef}
+                  onKeyDown={(event) => {
+                    if (!bulkActionsOpen || event.key !== 'Escape') return;
+                    event.stopPropagation();
+                    closeBulkActions();
+                  }}
+                >
+                  <button
+                    type="button"
+                    ref={bulkActionsTriggerRef}
+                    className={styles.bulkActionsTrigger}
+                    aria-label={t('notifications_page.card_actions')}
+                    aria-expanded={bulkActionsOpen}
+                    aria-controls="notification-bulk-actions"
+                    onClick={() => {
+                      if (bulkActionsOpen) closeBulkActions();
+                      else {
+                        setConfirmClearRead(false);
+                        setBulkActionsOpen(true);
+                      }
+                    }}
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <circle cx="5" cy="12" r="1.6" />
+                      <circle cx="12" cy="12" r="1.6" />
+                      <circle cx="19" cy="12" r="1.6" />
+                    </svg>
+                  </button>
+                  <div id="notification-bulk-actions" className={styles.bulkActionsDropdown} hidden={!bulkActionsOpen}>
+                    {markAllButton}
+                    {refreshButton}
+                    {clearReadButton}
+                  </div>
+                </div>
+              )}
             </div>
 
             <PaginationToolbar

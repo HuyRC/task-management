@@ -748,30 +748,6 @@
     overflow: hidden;
   }
 
-  .headerBar {
-    align-items: flex-start;
-    padding: 8px 14px 10px;
-  }
-
-  .headerActions {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .headerActions > button {
-    justify-content: center;
-    width: 100%;
-    min-width: 0;
-    min-height: 40px;
-    padding: 6px clamp(3px, calc(3vw - 6px), 10px);
-    font-size: clamp(11px, calc(2vw + 4px), 13px);
-    white-space: nowrap;
-  }
-
-  .headerActions > button svg { flex: none; }
-
   .controlsBar { padding: 8px 14px; }
 
   .controlsInner { gap: 8px; }
@@ -781,9 +757,77 @@
     gap: clamp(3px, 1vw, 8px);
   }
 
-  .refreshButton {
+  .bulkActions {
+    position: relative;
+    flex: none;
+  }
+
+  .bulkActionsTrigger {
+    display: grid;
+    place-items: center;
     width: 44px;
     height: 44px;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .bulkActionsTrigger[aria-expanded="true"] {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .bulkActionsDropdown:not([hidden]) {
+    position: absolute;
+    inset-block-start: calc(100% + 4px);
+    inset-inline-end: 0;
+    z-index: 5;
+    display: grid;
+    gap: 2px;
+    inline-size: max-content;
+    max-inline-size: calc(100vw - 28px);
+    padding: 4px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .bulkActionItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .bulkActionItem svg { flex: none; }
+
+  .bulkActionItem:hover:not(:disabled),
+  .bulkActionItem:focus-visible {
+    background: var(--color-surface-2);
+  }
+
+  .bulkActionItem:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .bulkActionItem.bulkActionConfirm {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+    font-weight: 600;
   }
 
   .contentArea {
@@ -817,8 +861,7 @@
     white-space: nowrap;
   }
 
-  .tabBtn > :first-child,
-  .headerActions > button > span {
+  .tabBtn > :first-child {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
