@@ -585,7 +585,7 @@ export default function TasksPage() {
                   <rect x="1" y="6.75" width="14" height="2.5" rx="1.25" fill="currentColor" />
                   <rect x="1" y="11.5" width="14" height="2.5" rx="1.25" fill="currentColor" />
                 </svg>
-                {t('common.view_list')}
+                <span>{t('common.view_list')}</span>
               </button>
               <button
                 type="button"
@@ -601,7 +601,7 @@ export default function TasksPage() {
                   <rect x="6" y="2" width="4" height="9" rx="1.5" fill="currentColor" />
                   <rect x="11" y="2" width="4" height="6" rx="1.5" fill="currentColor" />
                 </svg>
-                {t('common.view_kanban')}
+                <span>{t('common.view_kanban')}</span>
               </button>
               <button
                 type="button"
@@ -616,7 +616,7 @@ export default function TasksPage() {
                   <rect x="1" y="3" width="14" height="12" rx="2" stroke="currentColor" strokeWidth="1.5" fill="none" />
                   <path d="M5 1v4M11 1v4M1 7h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                 </svg>
-                {t('common.view_calendar')}
+                <span>{t('common.view_calendar')}</span>
               </button>
             </SlidingPillTrack>
 
@@ -641,8 +641,9 @@ export default function TasksPage() {
               id="create-task-btn"
               className={`btn btn-primary ${styles.createTaskBtn}`}
               onClick={() => openCreate('todo')}
+              title={t('common.create_task')}
             >
-              {t('common.create_task')}
+              <span>{t('common.create_task')}</span>
             </button>
           </div>
         </header>

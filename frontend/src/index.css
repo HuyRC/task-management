@@ -217,6 +217,24 @@ a {
 .btn:active { transform: scale(0.97); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+@media (max-width: 768px) {
+  nav[data-mobile-pagination] {
+    gap: clamp(2px, 0.8vw, 6px);
+    flex-wrap: nowrap;
+  }
+
+  nav[data-mobile-pagination] > button {
+    flex: 0 1 34px;
+    min-width: 0;
+    padding-inline: 2px;
+    font-size: clamp(11px, 3vw, 13px);
+  }
+
+  nav[data-mobile-pagination] > span {
+    padding-inline: 0;
+  }
+}
+
 .btn-primary {
   background: var(--color-accent);
   color: #fff;

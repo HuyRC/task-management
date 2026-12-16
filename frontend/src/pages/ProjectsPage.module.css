@@ -1304,20 +1304,48 @@
     width: 100%;
   }
 
-  .segmentedTabs {
-    flex: 1 1 max-content;
+  .projectHubControls,
+  .topBarActions {
+    --project-nav-gap: clamp(4px, 1.5vw, 8px);
+    --project-nav-padding: clamp(3px, calc(3vw - 6px), 10px);
+    gap: var(--project-nav-gap);
+    flex-wrap: nowrap;
+  }
+
+  .projectHubControls button,
+  .topBarActions button {
+    font-size: clamp(11px, calc(2vw + 4px), 13px);
+    padding-inline: var(--project-nav-padding);
+    white-space: nowrap;
+  }
+
+  .segmentedTabBtn > :first-child,
+  .mobileCreateProjectButton > span,
+  .topBarActions .viewBtn > span,
+  .topBarActions .aiDecomposeBtn > :last-child,
+  .topBarActions .workspaceCreateTask > span {
     min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .segmentedTabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 2px;
+    padding: 2px;
   }
 
   .segmentedTabBtn {
-    flex: 1;
+    flex: 1 1 auto;
     justify-content: center;
     min-width: 0;
-    padding-inline: 8px;
+    gap: 3px;
   }
 
-  .segmentedTabBtn > :first-child {
-    overflow-wrap: anywhere;
+  .segmentedTabCount {
+    flex: none;
+    padding-inline: clamp(3px, 1vw, 7px);
   }
 
   .projectsGrid {
@@ -1382,33 +1410,26 @@
     width: min(270px, calc(100vw - 88px));
   }
 
-  .topBarActions {
-    gap: 6px;
-  }
-
   .topBarActions .viewSwitcher {
-    flex: 1 1 max-content;
+    flex: 1 1 auto;
     min-width: 0;
   }
 
   .workspaceTaskActions {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 6px;
-    max-width: 100%;
-    margin-inline-start: auto;
+    gap: var(--project-nav-gap);
+    min-width: 0;
   }
 
   .topBarActions .viewBtn {
-    flex: 1;
+    flex: 1 1 auto;
     justify-content: center;
     min-width: 0;
-    padding-inline: 4px;
-    white-space: nowrap;
+    gap: var(--project-nav-gap);
   }
 
-  .topBarActions .viewBtn svg {
+  .topBarActions .viewBtn svg,
+  .topBarActions .aiDecomposeBtn > [aria-hidden="true"] {
     flex: none;
   }
 
@@ -1423,9 +1444,9 @@
 
   .topBarActions .aiDecomposeBtn,
   .topBarActions .workspaceCreateTask {
-    flex: none;
-    padding-inline: 10px;
-    white-space: nowrap;
+    min-width: 0;
+    justify-content: center;
+    gap: var(--project-nav-gap);
   }
 
   .topBarActions .aiDecomposeBtn {
@@ -1471,10 +1492,5 @@
   .topBarActions .viewBtn svg,
   .topBarActions .aiDecomposeBtn > [aria-hidden="true"] {
     display: none;
-  }
-
-  .topBarActions .aiDecomposeBtn,
-  .topBarActions .workspaceCreateTask {
-    padding-inline: 6px;
   }
 }

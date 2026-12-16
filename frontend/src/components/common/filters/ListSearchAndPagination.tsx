@@ -224,7 +224,7 @@ export function PaginationFooter({
   if (mode === 'pages') {
     if (totalPages <= 1) return null;
     return (
-      <nav className={`${styles.paginationBar} ${className}`} aria-label="Pagination Navigation">
+      <nav className={`${styles.paginationBar} ${className}`} aria-label="Pagination Navigation" data-mobile-pagination>
         <button
           type="button"
           className={styles.pageBtn}

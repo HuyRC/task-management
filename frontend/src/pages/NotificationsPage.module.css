@@ -765,8 +765,8 @@
     width: 100%;
     min-width: 0;
     min-height: 40px;
-    padding: 6px 8px;
-    font-size: 12px;
+    padding: 6px clamp(3px, calc(3vw - 6px), 10px);
+    font-size: clamp(11px, calc(2vw + 4px), 13px);
     white-space: nowrap;
   }
 
@@ -777,7 +777,8 @@
   .controlsInner { gap: 8px; }
 
   .tabsRow {
-    gap: 8px;
+    flex-wrap: nowrap;
+    gap: clamp(3px, 1vw, 8px);
   }
 
   .refreshButton {
@@ -799,17 +800,33 @@
   .groupSection { gap: var(--space-2); }
 
   .tabsContainer {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
+    gap: 2px;
+    padding: 2px;
   }
 
   .tabBtn {
-    flex: 1;
+    flex: 1 1 auto;
     justify-content: center;
     min-width: 0;
     min-height: 44px;
-    gap: 4px;
-    padding-inline: 4px;
+    gap: 2px;
+    padding-inline: clamp(3px, calc(3vw - 6px), 10px);
+    font-size: clamp(11px, calc(2vw + 4px), 13px);
+    white-space: nowrap;
+  }
+
+  .tabBtn > :first-child,
+  .headerActions > button > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tabBadge {
+    flex: none;
+    padding-inline: clamp(2px, 0.7vw, 7px);
   }
 
   .card {

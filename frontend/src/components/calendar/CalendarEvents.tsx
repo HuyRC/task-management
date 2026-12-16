@@ -368,33 +368,34 @@ export function CustomToolbar({ label, onNavigate, onView, view }: ToolbarProps)
 
   const toolbar = (
       <div className={styles.toolbar}>
-        <div className={styles.toolbarNav}>
-          <button
-            type="button"
-            className={`btn btn-secondary btn-sm ${styles.toolbarBtn}`}
-            onClick={() => onNavigate('TODAY')}
-          >
-            {t('calendar.today')}
-          </button>
-          <button
-            type="button"
-            className={`btn btn-ghost btn-sm ${styles.toolbarBtn}`}
-            onClick={() => onNavigate('PREV')}
-            title="‹"
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            className={`btn btn-ghost btn-sm ${styles.toolbarBtn}`}
-            onClick={() => onNavigate('NEXT')}
-            title="›"
-          >
-            ›
-          </button>
+        <div className={styles.toolbarDateRow}>
+          <div className={styles.toolbarNav}>
+            <button
+              type="button"
+              className={`btn btn-secondary btn-sm ${styles.toolbarBtn}`}
+              onClick={() => onNavigate('TODAY')}
+            >
+              {t('calendar.today')}
+            </button>
+            <button
+              type="button"
+              className={`btn btn-ghost btn-sm ${styles.toolbarBtn}`}
+              onClick={() => onNavigate('PREV')}
+              title="‹"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className={`btn btn-ghost btn-sm ${styles.toolbarBtn}`}
+              onClick={() => onNavigate('NEXT')}
+              title="›"
+            >
+              ›
+            </button>
+          </div>
+          <h2 className={styles.toolbarLabel} title={label}>{label}</h2>
         </div>
-
-        <h2 className={styles.toolbarLabel}>{label}</h2>
 
         <SlidingPillTrack
           activeKey={view}
@@ -411,13 +412,7 @@ export function CustomToolbar({ label, onNavigate, onView, view }: ToolbarProps)
               }`}
               onClick={() => onView(v)}
             >
-              {v === 'month'
-                ? t('calendar.month')
-                : v === 'week'
-                ? t('calendar.week')
-                : v === 'day'
-                ? t('calendar.day')
-                : t('calendar.agenda')}
+              <span>{t(`calendar.${v}`)}</span>
             </button>
           ))}
         </SlidingPillTrack>

@@ -757,17 +757,17 @@
   }
 
   .headerActions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    gap: var(--space-2);
+    display: flex;
+    flex-wrap: nowrap;
+    gap: clamp(3px, 1vw, 8px);
     min-width: 0;
     padding: var(--space-2) var(--space-4);
   }
 
   .viewToggle {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 2px;
   }
 
   .viewTogglePill {
@@ -775,11 +775,11 @@
   }
 
   .viewToggleBtn {
+    flex: 1 1 auto;
     justify-content: center;
     min-height: 36px;
     min-width: 0;
-    padding-inline: 4px;
-    gap: 4px;
+    gap: 3px;
   }
 
   .viewToggleBtn > svg {
@@ -800,8 +800,19 @@
     height: auto;
     min-height: 36px;
     min-width: 0;
-    padding: 4px 10px;
-    font-size: var(--text-xs);
+    gap: 3px;
+  }
+
+  .headerActions button {
+    padding-inline: clamp(3px, calc(3vw - 6px), 10px);
+    font-size: clamp(11px, calc(2vw + 4px), 13px);
+    white-space: nowrap;
+  }
+
+  .headerActions button > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .quickAiKbd {
@@ -889,5 +900,18 @@
   .tasksContentCalendar::after {
     content: '';
     flex: 0 0 calc(var(--mobile-support-scroll-clearance) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 420px) {
+  .viewToggleBtn > svg,
+  .quickAiSparkle {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .headerActions {
+    padding-inline: var(--space-2);
   }
 }

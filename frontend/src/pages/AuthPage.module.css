@@ -95,6 +95,18 @@
   box-shadow: var(--shadow-sm);
 }
 
+@media (max-width: 768px) {
+  .authTab {
+    min-width: 0;
+    min-height: 36px;
+    padding-inline: clamp(4px, 2vw, 16px);
+    font-size: clamp(12px, 3vw, 14px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 .authForm {
   display: flex;
   flex-direction: column;

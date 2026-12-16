@@ -35,6 +35,10 @@
   flex-shrink: 0;
 }
 
+.toolbarDateRow {
+  display: contents;
+}
+
 .toolbarNav {
   display: flex;
   align-items: center;
@@ -1756,28 +1760,39 @@
   margin-bottom: var(--space-1);
 }
 
-.mobileCalendar .toolbarNav {
-  grid-column: 1;
-  grid-row: 1;
+.mobileCalendar .toolbarDateRow {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .mobileCalendar .toolbarLabel {
-  grid-column: 2;
-  grid-row: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   text-align: right;
   font-size: var(--text-sm);
 }
 
 .mobileCalendar .toolbarViews {
-  width: max-content;
-  max-width: 100%;
+  min-width: 0;
+  gap: 2px;
   padding: 2px;
 }
 
 .mobileCalendar .toolbarViewBtn {
   flex: 1 1 auto;
   min-width: 0;
-  padding-inline: 5px !important;
+  padding-inline: clamp(3px, 1vw, 8px) !important;
+}
+
+.mobileCalendar .toolbarViewBtn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .openSidebarBtn {

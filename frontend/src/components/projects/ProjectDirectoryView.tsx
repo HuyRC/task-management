@@ -165,8 +165,9 @@ export const ProjectDirectoryView = memo(function ProjectDirectoryView({
               type="button"
               className={`btn btn-primary ${styles.mobileCreateProjectButton}`}
               onClick={onCreateProject}
+              title={t('project.create_new', '+ Tạo dự án mới')}
             >
-              {t('project.create_new', '+ Tạo dự án mới')}
+              <span>{t('project.create_new', '+ Tạo dự án mới')}</span>
             </button>
           </div>
 

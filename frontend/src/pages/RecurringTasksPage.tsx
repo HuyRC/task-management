@@ -109,9 +109,10 @@ export default function RecurringTasksPage() {
     pageSizeOptions: [6, 10, 12, 20],
   });
 
+  const createScheduleLabel = isEn ? '+ New schedule' : '+ Tạo lịch mới';
   const createScheduleButton = (
-    <button type="button" className={`btn btn-primary ${styles.createScheduleBtn}`} onClick={() => setCreateModalOpen(true)}>
-      + {isEn ? 'New schedule' : 'Tạo lịch mới'}
+    <button type="button" className={`btn btn-primary ${styles.createScheduleBtn}`} onClick={() => setCreateModalOpen(true)} title={createScheduleLabel}>
+      <span>{createScheduleLabel}</span>
     </button>
   );
 
@@ -266,8 +267,8 @@ export default function RecurringTasksPage() {
                 placeholder={isEn ? 'Search recurring schedules by title or project...' : 'Tìm kiếm lịch định kỳ theo tên hoặc dự án...'}
               />
 
-              <div className={styles.scheduleActions}>
-                {import.meta.env.DEV && (
+              {import.meta.env.DEV && (
+                <div className={styles.scheduleActions}>
                   <div className={styles.simBar}>
                     {isMobile ? (
                       <input
@@ -310,9 +311,8 @@ export default function RecurringTasksPage() {
                       {simulateCron.isPending ? '...' : isMobile ? 'Cron' : (isEn ? 'Run Cron' : 'Chạy thử Cron')}
                     </button>
                   </div>
-                )}
-                {isMobile && createScheduleButton}
-              </div>
+                </div>
+              )}
             </div>
 
             <div className={styles.tabsRow}>
@@ -339,6 +339,7 @@ export default function RecurringTasksPage() {
                   </button>
                 ))}
               </SlidingPillTrack>
+              {isMobile && createScheduleButton}
             </div>
 
             <PaginationToolbar

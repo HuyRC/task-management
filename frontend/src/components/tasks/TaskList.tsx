@@ -516,7 +516,7 @@ export default function TaskList({
 
       {/* --- Mode 1: Pagination Navigation Bar --- */}
       {mode === 'pages' && totalPages > 1 && (
-        <nav className={styles.paginationBar} aria-label="Pagination Navigation">
+        <nav className={styles.paginationBar} aria-label="Pagination Navigation" data-mobile-pagination>
           {/* First page button */}
           <button
             type="button"

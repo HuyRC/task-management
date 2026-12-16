@@ -277,8 +277,9 @@ export const ProjectWorkspaceView = memo(function ProjectWorkspaceView({
                 type="button"
                 className={`btn btn-primary btn-sm ${styles.workspaceCreateTask}`}
                 onClick={() => onCreateTask()}
+                title={t('project.create_task', '+ Tạo task')}
               >
-                {t('project.create_task', '+ Tạo task')}
+                <span>{t('project.create_task', '+ Tạo task')}</span>
               </button>
             </div>
           </div>
