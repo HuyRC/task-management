@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useTranslation } from 'react-i18next';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
@@ -57,7 +58,7 @@ export function StatusDistributionCard({
         <div className={styles.skeletonBlock} style={{ height: 200 }} />
       ) : donutData.length === 0 ? (
         <div className={styles.emptyState} style={{ height: 200 }}>
-          <span style={{ fontSize: 28 }}>🍩</span>
+          <MaterialIcon icon="DonutLarge" size={28} />
           <p>{t('dashboard.no_data')}</p>
         </div>
       ) : (

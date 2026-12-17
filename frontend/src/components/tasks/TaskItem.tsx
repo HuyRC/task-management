@@ -1,10 +1,11 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useUpdateTask, useDeleteTask, useAttachments } from '../../hooks/useTasks';
 import { toast } from '../../store/toastStore';
 import type { Task, TaskStatus } from '../../types';
-import { EditIcon, TrashIcon, RepeatIcon } from '../common/Icons';
+import { EditIcon, TrashIcon, RepeatIcon, PriorityIcon } from '../common/Icons';
 import Modal from '../common/Modal';
 import StatusBadgeDropdown from '../common/StatusBadgeDropdown';
 import AttachmentList from './AttachmentList';
@@ -93,7 +94,7 @@ export default function TaskItem({ task, onEdit, compact = false }: TaskItemProp
   const statusAndPriority = (
     <>
       <StatusBadgeDropdown status={task.status} onChangeStatus={handleSelectStatus} />
-      <span className={`badge badge-${task.priority}`}>{t(`priority.with_emoji.${task.priority}`)}</span>
+      <span className={`badge badge-${task.priority}`}><PriorityIcon priority={task.priority} /> {t(`priority.${task.priority}`)}</span>
     </>
   );
   const taskTitleClass = `${styles.taskTitle} ${task.status === 'completed' ? styles.taskTitleCompleted : ''}`;
@@ -102,9 +103,7 @@ export default function TaskItem({ task, onEdit, compact = false }: TaskItemProp
   );
   const tags = task.task_tags ?? [];
   const attachmentIcon = (
-    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-    </svg>
+    <MaterialIcon icon="AttachFile" size={14} />
   );
   const attachmentToggle = attachmentCount > 0 && (
     <button
@@ -181,9 +180,9 @@ export default function TaskItem({ task, onEdit, compact = false }: TaskItemProp
   if (compact) {
     const locale = i18n.language.startsWith('en') ? 'en-US' : 'vi-VN';
     const dates = [
-      { key: 'start', value: task.start_date, label: t('form.start_date'), icon: '▦' },
-      { key: 'due', value: task.due_date, label: t('form.due_date'), icon: '⏰' },
-      { key: 'done', value: task.completed_at, label: t('task_list.completed_date'), icon: '✓' },
+      { key: 'start', value: task.start_date, label: t('form.start_date'), icon: 'CalendarMonthOutlined' as const },
+      { key: 'due', value: task.due_date, label: t('form.due_date'), icon: 'AccessTime' as const },
+      { key: 'done', value: task.completed_at, label: t('task_list.completed_date'), icon: 'Check' as const },
     ];
 
     return (
@@ -212,7 +211,7 @@ export default function TaskItem({ task, onEdit, compact = false }: TaskItemProp
               }}
             >
               <summary className={styles.compactActionsTrigger} aria-label={t('task_list.card_actions')}>
-                <span aria-hidden="true">⋯</span>
+                <MaterialIcon icon="MoreHoriz" size={18} />
               </summary>
               <div className={styles.compactActionsMenu}>{taskActions}</div>
             </details>
@@ -245,7 +244,7 @@ export default function TaskItem({ task, onEdit, compact = false }: TaskItemProp
               return (
                 <span key={key} className={isCompletion ? styles.metaDone : key === 'due' && isOverdue ? styles.metaOverdue : undefined}>
                   {value && <time dateTime={value} aria-label={`${label}: ${dateText}`}>
-                    <span aria-hidden="true">{icon}</span> {dateText}
+                    <span aria-hidden="true"><MaterialIcon icon={icon} size={13} /></span> {dateText}
                   </time>}
                 </span>
               );
@@ -313,7 +312,7 @@ export default function TaskItem({ task, onEdit, compact = false }: TaskItemProp
                     fontWeight: 600,
                   }}
                 >
-                  📁 {task.project.name}
+                  <MaterialIcon icon="FolderOutlined" size={13} /> {task.project.name}
                 </span>
               )}
               {(task.task_tags ?? []).map((tt) => (
@@ -328,7 +327,7 @@ export default function TaskItem({ task, onEdit, compact = false }: TaskItemProp
                     textTransform: 'none',
                   }}
                 >
-                  🏷️ {tt.tags?.name}
+                  <MaterialIcon icon="LocalOfferOutlined" size={13} /> {tt.tags?.name}
                 </span>
               ))}
             </div>
@@ -339,37 +338,19 @@ export default function TaskItem({ task, onEdit, compact = false }: TaskItemProp
           <div className={styles.taskMeta}>
             {task.start_date && (
               <span className={styles.metaItem}>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className={styles.startDateIcon}
-                >
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                  <line x1="16" y1="2" x2="16" y2="6"/>
-                  <line x1="8" y1="2" x2="8" y2="6"/>
-                  <line x1="3" y1="10" x2="21" y2="10"/>
-                  <polygon points="10 14 8 16 10 18 10 14" fill="currentColor" stroke="none"/>
-                  <line x1="10" y1="16" x2="16" y2="16"/>
-                </svg>
+                <MaterialIcon icon="CalendarMonthOutlined" size={13} className={styles.startDateIcon} />
                 {formatDate(task.start_date)}
               </span>
             )}
             {task.due_date && (
               <span className={`${styles.metaItem} ${isOverdue ? styles.metaOverdue : ''}`}>
-                ⏰ {formatDate(task.due_date)}
+                <MaterialIcon icon="AccessTime" size={13} /> {formatDate(task.due_date)}
                 {isOverdue && ` · ${t('status.overdue')}`}
               </span>
             )}
             {task.completed_at && (
               <span className={`${styles.metaItem} ${styles.metaDone}`}>
-                ✅ Hoàn thành {formatDate(task.completed_at.split('T')[0])}
+                <MaterialIcon icon="CheckCircle" size={13} /> Hoàn thành {formatDate(task.completed_at.split('T')[0])}
               </span>
             )}
             {attachmentToggle}

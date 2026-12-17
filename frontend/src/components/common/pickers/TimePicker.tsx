@@ -1,3 +1,4 @@
+import MaterialIcon from '../MaterialIcon';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './TimePicker.module.css';
@@ -256,10 +257,7 @@ export default function TimePicker({
           title="Chọn giờ từ danh sách"
           disabled={disabled}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="12" cy="12" r="10" />
-            <polyline points="12 6 12 12 16 14" />
-          </svg>
+          <MaterialIcon icon="AccessTime" size={16} />
         </button>
 
         <input
@@ -289,7 +287,7 @@ export default function TimePicker({
             onClick={handleClear}
             title="Xóa giờ"
           >
-            ✕
+            <MaterialIcon icon="Close" size={16} />
           </button>
         )}
       </div>

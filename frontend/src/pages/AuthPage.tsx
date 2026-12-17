@@ -1,3 +1,4 @@
+import MaterialIcon from '../components/common/MaterialIcon';
 import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -61,21 +62,13 @@ type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 /* Icons */
 function EyeIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
+    <MaterialIcon icon="VisibilityOutlined" size={18} />
   );
 }
 
 function EyeOffIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
-      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
-      <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
-      <line x1="2" x2="22" y1="2" y2="22" />
-    </svg>
+    <MaterialIcon icon="VisibilityOffOutlined" size={18} />
   );
 }
 
@@ -455,7 +448,7 @@ export default function AuthPage() {
         {needsMfaVerification ? (
           <form onSubmit={onMfaVerifySubmit} className={styles.authForm}>
             <div className={styles.infoBanner}>
-              🔐 {t('auth.mfa_info', 'Tài khoản này đã bật xác thực 2 bước. Vui lòng mở ứng dụng Authenticator (Google Authenticator, Authy...) và nhập mã 6 số hiện tại.')}
+              <MaterialIcon icon="LockOutlined" size={16} /> {t('auth.mfa_info', 'Tài khoản này đã bật xác thực 2 bước. Vui lòng mở ứng dụng Authenticator (Google Authenticator, Authy...) và nhập mã 6 số hiện tại.')}
             </div>
 
             <div className="form-group">
@@ -503,7 +496,7 @@ export default function AuthPage() {
                 await signOut();
               }}
             >
-              ← {t('auth.mfa_signout_back', 'Đăng xuất / Dùng tài khoản khác')}
+              <MaterialIcon icon="ArrowBack" size={16} /> {t('auth.mfa_signout_back', 'Đăng xuất / Dùng tài khoản khác')}
             </button>
           </form>
         ) : (
@@ -642,7 +635,7 @@ export default function AuthPage() {
         {mode === 'forgot' && (
           <form onSubmit={handleForgotSubmit(onForgotSubmit)} className={styles.authForm}>
             <div className={styles.infoBanner}>
-              ✦ {t('auth.forgot_info', 'Nhập email đăng ký của bạn. Hệ thống sẽ gửi một liên kết an toàn đến hộp thư để bạn đặt lại mật khẩu mới.')}
+              <MaterialIcon icon="AutoAwesome" size={16} /> {t('auth.forgot_info', 'Nhập email đăng ký của bạn. Hệ thống sẽ gửi một liên kết an toàn đến hộp thư để bạn đặt lại mật khẩu mới.')}
             </div>
 
             <div className="form-group">
@@ -696,7 +689,7 @@ export default function AuthPage() {
               className={styles.backBtn}
               onClick={() => switchToMode('login')}
             >
-              ← {t('auth.back_to_login', 'Quay lại đăng nhập')}
+              <MaterialIcon icon="ArrowBack" size={16} /> {t('auth.back_to_login', 'Quay lại đăng nhập')}
             </button>
           </form>
         )}
@@ -705,7 +698,7 @@ export default function AuthPage() {
         {mode === 'reset-password' && (
           <form onSubmit={handleResetSubmit(onResetSubmit)} className={styles.authForm}>
             <div className={styles.infoBanner}>
-              🔒 {t('auth.reset_info', 'Vui lòng nhập mật khẩu mới (từ 8 ký tự, gồm chữ thường, chữ hoa, số và ký tự đặc biệt). Sau khi cập nhật, bạn sẽ đăng nhập lại bằng mật khẩu mới.')}
+              <MaterialIcon icon="LockOutlined" size={16} /> {t('auth.reset_info', 'Vui lòng nhập mật khẩu mới (từ 8 ký tự, gồm chữ thường, chữ hoa, số và ký tự đặc biệt). Sau khi cập nhật, bạn sẽ đăng nhập lại bằng mật khẩu mới.')}
             </div>
 
             <div className="form-group">
@@ -773,7 +766,7 @@ export default function AuthPage() {
                     className={styles.forgotBtn}
                     onClick={() => switchToMode('forgot')}
                   >
-                    {t('auth.request_new_link', 'Yêu cầu gửi lại liên kết mới')} →
+                    {t('auth.request_new_link', 'Yêu cầu gửi lại liên kết mới')} <MaterialIcon icon="ArrowForward" size={14} />
                   </button>
                 </div>
               </div>
@@ -800,7 +793,7 @@ export default function AuthPage() {
               className={styles.backBtn}
               onClick={() => switchToMode('login')}
             >
-              ← {t('auth.back_to_login', 'Quay lại đăng nhập')}
+              <MaterialIcon icon="ArrowBack" size={16} /> {t('auth.back_to_login', 'Quay lại đăng nhập')}
             </button>
           </form>
         )}

@@ -1,3 +1,4 @@
+import MaterialIcon from '../../common/MaterialIcon';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ParsedQuickProject } from '../../../api/ai';
@@ -178,7 +179,7 @@ export const QuickAiProjectPreview = memo(function QuickAiProjectPreview({
                       color: 'var(--color-text-muted)',
                     }}
                   >
-                    {ct.recurrence ? '🔁 ' : '• '}
+                    {ct.recurrence ? <MaterialIcon icon="Repeat" size={14} /> : '• '}
                     {ct.title}
                   </span>
                 ))}

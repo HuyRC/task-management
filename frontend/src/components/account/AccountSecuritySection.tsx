@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -32,17 +33,9 @@ interface AccountSecuritySectionProps {
 
 function EyeToggleIcon({ visible }: { visible: boolean }) {
   return visible ? (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
-      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
-      <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
-      <line x1="2" y1="2" x2="22" y2="22" />
-    </svg>
+    <MaterialIcon icon="VisibilityOffOutlined" size={18} />
   ) : (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
+    <MaterialIcon icon="VisibilityOutlined" size={18} />
   );
 }
 
@@ -419,10 +412,7 @@ export const AccountSecuritySection = memo(function AccountSecuritySection({
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <div className={`${styles.sectionIconBadge} ${styles.badgeSecurity}`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
+            <MaterialIcon icon="VerifiedUserOutlined" size={22} />
           </div>
           <div>
             <h2 className={styles.sectionTitle}>{t('account.security_title')}</h2>
@@ -563,10 +553,7 @@ export const AccountSecuritySection = memo(function AccountSecuritySection({
               </>
             ) : (
               <>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
+                <MaterialIcon icon="LockOutlined" size={17} />
                 <span>{t('account.change_password')}</span>
               </>
             )}
@@ -578,12 +565,7 @@ export const AccountSecuritySection = memo(function AccountSecuritySection({
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <div className={`${styles.sectionIconBadge} ${styles.badgeSecurity}`}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-              <path d="M12 18h.01" />
-              <path d="M9 9h6" />
-              <path d="M12 6v6" />
-            </svg>
+            <MaterialIcon icon="PhonelinkLock" size={20} />
           </div>
           <div style={{ flex: 1 }}>
             <div className={styles.sessionTitleRow}>
@@ -718,11 +700,7 @@ export const AccountSecuritySection = memo(function AccountSecuritySection({
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <div className={`${styles.sectionIconBadge} ${styles.badgeSecurity}`}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-              <line x1="8" y1="21" x2="16" y2="21" />
-              <line x1="12" y1="17" x2="12" y2="21" />
-            </svg>
+            <MaterialIcon icon="DesktopWindows" size={20} />
           </div>
           <div>
             <h2 className={styles.sectionTitle}>{t('account.sessions_title')}</h2>
@@ -778,16 +756,9 @@ export const AccountSecuritySection = memo(function AccountSecuritySection({
               <div key={s.id} className={styles.sessionRow}>
                 <div className={styles.sessionIconWrap}>
                   {s.device_type === 'mobile' ? (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-                      <line x1="12" y1="18" x2="12.01" y2="18" />
-                    </svg>
+                    <MaterialIcon icon="Smartphone" size={18} />
                   ) : (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-                      <line x1="8" y1="21" x2="16" y2="21" />
-                      <line x1="12" y1="17" x2="12" y2="21" />
-                    </svg>
+                    <MaterialIcon icon="DesktopWindows" size={18} />
                   )}
                 </div>
                 <div className={styles.sessionInfo}>

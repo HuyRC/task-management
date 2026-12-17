@@ -1,3 +1,4 @@
+import MaterialIcon from '../MaterialIcon';
 import React, { useState, useRef, useEffect, useCallback, useMemo, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -279,12 +280,7 @@ export default function DatePicker({
           title="Chọn ngày từ lịch"
           disabled={disabled}
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
-            <line x1="16" x2="16" y1="2" y2="6" />
-            <line x1="8" x2="8" y1="2" y2="6" />
-            <line x1="3" x2="21" y1="10" y2="10" />
-          </svg>
+          <MaterialIcon icon="CalendarMonthOutlined" size={15} />
         </button>
 
         <input
@@ -317,7 +313,7 @@ export default function DatePicker({
             onClick={handleClear}
             title="Xóa ngày"
           >
-            ✕
+            <MaterialIcon icon="Close" size={16} />
           </button>
         )}
       </div>
@@ -345,13 +341,13 @@ export default function DatePicker({
             {/* Header: Month & Year + Arrows */}
             <div className={styles.header}>
               <button type="button" className={styles.navBtn} onClick={handlePrevMonth} title="Tháng trước">
-                ‹
+                <MaterialIcon icon="ChevronLeft" size={18} />
               </button>
               <span className={styles.headerTitle}>
                 Tháng {viewMonth + 1}, {viewYear}
               </span>
               <button type="button" className={styles.navBtn} onClick={handleNextMonth} title="Tháng sau">
-                ›
+                <MaterialIcon icon="ChevronRight" size={18} />
               </button>
             </div>
 

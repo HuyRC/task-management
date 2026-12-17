@@ -1,3 +1,6 @@
+import MaterialIcon from '../common/MaterialIcon';
+import { PriorityIcon } from '../common/Icons';
+import { ProgressCircleIcon } from '../common/StatusBadgeDropdown';
 import { useForm, useWatch, Controller, type Control } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -458,7 +461,7 @@ export default function TaskForm({
           style={{ fontSize: '12px', padding: '2px 8px' }}
           onClick={() => setShowAddTag((v) => !v)}
         >
-          {showAddTag ? '✕ Đóng' : '+ Tạo Tag mới'}
+          <MaterialIcon icon={showAddTag ? 'Close' : 'Add'} size={14} /> {showAddTag ? 'Đóng' : 'Tạo Tag mới'}
         </button>
       </div>
 
@@ -502,7 +505,7 @@ export default function TaskForm({
               >
                 <span style={{ width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0, background: tag.color ?? '#6b7280' }} />
                 <button type="button" onClick={() => toggleTagSelection(tag.id)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', fontWeight: 'inherit', lineHeight: 1 }} title={active ? 'Bỏ chọn tag' : 'Chọn tag'}>
-                  {tag.name}{active && ' ✓'}
+                  {tag.name}{active && <MaterialIcon icon="Check" size={13} />}
                 </button>
                 <button
                   type="button"
@@ -520,7 +523,7 @@ export default function TaskForm({
                   style={{ background: 'none', border: 'none', padding: '0 2px', cursor: 'pointer', lineHeight: 1, color: 'var(--color-text-muted)', fontSize: '11px', opacity: 0.6, transition: 'opacity 0.15s', flexShrink: 0 }}
                   onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
                   onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.6')}
-                >✕</button>
+                ><MaterialIcon icon="Close" size={14} /></button>
               </span>
             );
           })}
@@ -535,10 +538,10 @@ export default function TaskForm({
         <label className="form-label" htmlFor="task-status">{t('status.status_label')}</label>
         <Controller control={control} name="status" render={({ field }) => (
           <TaskFormDropdown id="task-status" value={field.value} onChange={field.onChange} options={[
-            { value: 'todo', label: t('status.with_emoji.todo') },
-            { value: 'in_progress', label: t('status.with_emoji.in_progress') },
-            { value: 'completed', label: t('status.with_emoji.completed') },
-            { value: 'overdue', label: t('status.with_emoji.overdue') },
+            { value: 'todo', label: t('status.todo'), icon: <ProgressCircleIcon status="todo" size={14} /> },
+            { value: 'in_progress', label: t('status.in_progress'), icon: <ProgressCircleIcon status="in_progress" size={14} /> },
+            { value: 'completed', label: t('status.completed'), icon: <ProgressCircleIcon status="completed" size={14} /> },
+            { value: 'overdue', label: t('status.overdue'), icon: <ProgressCircleIcon status="overdue" size={14} /> },
           ]} />
         )} />
       </div>
@@ -546,9 +549,9 @@ export default function TaskForm({
         <label className="form-label" htmlFor="task-priority">{t('priority.priority_label')}</label>
         <Controller control={control} name="priority" render={({ field }) => (
           <TaskFormDropdown id="task-priority" value={field.value} onChange={field.onChange} options={[
-            { value: 'high', label: t('priority.with_emoji.high') },
-            { value: 'medium', label: t('priority.with_emoji.medium') },
-            { value: 'low', label: t('priority.with_emoji.low') },
+            { value: 'high', label: t('priority.high'), icon: <PriorityIcon priority="high" size={14} /> },
+            { value: 'medium', label: t('priority.medium'), icon: <PriorityIcon priority="medium" size={14} /> },
+            { value: 'low', label: t('priority.low'), icon: <PriorityIcon priority="low" size={14} /> },
           ]} />
         )} />
       </div>
@@ -670,10 +673,7 @@ export default function TaskForm({
         <>Xác nhận xoá?</>
       ) : (
         <>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="3 6 5 6 21 6" />
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-          </svg>
+          <MaterialIcon icon="DeleteOutlined" size={14} />
           <span>{t('common.delete', { defaultValue: 'Xóa' })}</span>
         </>
       )}
@@ -693,7 +693,7 @@ export default function TaskForm({
             {descriptionField}
             {!isEdit && (
               <details className={styles.mobileSection}>
-                <summary>{t('form.repeat')}</summary>
+                <summary>{t('form.repeat')} <MaterialIcon icon="ExpandMore" size={16} className={styles.mobileSectionChevron} /></summary>
                 <div>{recurringFields}</div>
               </details>
             )}
@@ -701,7 +701,7 @@ export default function TaskForm({
               <details className={styles.mobileSection} onToggle={(event) => {
                 if (event.currentTarget.open) setShowAttachmentFields(true);
               }}>
-                <summary>{t('attachment.section_title')}</summary>
+                <summary>{t('attachment.section_title')} <MaterialIcon icon="ExpandMore" size={16} className={styles.mobileSectionChevron} /></summary>
                 {showAttachmentFields && (
                   <div className={styles.mobileAttachmentFields}>
                     <div className={styles.mobileAttachmentList}>

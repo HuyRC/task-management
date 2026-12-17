@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import React, { useState, useMemo } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -5,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useDeleteTask } from '../../hooks/useTasks';
 import { toast } from '../../store/toastStore';
 import type { Task } from '../../types';
-import { EditIcon, TrashIcon } from '../common/Icons';
+import { EditIcon, TrashIcon, PriorityIcon } from '../common/Icons';
 import styles from './KanbanCard.module.css';
 
 interface KanbanCardProps {
@@ -112,14 +113,7 @@ export default function KanbanCard({ task, onEdit, isOverlay = false, isMobile }
               className={`${styles.actionBtn} ${styles.dragHandle}`}
               aria-label={t('kanban.drag_task', { title: task.title })}
             >
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <circle cx="6" cy="4" r="1" />
-                <circle cx="10" cy="4" r="1" />
-                <circle cx="6" cy="8" r="1" />
-                <circle cx="10" cy="8" r="1" />
-                <circle cx="6" cy="12" r="1" />
-                <circle cx="10" cy="12" r="1" />
-              </svg>
+              <MaterialIcon icon="DragIndicator" size={14} />
             </button>
           )}
           <button
@@ -161,7 +155,7 @@ export default function KanbanCard({ task, onEdit, isOverlay = false, isMobile }
       {/* Badges */}
       <div className={styles.cardBadges}>
         <span className={`badge badge-${task.priority}`}>
-          {t(`priority.with_emoji.${task.priority}`)}
+          <PriorityIcon priority={task.priority} /> {t(`priority.${task.priority}`)}
         </span>
 
         {task.project && (
@@ -174,7 +168,7 @@ export default function KanbanCard({ task, onEdit, isOverlay = false, isMobile }
               fontWeight: 600,
             }}
           >
-            📁 {task.project.name}
+            <MaterialIcon icon="FolderOutlined" size={13} /> {task.project.name}
           </span>
         )}
 
@@ -188,7 +182,7 @@ export default function KanbanCard({ task, onEdit, isOverlay = false, isMobile }
               border: `1px solid ${tt.tags?.color ? `${tt.tags.color}40` : 'var(--color-border)'}`,
             }}
           >
-            🏷️ {tt.tags?.name}
+            <MaterialIcon icon="LocalOfferOutlined" size={13} /> {tt.tags?.name}
           </span>
         ))}
       </div>
@@ -198,20 +192,20 @@ export default function KanbanCard({ task, onEdit, isOverlay = false, isMobile }
         <div className={styles.cardMeta}>
           {task.due_date && (
             <span className={`${styles.metaItem} ${isOverdue ? styles.metaOverdue : ''}`}>
-              ⏰ {formatDate(task.due_date)}
+              <MaterialIcon icon="AccessTime" size={13} /> {formatDate(task.due_date)}
               {task.end_time && ` (${task.end_time.slice(0, 5)})`}
               {isOverdue && ' · Quá hạn'}
             </span>
           )}
           {!task.due_date && task.start_date && (
             <span className={styles.metaItem}>
-              📅 {formatDate(task.start_date)}
+              <MaterialIcon icon="CalendarMonthOutlined" size={13} /> {formatDate(task.start_date)}
               {task.start_time && ` (${task.start_time.slice(0, 5)})`}
             </span>
           )}
           {task.completed_at && (
             <span className={`${styles.metaItem} ${styles.metaDone}`}>
-              ✅ Đã xong
+              <MaterialIcon icon="CheckCircle" size={13} /> Đã xong
             </span>
           )}
         </div>

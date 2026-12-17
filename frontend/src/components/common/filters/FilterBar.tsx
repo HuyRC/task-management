@@ -1,4 +1,7 @@
-﻿import { useState, useRef, useEffect } from 'react';
+﻿import MaterialIcon, { type MaterialIconName } from '../MaterialIcon';
+import { PriorityIcon } from '../Icons';
+import { ProgressCircleIcon } from '../StatusBadgeDropdown';
+import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -27,6 +30,24 @@ interface FilterBarProps {
   onClearAll: () => void;
   compactPopover?: boolean;
   mobile?: boolean;
+}
+
+function FilterMenuItem({ selected, onClick, children }: {
+  selected: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      className={`${styles.menuItem} ${selected ? styles.selected : ''}`}
+      onClick={onClick}
+    >
+      {children}
+      {selected && <MaterialIcon icon="Check" size={14} className={styles.checkIcon} />}
+    </button>
+  );
 }
 
 function CompactFilterGroup({
@@ -60,9 +81,7 @@ function CompactFilterGroup({
           {label}
           {count > 0 && <span className={styles.badgeCount}>{count}</span>}
         </span>
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={styles.customSelectChevron}>
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <MaterialIcon icon="ExpandMore" size={14} className={styles.customSelectChevron} />
       </summary>
       <div className={styles.mobileGroupContent}>{children}</div>
     </details>
@@ -96,33 +115,34 @@ export default function FilterBar({
   const compactSortMenuRef = useRef<HTMLDivElement>(null);
 
   const STATUS_LABEL: Record<TaskStatus, string> = {
-    todo: t('status.with_emoji.todo'),
-    in_progress: t('status.with_emoji.in_progress'),
-    completed: t('status.with_emoji.completed'),
-    overdue: t('status.with_emoji.overdue'),
+    todo: t('status.todo'),
+    in_progress: t('status.in_progress'),
+    completed: t('status.completed'),
+    overdue: t('status.overdue'),
   };
 
   const PRIORITY_LABEL: Record<TaskPriority, string> = {
-    high: t('priority.with_emoji.high'),
-    medium: t('priority.with_emoji.medium'),
-    low: t('priority.with_emoji.low'),
+    high: t('priority.high'),
+    medium: t('priority.medium'),
+    low: t('priority.low'),
   };
 
-  const DUE_OPTIONS: { value: DueFilter; label: string }[] = [
-    { value: 'overdue', label: t('due.overdue') },
-    { value: 'today', label: t('due.today') },
-    { value: 'this_week', label: t('due.this_week') },
-    { value: 'no_date', label: t('due.no_date') },
+  const DUE_OPTIONS: { value: DueFilter; label: string; icon: MaterialIconName }[] = [
+    { value: 'overdue', label: t('due.overdue'), icon: 'ErrorOutlined' },
+    { value: 'today', label: t('due.today'), icon: 'TodayOutlined' },
+    { value: 'this_week', label: t('due.this_week'), icon: 'CalendarViewWeekOutlined' },
+    { value: 'no_date', label: t('due.no_date'), icon: 'EventBusyOutlined' },
   ];
 
-  const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-    { value: 'dueDate_asc', label: t('sort.due_asc') },
-    { value: 'createdAt_desc', label: t('sort.created_desc') },
-    { value: 'priority_desc', label: t('sort.priority_desc') },
-    { value: 'createdAt_asc', label: t('sort.created_asc') },
-    { value: 'dueDate_desc', label: t('sort.due_desc') },
-    { value: 'priority_asc', label: t('sort.priority_asc') },
+  const SORT_OPTIONS: { value: SortOption; label: string; icon: MaterialIconName }[] = [
+    { value: 'dueDate_asc', label: t('sort.due_asc'), icon: 'CalendarMonthOutlined' },
+    { value: 'createdAt_desc', label: t('sort.created_desc'), icon: 'AccessTime' },
+    { value: 'priority_desc', label: t('sort.priority_desc'), icon: 'Bolt' },
+    { value: 'createdAt_asc', label: t('sort.created_asc'), icon: 'AccessTime' },
+    { value: 'dueDate_desc', label: t('sort.due_desc'), icon: 'CalendarMonthOutlined' },
+    { value: 'priority_asc', label: t('sort.priority_asc'), icon: 'Bolt' },
   ];
+  const selectedSortLabel = SORT_OPTIONS.find(({ value }) => value === selectedSort)?.label;
 
   // Close dropdown on click outside
   useEffect(() => {
@@ -191,9 +211,7 @@ export default function FilterBar({
           title={isVi ? 'Bộ lọc & sắp xếp' : 'Filters & sort'}
           aria-expanded={compactOpen}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-          </svg>
+          <MaterialIcon icon="FilterAltOutlined" size={14} />
           <span>{isVi ? 'Bộ lọc' : 'Filters'}</span>
           {visibleCount > 0 && <span className={styles.badgeCount}>{visibleCount}</span>}
         </button>
@@ -213,7 +231,7 @@ export default function FilterBar({
                         aria-pressed={active}
                         onClick={() => onToggleStatus(status)}
                       >
-                        {STATUS_LABEL[status]}
+                        <ProgressCircleIcon status={status} size={14} /> {STATUS_LABEL[status]}
                       </button>
                     );
                   })}
@@ -232,7 +250,7 @@ export default function FilterBar({
                       aria-pressed={active}
                       onClick={() => onTogglePriority(p)}
                     >
-                      {PRIORITY_LABEL[p]}
+                      <PriorityIcon priority={p} /> {PRIORITY_LABEL[p]}
                     </button>
                   );
                 })}
@@ -251,7 +269,7 @@ export default function FilterBar({
                       aria-pressed={active}
                       onClick={() => onSetDue(active ? null : opt.value)}
                     >
-                      {opt.label}
+                      <MaterialIcon icon={opt.icon} size={14} /> {opt.label}
                     </button>
                   );
                 })}
@@ -287,7 +305,7 @@ export default function FilterBar({
                   type="button"
                   className={`${styles.customSelectBtn} ${compactSortRect ? styles.customSelectBtnOpen : ''}`}
                   aria-expanded={Boolean(compactSortRect)}
-                  aria-label={`${t('sort.sort_label')}: ${SORT_OPTIONS.find((option) => option.value === selectedSort)?.label ?? selectedSort}`}
+                  aria-label={`${t('sort.sort_label')}: ${selectedSortLabel ?? selectedSort}`}
                   onClick={() => {
                     if (compactSortRect) {
                       setCompactSortRect(null);
@@ -297,21 +315,9 @@ export default function FilterBar({
                   }}
                 >
                   <span className={styles.customSelectValue}>
-                    {SORT_OPTIONS.find((o) => o.value === selectedSort)?.label ?? selectedSort}
+                    {selectedSortLabel ?? selectedSort}
                   </span>
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={`${styles.customSelectChevron} ${compactSortRect ? styles.customSelectChevronOpen : ''}`}
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
+                  <MaterialIcon icon="ExpandMore" size={14} className={`${styles.customSelectChevron} ${compactSortRect ? styles.customSelectChevronOpen : ''}`} />
                 </button>
 
                 {compactSortRect &&
@@ -350,11 +356,9 @@ export default function FilterBar({
                               compactSortBtnRef.current?.focus();
                             }}
                           >
-                            <span>{opt.label}</span>
+                            <span><MaterialIcon icon={opt.icon} size={14} /> {opt.label}</span>
                             {isSelected && (
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                              </svg>
+                              <MaterialIcon icon="Check" size={14} />
                             )}
                           </button>
                         );
@@ -384,8 +388,6 @@ export default function FilterBar({
     );
   }
 
-  const currentSortLabel = SORT_OPTIONS.find((s) => s.value === selectedSort)?.label ?? t('sort.sort_label');
-
   return (
     <div className={styles.filterBar} ref={containerRef} role="group" aria-label={t('sort.sort_label')}>
       {/* Status Dropdown */}
@@ -395,27 +397,18 @@ export default function FilterBar({
           className={`${styles.triggerBtn} ${selectedStatus.length > 0 ? styles.active : ''} ${openDropdown === 'status' ? styles.open : ''}`}
           onClick={() => toggleDropdown('status')}
         >
-          <span>📌 {t('status.status_label')}</span>
+          <span><MaterialIcon icon="PushPinOutlined" size={14} /> {t('status.status_label')}</span>
           {selectedStatus.length > 0 && <span className={styles.badgeCount}>{selectedStatus.length}</span>}
-          <span className={styles.chevron}>▼</span>
+          <MaterialIcon icon="ArrowDropDown" size={14} className={styles.chevron} />
         </button>
 
         {openDropdown === 'status' && (
           <div className={styles.menu}>
-            {(['todo', 'in_progress', 'completed', 'overdue'] as TaskStatus[]).map((s) => {
-              const selected = selectedStatus.includes(s);
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  className={`${styles.menuItem} ${selected ? styles.selected : ''}`}
-                  onClick={() => onToggleStatus(s)}
-                >
-                  <span>{STATUS_LABEL[s]}</span>
-                  {selected && <span className={styles.checkIcon}>✓</span>}
-                </button>
-              );
-            })}
+            {(['todo', 'in_progress', 'completed', 'overdue'] as TaskStatus[]).map((s) => (
+              <FilterMenuItem key={s} selected={selectedStatus.includes(s)} onClick={() => onToggleStatus(s)}>
+                <span><ProgressCircleIcon status={s} size={14} /> {STATUS_LABEL[s]}</span>
+              </FilterMenuItem>
+            ))}
           </div>
         )}
       </div>
@@ -427,27 +420,18 @@ export default function FilterBar({
           className={`${styles.triggerBtn} ${selectedPriority.length > 0 ? styles.active : ''} ${openDropdown === 'priority' ? styles.open : ''}`}
           onClick={() => toggleDropdown('priority')}
         >
-          <span>⚡ {t('priority.priority_label')}</span>
+          <span><MaterialIcon icon="Bolt" size={14} /> {t('priority.priority_label')}</span>
           {selectedPriority.length > 0 && <span className={styles.badgeCount}>{selectedPriority.length}</span>}
-          <span className={styles.chevron}>▼</span>
+          <MaterialIcon icon="ArrowDropDown" size={14} className={styles.chevron} />
         </button>
 
         {openDropdown === 'priority' && (
           <div className={styles.menu}>
-            {(['high', 'medium', 'low'] as TaskPriority[]).map((p) => {
-              const selected = selectedPriority.includes(p);
-              return (
-                <button
-                  key={p}
-                  type="button"
-                  className={`${styles.menuItem} ${selected ? styles.selected : ''}`}
-                  onClick={() => onTogglePriority(p)}
-                >
-                  <span>{PRIORITY_LABEL[p]}</span>
-                  {selected && <span className={styles.checkIcon}>✓</span>}
-                </button>
-              );
-            })}
+            {(['high', 'medium', 'low'] as TaskPriority[]).map((p) => (
+              <FilterMenuItem key={p} selected={selectedPriority.includes(p)} onClick={() => onTogglePriority(p)}>
+                <span><PriorityIcon priority={p} /> {PRIORITY_LABEL[p]}</span>
+              </FilterMenuItem>
+            ))}
           </div>
         )}
       </div>
@@ -460,30 +444,28 @@ export default function FilterBar({
           onClick={() => toggleDropdown('due')}
         >
           <span>
-            {selectedDue
-              ? DUE_OPTIONS.find((d) => d.value === selectedDue)?.label ?? `📅 ${t('due.due_label')}`
-              : `📅 ${t('due.due_label')}`}
+            <MaterialIcon icon="CalendarMonthOutlined" size={14} /> {selectedDue
+              ? DUE_OPTIONS.find((d) => d.value === selectedDue)?.label ?? t('due.due_label')
+              : t('due.due_label')}
           </span>
-          <span className={styles.chevron}>▼</span>
+          <MaterialIcon icon="ArrowDropDown" size={14} className={styles.chevron} />
         </button>
 
         {openDropdown === 'due' && (
           <div className={styles.menu}>
-            {DUE_OPTIONS.map(({ value, label }) => {
+            {DUE_OPTIONS.map(({ value, label, icon }) => {
               const selected = selectedDue === value;
               return (
-                <button
+                <FilterMenuItem
                   key={value}
-                  type="button"
-                  className={`${styles.menuItem} ${selected ? styles.selected : ''}`}
+                  selected={selected}
                   onClick={() => {
                     onSetDue(selected ? null : value);
                     setOpenDropdown(null);
                   }}
                 >
-                  <span>{label}</span>
-                  {selected && <span className={styles.checkIcon}>✓</span>}
-                </button>
+                  <span><MaterialIcon icon={icon} size={14} /> {label}</span>
+                </FilterMenuItem>
               );
             })}
           </div>
@@ -498,29 +480,24 @@ export default function FilterBar({
           onClick={() => toggleDropdown('sort')}
           title={t('sort.sort_label')}
         >
-          <span>⇅ {t('sort.sort_label')}: {currentSortLabel}</span>
-          <span className={styles.chevron}>▼</span>
+          <span><MaterialIcon icon="SwapVert" size={14} /> {t('sort.sort_label')}: {selectedSortLabel ?? t('sort.sort_label')}</span>
+          <MaterialIcon icon="ArrowDropDown" size={14} className={styles.chevron} />
         </button>
 
         {openDropdown === 'sort' && (
           <div className={styles.menu}>
-            {SORT_OPTIONS.map(({ value, label }) => {
-              const selected = selectedSort === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  className={`${styles.menuItem} ${selected ? styles.selected : ''}`}
-                  onClick={() => {
-                    onSetSort(value);
-                    setOpenDropdown(null);
-                  }}
-                >
-                  <span>{label}</span>
-                  {selected && <span className={styles.checkIcon}>✓</span>}
-                </button>
-              );
-            })}
+            {SORT_OPTIONS.map(({ value, label, icon }) => (
+              <FilterMenuItem
+                key={value}
+                selected={selectedSort === value}
+                onClick={() => {
+                  onSetSort(value);
+                  setOpenDropdown(null);
+                }}
+              >
+                <span><MaterialIcon icon={icon} size={14} /> {label}</span>
+              </FilterMenuItem>
+            ))}
           </div>
         )}
       </div>
@@ -533,32 +510,25 @@ export default function FilterBar({
             className={`${styles.triggerBtn} ${selectedTagIds.length > 0 ? styles.active : ''} ${openDropdown === 'tag' ? styles.open : ''}`}
             onClick={() => toggleDropdown('tag')}
           >
-            <span>🏷️ {t('tag.tag_label')}</span>
+            <span><MaterialIcon icon="LocalOfferOutlined" size={14} /> {t('tag.tag_label')}</span>
             {selectedTagIds.length > 0 && <span className={styles.badgeCount}>{selectedTagIds.length}</span>}
-            <span className={styles.chevron}>▼</span>
+            <MaterialIcon icon="ArrowDropDown" size={14} className={styles.chevron} />
           </button>
 
           {openDropdown === 'tag' && (
             <div className={styles.menu}>
-              {availableTags.map((tag) => {
-                const selected = selectedTagIds.includes(tag.id);
-                return (
-                  <button
-                    key={tag.id}
-                    type="button"
-                    className={`${styles.menuItem} ${selected ? styles.selected : ''}`}
-                    onClick={() => onToggleTag(tag.id)}
-                  >
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      {tag.color && (
-                        <span className={styles.tagDot} style={{ background: tag.color }} />
-                      )}
-                      {tag.name}
-                    </span>
-                    {selected && <span className={styles.checkIcon}>✓</span>}
-                  </button>
-                );
-              })}
+              {availableTags.map((tag) => (
+                <FilterMenuItem
+                  key={tag.id}
+                  selected={selectedTagIds.includes(tag.id)}
+                  onClick={() => onToggleTag(tag.id)}
+                >
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    {tag.color && <span className={styles.tagDot} style={{ background: tag.color }} />}
+                    {tag.name}
+                  </span>
+                </FilterMenuItem>
+              ))}
             </div>
           )}
         </div>

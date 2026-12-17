@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { startOfDay, isSameDay, differenceInCalendarDays } from 'date-fns';
@@ -120,7 +121,7 @@ export const DayAllDayBanner = memo(function DayAllDayBanner({
             className={styles.dayAllDayCollapseBtn}
             onClick={onToggleExpanded}
           >
-            {isEn ? 'Collapse ▴' : 'Thu gọn ▴'}
+            {isEn ? 'Collapse' : 'Thu gọn'} <MaterialIcon icon="ArrowDropUp" size={14} />
           </button>
         )}
       </div>

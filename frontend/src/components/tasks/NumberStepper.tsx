@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { memo } from 'react';
 import styles from './RecurringSelector.module.css';
 
@@ -64,7 +65,7 @@ export const NumberStepper = memo(function NumberStepper({
         aria-label="Giảm"
         title="Giảm"
       >
-        −
+        <MaterialIcon icon="Remove" size={16} />
       </button>
       <input
         type="text"
@@ -82,7 +83,7 @@ export const NumberStepper = memo(function NumberStepper({
         aria-label="Tăng"
         title="Tăng"
       >
-        +
+        <MaterialIcon icon="Add" size={16} />
       </button>
     </div>
   );

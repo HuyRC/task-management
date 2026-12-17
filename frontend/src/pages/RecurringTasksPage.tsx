@@ -1,3 +1,4 @@
+import MaterialIcon from '../components/common/MaterialIcon';
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -131,12 +132,7 @@ export default function RecurringTasksPage() {
 
         <nav className={styles.sidebarNav}>
           <button type="button" className={styles.sidebarNavItem} onClick={() => navigate('/tasks')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-              <path d="M9 12l2 2 4-4" />
-              <path d="M9 17h6" />
-            </svg>
+            <MaterialIcon icon="AssignmentOutlined" size={18} />
             <span>{t('common.all_tasks')}</span>
           </button>
 
@@ -158,20 +154,12 @@ export default function RecurringTasksPage() {
           <div style={{ height: 1, background: 'var(--color-sidebar-border)', margin: '6px 8px' }} />
 
           <button type="button" className={styles.sidebarNavItem} onClick={() => navigate('/dashboard')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <rect x="14" y="14" width="7" height="7" rx="1" />
-            </svg>
+            <MaterialIcon icon="DashboardOutlined" size={18} />
             <span>{t('common.dashboard')}</span>
           </button>
 
           <button type="button" className={styles.sidebarNavItem} onClick={() => navigate('/account')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-            </svg>
+            <MaterialIcon icon="PersonOutlined" size={18} />
             <span>{t('common.account')}</span>
           </button>
         </nav>
@@ -215,11 +203,7 @@ export default function RecurringTasksPage() {
               </div>
             </div>
             <button type="button" className={styles.logoutBtn} onClick={signOut} title={t('common.logout')}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
+              <MaterialIcon icon="Logout" size={18} />
             </button>
           </div>
         </div>
@@ -229,22 +213,17 @@ export default function RecurringTasksPage() {
       <main className={styles.main}>
         {!isMobile && (
           <header className={styles.header}>
-            <div className={styles.headerTitleGroup}>
-              <div className={styles.headerIconBadge}>
-                <RepeatIcon size={20} />
+            <div>
+              <div className={styles.titleRow}>
+                <h1 className={styles.title}>{pageTitle}</h1>
+                {activeCount > 0 && (
+                  <span className={styles.headerActivePill}>
+                    <span className={styles.headerActiveDot} />
+                    {isEn ? `${activeCount} active` : `${activeCount} đang chạy`}
+                  </span>
+                )}
               </div>
-              <div>
-                <div className={styles.titleRow}>
-                  <h1 className={styles.title}>{pageTitle}</h1>
-                  {activeCount > 0 && (
-                    <span className={styles.headerActivePill}>
-                      <span className={styles.headerActiveDot} />
-                      {isEn ? `${activeCount} active` : `${activeCount} đang chạy`}
-                    </span>
-                  )}
-                </div>
-                <p className={styles.subtitle}>{pageDescription}</p>
-              </div>
+              <p className={styles.subtitle}>{pageDescription}</p>
             </div>
             <div className={styles.headerActions}>
               <ThemeToggle variant="icon" size="sm" />
@@ -388,7 +367,7 @@ export default function RecurringTasksPage() {
                       className="btn btn-primary"
                       onClick={() => setCreateModalOpen(true)}
                     >
-                      + {isEn ? 'Create your first schedule' : 'Tạo lịch định kỳ đầu tiên'}
+                      <MaterialIcon icon="Add" size={16} /> {isEn ? 'Create your first schedule' : 'Tạo lịch định kỳ đầu tiên'}
                     </button>
                   )}
                 </div>

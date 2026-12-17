@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Project } from '../../types';
@@ -51,19 +52,7 @@ export function ProjectSwitcher({
         style={{ background: selectedProject.color ?? DEFAULT_PROJECT_COLOR }}
       />
       <span className={styles.topBarName}>{selectedProject.name}</span>
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        style={{ opacity: 0.6 }}
-      >
-        <polyline points="6 9 12 15 18 9" />
-      </svg>
+      <MaterialIcon icon="ExpandMore" size={14} style={{ opacity: 0.6 }} />
     </button>
   );
 

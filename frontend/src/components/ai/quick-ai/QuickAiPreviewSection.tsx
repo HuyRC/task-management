@@ -1,3 +1,5 @@
+import MaterialIcon from '../../common/MaterialIcon';
+import { PriorityIcon } from '../../common/Icons';
 import { useState, useEffect, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ParsedQuickProject, ParsedQuickTask } from '../../../api/ai';
@@ -13,9 +15,6 @@ import {
   CloseIcon,
   FolderIcon,
   PlusIcon,
-  PriorityHighIcon,
-  PriorityLowIcon,
-  PriorityMediumIcon,
   TagIcon,
   TargetIcon,
   TrashIcon,
@@ -147,7 +146,7 @@ export default memo(function QuickAiPreviewSection({
               onClick={() => setDetailEditingIndex(index)}
               title={isEn ? 'Click to edit recurring schedule' : 'Nhấn để chỉnh lịch lặp'}
             >
-              <span>🔁</span>
+              <MaterialIcon icon="Repeat" size={14} />
               <span>
                 {formatRecurrenceSummary(
                   {
@@ -182,7 +181,7 @@ export default memo(function QuickAiPreviewSection({
                   lineHeight: 1,
                 }}
               >
-                ✕
+                <MaterialIcon icon="Close" size={16} />
               </button>
             </span>
           </div>
@@ -296,9 +295,7 @@ export default memo(function QuickAiPreviewSection({
             onClick={(e) => togglePopover(index, 'priority', e)}
             title={t('quick_ai.priority_popover.change_priority_title')}
           >
-            {task.priority === 'high' && <PriorityHighIcon size={12} />}
-            {task.priority === 'medium' && <PriorityMediumIcon size={12} />}
-            {task.priority === 'low' && <PriorityLowIcon size={12} />}
+            <PriorityIcon priority={task.priority} size={12} />
             <span>{t(`quick_ai.priority_popover.${task.priority}`)}</span>
             <span className={styles.badgeChevron}><ChevronDownIcon /></span>
           </button>
@@ -319,9 +316,7 @@ export default memo(function QuickAiPreviewSection({
                     setActivePopover(null);
                   }}
                 >
-                  {level === 'high' && <PriorityHighIcon size={13} />}
-                  {level === 'medium' && <PriorityMediumIcon size={13} />}
-                  {level === 'low' && <PriorityLowIcon size={13} />}
+                  <PriorityIcon priority={level} size={13} />
                   <span>{t(`quick_ai.priority_popover.${level}`)}</span>
                 </button>
               ))}

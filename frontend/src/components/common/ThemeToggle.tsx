@@ -1,3 +1,4 @@
+import MaterialIcon from './MaterialIcon';
 import { useThemeStore } from '../../store/themeStore';
 import { useTranslation } from 'react-i18next';
 
@@ -61,7 +62,7 @@ export function ThemeToggle({
             transition: 'all 0.18s ease',
           }}
         >
-          <span>☀️</span>
+          <MaterialIcon icon="LightModeOutlined" size={15} />
           <span>{t('theme.light', 'Sáng')}</span>
         </button>
 
@@ -86,7 +87,7 @@ export function ThemeToggle({
             transition: 'all 0.18s ease',
           }}
         >
-          <span>🌙</span>
+          <MaterialIcon icon="DarkModeOutlined" size={15} />
           <span>{t('theme.dark', 'Tối')}</span>
         </button>
       </div>
@@ -130,9 +131,7 @@ export function ThemeToggle({
           e.currentTarget.style.boxShadow = 'var(--shadow-xs)';
         }}
       >
-        <span style={{ fontSize: size === 'sm' ? '15px' : '17px', lineHeight: 1 }}>
-          {isDark ? '☀️' : '🌙'}
-        </span>
+        <MaterialIcon icon={isDark ? 'LightModeOutlined' : 'DarkModeOutlined'} size={size === 'sm' ? 15 : 17} />
       </button>
     );
   }
@@ -171,7 +170,7 @@ export function ThemeToggle({
         e.currentTarget.style.color = 'var(--color-text)';
       }}
     >
-      <span style={{ fontSize: '15px', lineHeight: 1 }}>{isDark ? '☀️' : '🌙'}</span>
+      <MaterialIcon icon={isDark ? 'LightModeOutlined' : 'DarkModeOutlined'} size={15} />
       {showLabel && (
         <span>
           {isDark

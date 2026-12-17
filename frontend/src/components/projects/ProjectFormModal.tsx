@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ProjectStatus } from '../../types';
@@ -81,21 +82,21 @@ export default function ProjectFormModal({
             className={`${styles.statusOption} ${status === 'active' ? styles.statusOptionActive : ''}`}
             onClick={() => setStatus('active')}
           >
-            🔵 {t('project.status_active', 'Đang thực hiện')}
+            <MaterialIcon icon="Timelapse" size={14} /> {t('project.status_active', 'Đang thực hiện')}
           </button>
           <button
             type="button"
             className={`${styles.statusOption} ${status === 'on_hold' ? styles.statusOptionActive : ''}`}
             onClick={() => setStatus('on_hold')}
           >
-            🟡 {t('project.status_on_hold', 'Tạm dừng')}
+            <MaterialIcon icon="Pause" size={14} /> {t('project.status_on_hold', 'Tạm dừng')}
           </button>
           <button
             type="button"
             className={`${styles.statusOption} ${status === 'completed' ? styles.statusOptionActive : ''}`}
             onClick={() => setStatus('completed')}
           >
-            🟢 {t('project.status_completed', 'Đã hoàn thành')}
+            <MaterialIcon icon="CheckCircle" size={14} /> {t('project.status_completed', 'Đã hoàn thành')}
           </button>
         </div>
       </div>

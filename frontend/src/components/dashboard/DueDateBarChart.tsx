@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useTranslation } from 'react-i18next';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
@@ -39,7 +40,7 @@ export function DueDateBarChart({ isLoading, barData }: DueDateBarChartProps) {
         <div className={`${styles.skeletonBlock} ${styles.barChartPlot}`} />
       ) : barData.every((d) => (Number(d[completedKey]) + Number(d[overdueKey])) === 0) ? (
         <div className={`${styles.emptyState} ${styles.barChartPlot}`}>
-          <span style={{ fontSize: 28 }}>📊</span>
+          <MaterialIcon icon="BarChart" size={28} />
           <p>{t('dashboard.no_data')}</p>
         </div>
       ) : (

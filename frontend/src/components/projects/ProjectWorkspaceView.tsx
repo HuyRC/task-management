@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { memo, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
@@ -105,11 +106,7 @@ export const ProjectWorkspaceView = memo(function ProjectWorkspaceView({
         aria-label={t('common.more', 'Thao tác khác')}
         aria-expanded={moreMenuOpen}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-          <circle cx="5" cy="12" r="2" />
-          <circle cx="12" cy="12" r="2" />
-          <circle cx="19" cy="12" r="2" />
-        </svg>
+        <MaterialIcon icon="MoreHoriz" size={16} />
       </button>
 
       {moreMenuOpen && (
@@ -178,18 +175,7 @@ export const ProjectWorkspaceView = memo(function ProjectWorkspaceView({
               onClick={onBackToProjects}
               title={t('project.back_to_list', 'Danh sách dự án')}
             >
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
+              <MaterialIcon icon="ChevronLeft" size={15} />
               <span>{t('project.sidebar_title', 'Dự án')}</span>
             </button>
 
@@ -268,7 +254,7 @@ export const ProjectWorkspaceView = memo(function ProjectWorkspaceView({
                   onClick={onOpenAiDecompose}
                   title={isEn ? 'Decompose project with AI' : 'Phân tích dự án bằng AI'}
                 >
-                  <span aria-hidden="true">✨</span>
+                  <MaterialIcon icon="AutoAwesome" size={16} />
                   <span>{isEn ? 'AI Decompose' : 'Phân tích AI'}</span>
                 </button>
               )}
@@ -302,7 +288,7 @@ export const ProjectWorkspaceView = memo(function ProjectWorkspaceView({
         <div className={styles.content}>
           {projectTasks.length === 0 ? (
             <div className={styles.emptyState}>
-              <div className={styles.emptyIcon}>📋</div>
+              <div className={styles.emptyIcon}><MaterialIcon icon="AssignmentOutlined" size={32} /></div>
               <h3 className={styles.emptyTitle}>
                 {t('project.empty_tasks_title', 'Dự án chưa có task nào')}
               </h3>

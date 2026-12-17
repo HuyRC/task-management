@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import {
   formatShortRecurringDate,
   useRecurringRuleActions,
@@ -17,11 +18,7 @@ const PRIORITY_DOT: Record<string, string> = {
 
 function PlusCircleIcon({ size = 13 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <path d="M12 8v8" />
-      <path d="M8 12h8" />
-    </svg>
+    <MaterialIcon icon="AddCircleOutlined" size={size} />
   );
 }
 
@@ -124,7 +121,7 @@ export function RecurringEditForm({
         >
           {actions.isSavingEdit
             ? (isEn ? 'Saving...' : 'Đang lưu...')
-            : (isEn ? '✓ Save changes' : '✓ Lưu thay đổi')}
+            : (<><MaterialIcon icon="Check" size={16} /> {isEn ? 'Save changes' : 'Lưu thay đổi'}</>)}
         </button>
       </div>
     </form>

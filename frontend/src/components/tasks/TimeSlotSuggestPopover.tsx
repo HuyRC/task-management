@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { suggestTimeSlotsAI, type TimeSlotSuggestion } from '../../api/ai';
@@ -171,7 +172,7 @@ export default function TimeSlotSuggestPopover({
               onClick={() => setIsOpen(false)}
               aria-label={t('time_suggest.close')}
             >
-              ✕
+              <MaterialIcon icon="Close" size={16} />
             </button>
           </div>
 

@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { memo, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
@@ -153,7 +154,7 @@ export const CalendarSidebar = memo(function CalendarSidebar({
                 aria-label={t('time_suggest.close', { defaultValue: 'Đóng' })}
                 style={{ fontSize: '13px', lineHeight: 1, padding: '2px 4px' }}
               >
-                ✕
+                <MaterialIcon icon="Close" size={16} />
               </button>
             )}
           </div>
@@ -200,7 +201,7 @@ export const CalendarSidebar = memo(function CalendarSidebar({
                       <span>
                         {t('calendar.group_completed')} ({groupedInspector.completed.length})
                       </span>
-                      <span>{showCompletedInDay ? '▾' : '▸'}</span>
+                      <span><MaterialIcon icon={showCompletedInDay ? 'ArrowDropDown' : 'ChevronRight'} size={16} /></span>
                     </button>
                     {showCompletedInDay && groupedInspector.completed.map(renderTaskCard)}
                   </div>

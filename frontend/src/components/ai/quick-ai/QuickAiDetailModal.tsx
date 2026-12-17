@@ -1,3 +1,4 @@
+import MaterialIcon from '../../common/MaterialIcon';
 import { memo } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -82,7 +83,7 @@ export const QuickAiDetailModal = memo(function QuickAiDetailModal({
             }}
             aria-label={t('common.close')}
           >
-            ✕
+            <MaterialIcon icon="Close" size={16} />
           </button>
         </div>
         <div className={styles.detailBody}>

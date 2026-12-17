@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -78,7 +79,7 @@ export default function RecurringTasksModal({ isOpen, onClose, onCreateNew }: Pr
                   onCreateNew();
                 }}
               >
-                + {isEn ? 'New schedule' : 'Tạo lịch mới'}
+                <MaterialIcon icon="Add" size={16} /> {isEn ? 'New schedule' : 'Tạo lịch mới'}
               </button>
             )}
             <button
@@ -87,7 +88,7 @@ export default function RecurringTasksModal({ isOpen, onClose, onCreateNew }: Pr
               onClick={() => (actions.editingRule ? actions.setEditingRule(null) : onClose())}
               aria-label="Close"
             >
-              ✕
+              <MaterialIcon icon="Close" size={16} />
             </button>
           </div>
         </div>
@@ -124,7 +125,7 @@ export default function RecurringTasksModal({ isOpen, onClose, onCreateNew }: Pr
                   onCreateNew();
                 }}
               >
-                + {isEn ? 'Create your first schedule' : 'Tạo lịch định kỳ đầu tiên'}
+                <MaterialIcon icon="Add" size={16} /> {isEn ? 'Create your first schedule' : 'Tạo lịch định kỳ đầu tiên'}
               </button>
             </div>
           ) : (

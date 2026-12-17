@@ -1,3 +1,4 @@
+import MaterialIcon from '../../common/MaterialIcon';
 import { useState, useRef, useEffect, useCallback, useMemo, useId } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -394,7 +395,7 @@ export default function QuickAiTaskBar({
                   original: (attachedImage.file.size / (1024 * 1024)).toFixed(1),
                 })}
               >
-                ⚡ {(attachedImage.compressedSize / 1024).toFixed(0)}KB
+                <MaterialIcon icon="Bolt" size={13} /> {(attachedImage.compressedSize / 1024).toFixed(0)}KB
               </span>
             ) : null}
             <button
@@ -418,7 +419,7 @@ export default function QuickAiTaskBar({
             >
               {isPlayingAudio ? <PauseIcon size={9} /> : <PlayIcon size={9} />}
             </button>
-            <span>🎙️ {formatAudioTime(attachedAudio.duration || recordingSeconds)}</span>
+            <span><MaterialIcon icon="MicNone" size={14} /> {formatAudioTime(attachedAudio.duration || recordingSeconds)}</span>
             <button
               type="button"
               className={styles.imageRemoveBtn}

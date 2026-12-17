@@ -1,3 +1,4 @@
+import MaterialIcon from '../../common/MaterialIcon';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -9,10 +10,7 @@ import uploadStyles from '../../tasks/AttachmentUpload.module.css';
 
 export function FeedbackIcon({ size }: { size: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7" />
-      <path d="m17 3 4 4-10 10-5 1 1-5z" />
-    </svg>
+    <MaterialIcon icon="RateReviewOutlined" size={size} />
   );
 }
 
@@ -52,11 +50,11 @@ function FeedbackImage({ attachment, index, disabled, onRemove }: {
       </button>
       <button type="button" className={styles.removeImage} disabled={disabled}
         aria-label={t('chatbot.remove_image', { name: `${index + 1} · ${file.name}` })}
-        onClick={onRemove}>×</button>
+        onClick={onRemove}><MaterialIcon icon="Close" size={16} /></button>
       <dialog ref={dialog} onClose={() => setPreviewOpen(false)} className={styles.imageDialog} aria-label={label}>
         <header><span>{file.name}</span>
           <button type="button" className={styles.iconBtn} aria-label={t('chatbot.close')}
-            onClick={() => dialog.current?.close()}>×</button>
+            onClick={() => dialog.current?.close()}><MaterialIcon icon="Close" size={16} /></button>
         </header>
         {previewOpen && <img ref={previewRef} alt={file.name} />}
       </dialog>
@@ -190,10 +188,7 @@ export default function FeedbackForm({ open, onClose }: { open: boolean; onClose
         </div>
         <button type="button" className={styles.iconBtn} onClick={onClose}
           title={t('chatbot.close')} aria-label={t('chatbot.close')}>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
+          <MaterialIcon icon="Close" size={16} />
         </button>
       </header>
       <form className={styles.feedbackForm} onSubmit={(e) => void handleSubmitFeedback(e)}>
@@ -263,9 +258,7 @@ export default function FeedbackForm({ open, onClose }: { open: boolean; onClose
               onClick={() => imageInputRef.current?.click()}
               onDragOver={e => e.preventDefault()}
               onDrop={e => { e.preventDefault(); void addImages(e.dataTransfer.files); }}>
-              <svg className={uploadStyles.uploadIconWrapper} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
-              </svg>
+              <MaterialIcon icon="FileUploadOutlined" size={22} className={uploadStyles.uploadIconWrapper} />
               <span className={uploadStyles.dropZoneText}>
                 {t(isCheckingImages ? 'chatbot.checking_images' : 'chatbot.choose_images')}
               </span>

@@ -1,3 +1,5 @@
+import MaterialIcon from '../../common/MaterialIcon';
+import { PriorityIcon } from '../../common/Icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { decomposeProjectAI, type AiDecomposedTask } from '../../../api/ai';
@@ -25,9 +27,9 @@ export default function AiDecomposeModal({ project, onClose }: Props) {
   const createTasksBatch = useCreateTasksBatch();
 
   const priorityLabel: Record<string, string> = {
-    high: isEn ? '🔴 High' : '🔴 Cao',
-    medium: isEn ? '🟡 Medium' : '🟡 Trung bình',
-    low: isEn ? '🟢 Low' : '🟢 Thấp',
+    high: isEn ? 'High' : 'Cao',
+    medium: isEn ? 'Medium' : 'Trung bình',
+    low: isEn ? 'Low' : 'Thấp',
   };
 
   const [step, setStep] = useState<Step>('input');
@@ -137,7 +139,7 @@ export default function AiDecomposeModal({ project, onClose }: Props) {
         {/* --- Header --- */}
         <div className={styles.header}>
           <div className={styles.headerLeft}>
-            <span className={styles.aiIcon}>✨</span>
+            <span className={styles.aiIcon}><MaterialIcon icon="AutoAwesome" size={22} /></span>
             <div>
               <h2 className={styles.title}>
                 {isEn ? 'AI Project Decomposer' : 'Trợ lý phân tích dự án AI'}
@@ -153,13 +155,13 @@ export default function AiDecomposeModal({ project, onClose }: Props) {
               </p>
             </div>
           </div>
-          <button className={styles.closeBtn} onClick={onClose} title={isEn ? 'Close' : 'Đóng'}>✕</button>
+          <button className={styles.closeBtn} onClick={onClose} title={isEn ? 'Close' : 'Đóng'}><MaterialIcon icon="Close" size={18} /></button>
         </div>
 
         {/* --- Step Indicator --- */}
         <div className={styles.stepBar}>
           <div className={`${styles.stepItem} ${step === 'input' ? styles.stepActive : styles.stepDone}`}>
-            <span className={styles.stepNum}>{step === 'preview' ? '✓' : '1'}</span>
+            <span className={styles.stepNum}>{step === 'preview' ? <MaterialIcon icon="Check" size={14} /> : '1'}</span>
             <span>{isEn ? 'Project description' : 'Mô tả dự án'}</span>
           </div>
           <div className={styles.stepLine} />
@@ -204,13 +206,13 @@ export default function AiDecomposeModal({ project, onClose }: Props) {
 
               {error && (
                 <div className={styles.errorBox} title={error}>
-                  <span className={styles.errorIcon}>⚠️</span>
+                  <span className={styles.errorIcon}><MaterialIcon icon="WarningAmber" size={18} /></span>
                   <span className={styles.errorText}>{error}</span>
                 </div>
               )}
 
               <div className={styles.hint}>
-                <span>💡</span>
+                <MaterialIcon icon="LightbulbOutlined" size={18} />
                 <span>
                   {isEn
                     ? 'AI will generate 5–15 tailored tasks for your project, including title, description, priority, and estimated days.'
@@ -226,8 +228,8 @@ export default function AiDecomposeModal({ project, onClose }: Props) {
               <div className={styles.previewHeader}>
                 <span className={styles.previewCount}>
                   {isEn
-                    ? `🎯 ${tasks.length} suggested tasks`
-                    : `🎯 ${tasks.length} công việc được đề xuất`}
+                    ? `${tasks.length} suggested tasks`
+                    : `${tasks.length} công việc được đề xuất`}
                 </span>
                 <button
                   type="button"
@@ -249,7 +251,7 @@ export default function AiDecomposeModal({ project, onClose }: Props) {
                   >
                     <div className={styles.taskCheckbox}>
                       <div className={`${styles.checkbox} ${task.selected ? styles.checkboxChecked : ''}`}>
-                        {task.selected && <span>✓</span>}
+                        {task.selected && <MaterialIcon icon="Check" size={14} />}
                       </div>
                     </div>
                     <div className={styles.taskContent}>
@@ -259,14 +261,14 @@ export default function AiDecomposeModal({ project, onClose }: Props) {
                           className={styles.priorityBadge}
                           style={{ color: PRIORITY_COLORS[task.priority], borderColor: PRIORITY_COLORS[task.priority] + '44', background: PRIORITY_COLORS[task.priority] + '14' }}
                         >
-                          {priorityLabel[task.priority]}
+                          <PriorityIcon priority={task.priority} /> {priorityLabel[task.priority]}
                         </span>
                       </div>
                       {task.description && (
                         <p className={styles.taskDesc}>{task.description}</p>
                       )}
                       <span className={styles.taskMeta}>
-                        {isEn ? `⏱ ~${task.estimated_days} day(s)` : `⏱ ~${task.estimated_days} ngày`}
+                        <MaterialIcon icon="TimerOutlined" size={13} /> {isEn ? `~${task.estimated_days} day(s)` : `~${task.estimated_days} ngày`}
                       </span>
                     </div>
                   </div>
@@ -291,7 +293,7 @@ export default function AiDecomposeModal({ project, onClose }: Props) {
                 {loading ? (
                   <><span className={styles.spinner} /> {isEn ? 'Analyzing...' : 'Đang phân tích...'}</>
                 ) : (
-                  <>{isEn ? '✨ Analyze with AI' : '✨ Phân tích với AI'}</>
+                  <><MaterialIcon icon="AutoAwesome" size={16} /> {isEn ? 'Analyze with AI' : 'Phân tích với AI'}</>
                 )}
               </button>
             </>
@@ -302,7 +304,7 @@ export default function AiDecomposeModal({ project, onClose }: Props) {
                 onClick={() => setStep('input')}
                 disabled={creating}
               >
-                {isEn ? '← Back' : '← Quay lại'}
+                <MaterialIcon icon="ArrowBack" size={16} /> {isEn ? 'Back' : 'Quay lại'}
               </button>
               <button
                 className={styles.createBtn}
@@ -312,7 +314,7 @@ export default function AiDecomposeModal({ project, onClose }: Props) {
                 {creating ? (
                   <><span className={styles.spinner} /> {isEn ? 'Creating...' : 'Đang tạo...'}</>
                 ) : (
-                  <>{isEn ? `✅ Create ${selectedCount} task(s)` : `✅ Tạo ${selectedCount} công việc`}</>
+                  <><MaterialIcon icon="Check" size={16} /> {isEn ? `Create ${selectedCount} task(s)` : `Tạo ${selectedCount} công việc`}</>
                 )}
               </button>
             </>

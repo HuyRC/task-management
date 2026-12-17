@@ -1,3 +1,4 @@
+import MaterialIcon from '../components/common/MaterialIcon';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -212,20 +213,7 @@ export default function NotificationsPage() {
       title={t('notifications_page.refresh')}
       aria-label={t('notifications_page.refresh')}
     >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        style={{ animation: isFetching ? 'spin 1s linear infinite' : 'none' }}
-        aria-hidden="true"
-      >
-        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
-      </svg>
+      <MaterialIcon icon="Refresh" size={16} style={{ animation: isFetching ? 'spin 1s linear infinite' : 'none' }} />
       {isMobile && <span>{t('notifications_page.refresh')}</span>}
     </button>
   );
@@ -237,10 +225,7 @@ export default function NotificationsPage() {
       onClick={handleMarkAllRead}
       disabled={unreadCount === 0 || markAllMutation.isPending}
     >
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M18 6L7 17l-5-5" />
-        <path d="m22 10-7.5 7.5L13 16" />
-      </svg>
+      <MaterialIcon icon="DoneAll" size={15} />
       <span>{t(isMobile ? 'notifications_page.mark_all_read_short' : 'notifications_page.mark_all_read')}</span>
     </button>
   );
@@ -259,10 +244,7 @@ export default function NotificationsPage() {
       disabled={readCount === 0 || clearReadMutation.isPending}
       title={confirmClearRead ? t('task_list.confirm_delete_hint') : undefined}
     >
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <polyline points="3 6 5 6 21 6" />
-        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-      </svg>
+      <MaterialIcon icon="DeleteOutlined" size={15} />
       <span>{clearReadLabel}</span>
     </button>
   );
@@ -301,11 +283,7 @@ export default function NotificationsPage() {
             className={styles.navItem}
             onClick={() => navigate('/tasks')}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-              <path d="M9 12l2 2 4-4" /><path d="M9 17h6" />
-            </svg>
+            <MaterialIcon icon="AssignmentOutlined" size={18} />
             <span>{t('common.all_tasks')}</span>
           </button>
 
@@ -325,12 +303,7 @@ export default function NotificationsPage() {
             onClick={() => navigate('/recurring')}
             title={t('common.recurring')}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m17 2 4 4-4 4" />
-              <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
-              <path d="m7 22-4-4 4-4" />
-              <path d="M21 13v1a4 4 0 0 1-4 4H3" />
-            </svg>
+            <MaterialIcon icon="Repeat" size={18} />
             <span>{t('common.recurring')}</span>
           </button>
 
@@ -341,9 +314,7 @@ export default function NotificationsPage() {
             onClick={() => navigate('/projects')}
             title={t('common.projects')}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-            </svg>
+            <MaterialIcon icon="FolderOutlined" size={18} />
             <span>{t('common.projects')}</span>
           </button>
 
@@ -355,12 +326,7 @@ export default function NotificationsPage() {
             className={styles.navItem}
             onClick={() => navigate('/dashboard')}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <rect x="14" y="14" width="7" height="7" rx="1" />
-            </svg>
+            <MaterialIcon icon="DashboardOutlined" size={18} />
             <span>{t('dashboard.title')}</span>
           </button>
 
@@ -370,10 +336,7 @@ export default function NotificationsPage() {
             className={styles.navItem}
             onClick={() => navigate('/account')}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-            </svg>
+            <MaterialIcon icon="PersonOutlined" size={18} />
             <span>{t('common.account')}</span>
           </button>
         </nav>
@@ -422,11 +385,7 @@ export default function NotificationsPage() {
               onClick={signOut}
               title={t('common.logout')}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
+              <MaterialIcon icon="Logout" size={18} />
             </button>
           </div>
         </div>
@@ -522,11 +481,7 @@ export default function NotificationsPage() {
                       }
                     }}
                   >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <circle cx="5" cy="12" r="1.6" />
-                      <circle cx="12" cy="12" r="1.6" />
-                      <circle cx="19" cy="12" r="1.6" />
-                    </svg>
+                    <MaterialIcon icon="MoreHoriz" size={18} />
                   </button>
                   <div id="notification-bulk-actions" className={styles.bulkActionsDropdown} hidden={!bulkActionsOpen}>
                     {markAllButton}
@@ -566,10 +521,7 @@ export default function NotificationsPage() {
             ) : filteredList.length === 0 ? (
               <div className={styles.emptyState}>
                 <div className={styles.emptyIconCircle}>
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                  </svg>
+                  <MaterialIcon icon="NotificationsNone" size={28} />
                 </div>
                 <h3 className={styles.emptyTitle}>
                   {activeTab === 'unread'
@@ -668,11 +620,7 @@ export default function NotificationsPage() {
                                     }}
                                     title={t('notifications_page.view_task')}
                                   >
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                                      <polyline points="15 3 21 3 21 9" />
-                                      <line x1="10" y1="14" x2="21" y2="3" />
-                                    </svg>
+                                    <MaterialIcon icon="OpenInNew" size={13} />
                                     <span>
                                       {notif.task?.title
                                         ? notif.task.title
@@ -706,7 +654,7 @@ export default function NotificationsPage() {
                                     setOpenCardActionsId(actionsOpen ? null : notif.id);
                                   }}
                                 >
-                                  <span aria-hidden="true">⋯</span>
+                                  <MaterialIcon icon="MoreHoriz" size={18} />
                                 </button>
                               )}
                               {(!isMobile || actionsOpen) && (
@@ -718,14 +666,9 @@ export default function NotificationsPage() {
                                     title={toggleReadLabel}
                                   >
                                     {notif.is_read ? (
-                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <circle cx="12" cy="12" r="9" />
-                                        <path d="M12 8v4l2.5 2.5" />
-                                      </svg>
+                                      <MaterialIcon icon="AccessTime" size={15} />
                                     ) : (
-                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-                                        <polyline points="20 6 9 17 4 12" />
-                                      </svg>
+                                      <MaterialIcon icon="Check" size={15} />
                                     )}
                                     {isMobile && <span>{toggleReadLabel}</span>}
                                   </button>
@@ -739,10 +682,7 @@ export default function NotificationsPage() {
                                     disabled={deleteMutation.isPending}
                                   >
                                     {confirmDeleteId === notif.id ? t('task_list.confirm_action') : (
-                                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <polyline points="3 6 5 6 21 6" />
-                                        <path d="M19 6v14a2 2 0 0 1-2 2H7V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                      </svg>
+                                      <MaterialIcon icon="DeleteOutlined" size={15} />
                                     )}
                                     {isMobile && confirmDeleteId !== notif.id && <span>{t('notifications_page.delete')}</span>}
                                   </button>

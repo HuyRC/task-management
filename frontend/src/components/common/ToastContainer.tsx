@@ -1,3 +1,4 @@
+import MaterialIcon from './MaterialIcon';
 import { useState } from 'react';
 import { useToastStore } from '../../store/toastStore';
 import type { Toast, ToastType } from '../../store/toastStore';
@@ -36,35 +37,21 @@ const COLORS: Record<ToastType, { bg: string; border: string; color: string; ico
 function renderToastIcon(type: ToastType) {
   if (type === 'success') {
     return (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="20 6 9 17 4 12" />
-      </svg>
+      <MaterialIcon icon="Check" size={15} />
     );
   }
   if (type === 'error') {
     return (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10" />
-        <line x1="15" y1="9" x2="9" y2="15" />
-        <line x1="9" y1="9" x2="15" y2="15" />
-      </svg>
+      <MaterialIcon icon="CancelOutlined" size={15} />
     );
   }
   if (type === 'warning') {
     return (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-        <path d="M12 9v4" />
-        <path d="M12 17h.01" />
-      </svg>
+      <MaterialIcon icon="WarningAmber" size={15} />
     );
   }
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <line x1="12" y1="16" x2="12" y2="12" />
-      <line x1="12" y1="8" x2="12.01" y2="8" />
-    </svg>
+    <MaterialIcon icon="InfoOutlined" size={15} />
   );
 }
 
@@ -131,7 +118,7 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
           justifyContent: 'center',
         }}
       >
-        ✕
+        <MaterialIcon icon="Close" size={16} />
       </button>
     </div>
   );

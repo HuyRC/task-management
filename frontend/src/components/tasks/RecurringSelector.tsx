@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -232,7 +233,7 @@ export default function RecurringSelector({ value, onChange, startDate, startTim
               onClick={handleTurnOff}
               title={isEn ? 'Disable recurring schedule' : 'Tắt lịch lặp lại'}
             >
-              <span>✕</span>
+              <MaterialIcon icon="Close" size={14} />
               <span>{isEn ? 'Clear' : 'Bỏ lặp'}</span>
             </button>
           )}
@@ -324,7 +325,7 @@ export default function RecurringSelector({ value, onChange, startDate, startTim
                   onClick={() => setConfigOpen(false)}
                   aria-label="Close"
                 >
-                  ✕
+                  <MaterialIcon icon="Close" size={16} />
                 </button>
               </div>
 
@@ -430,7 +431,7 @@ export default function RecurringSelector({ value, onChange, startDate, startTim
                           </span>
                         )}
                       </span>
-                      <span className={styles.monthTriggerChevron}>▾</span>
+                      <MaterialIcon icon="ArrowDropDown" size={16} className={styles.monthTriggerChevron} />
                     </button>
 
                     {monthPickerRect && (
@@ -484,7 +485,7 @@ export default function RecurringSelector({ value, onChange, startDate, startTim
                                 {isEn ? `Month ${selectedMonth}` : `Tháng ${selectedMonth}`}
                               </span>
                             </span>
-                            <span className={styles.monthTriggerChevron}>▾</span>
+                            <MaterialIcon icon="ArrowDropDown" size={16} className={styles.monthTriggerChevron} />
                           </button>
                         </div>
 
@@ -513,7 +514,7 @@ export default function RecurringSelector({ value, onChange, startDate, startTim
                                 {isEn ? `Day ${selectedDay}` : `Ngày ${selectedDay}`}
                               </span>
                             </span>
-                            <span className={styles.monthTriggerChevron}>▾</span>
+                            <MaterialIcon icon="ArrowDropDown" size={16} className={styles.monthTriggerChevron} />
                           </button>
                         </div>
                       </div>
@@ -697,7 +698,7 @@ export default function RecurringSelector({ value, onChange, startDate, startTim
                   onClick={handleApply}
                   disabled={isInvalidSchedule}
                 >
-                  ✓ {isEn ? 'Apply schedule' : 'Áp dụng lịch'}
+                  <MaterialIcon icon="Check" size={16} /> {isEn ? 'Apply schedule' : 'Áp dụng lịch'}
                 </button>
               </div>
             </div>

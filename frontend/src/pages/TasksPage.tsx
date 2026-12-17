@@ -1,3 +1,4 @@
+import MaterialIcon from '../components/common/MaterialIcon';
 import { useState, useCallback, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -302,7 +303,7 @@ export default function TasksPage() {
             aria-label={t('task_list.close_navigation')}
             onClick={closeNavigation}
           >
-            <span aria-hidden="true">×</span>
+            <MaterialIcon icon="Close" size={18} />
           </button>
         </div>
 
@@ -317,12 +318,7 @@ export default function TasksPage() {
             }}
             title={t('common.all_tasks')}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-              <path d="M9 12l2 2 4-4" />
-              <path d="M9 17h6" />
-            </svg>
+            <MaterialIcon icon="AssignmentOutlined" size={18} />
             <span>{t('common.all_tasks')}</span>
           </button>
 
@@ -344,12 +340,7 @@ export default function TasksPage() {
             onClick={() => navigateFromSidebar('/recurring')}
             title={t('common.recurring')}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m17 2 4 4-4 4" />
-              <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
-              <path d="m7 22-4-4 4-4" />
-              <path d="M21 13v1a4 4 0 0 1-4 4H3" />
-            </svg>
+            <MaterialIcon icon="Repeat" size={18} />
             <span>{t('common.recurring')}</span>
           </button>
 
@@ -361,9 +352,7 @@ export default function TasksPage() {
               title={t('common.projects')}
               style={{ cursor: 'pointer', userSelect: 'none' }}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-              </svg>
+              <MaterialIcon icon="FolderOutlined" size={18} style={{ flexShrink: 0 }} />
               <span style={{ flex: 1 }}>{t('common.projects')}</span>
               {projects.length > 0 && (
                 <span className={styles.badgePill} style={{ background: 'var(--color-surface-2)', color: 'var(--color-text-muted)' }}>
@@ -381,16 +370,11 @@ export default function TasksPage() {
                 title="Tạo dự án mới"
                 aria-label="Tạo dự án mới"
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
+                <MaterialIcon icon="Add" size={13} />
               </button>
               {/* Chevron indicator */}
               <span className={`${styles.chevronIcon} ${projectsExpanded ? styles.chevronExpanded : ''}`}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
+                <MaterialIcon icon="ExpandMore" size={14} />
               </span>
             </div>
 
@@ -432,9 +416,7 @@ export default function TasksPage() {
                       onClick={() => navigateFromSidebar('/projects')}
                     >
                       <span>{t('project.manage_projects', 'Quản lý dự án')}</span>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <polyline points="9 18 15 12 9 6" />
-                      </svg>
+                      <MaterialIcon icon="ChevronRight" size={12} />
                     </button>
                   </>
                 )}
@@ -451,12 +433,7 @@ export default function TasksPage() {
             onClick={() => navigateFromSidebar('/dashboard')}
             title={t('common.dashboard')}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <rect x="14" y="14" width="7" height="7" rx="1" />
-            </svg>
+            <MaterialIcon icon="DashboardOutlined" size={18} />
             <span>{t('common.dashboard')}</span>
           </button>
 
@@ -467,10 +444,7 @@ export default function TasksPage() {
             onClick={() => navigateFromSidebar('/account')}
             title={t('common.account')}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-            </svg>
+            <MaterialIcon icon="PersonOutlined" size={18} />
             <span>{t('common.account')}</span>
           </button>
         </nav>
@@ -520,12 +494,7 @@ export default function TasksPage() {
               id="sign-out-btn"
               title={t('common.logout')}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
+              <MaterialIcon icon="Logout" size={20} />
             </button>
           </div>
         </div>
@@ -545,9 +514,7 @@ export default function TasksPage() {
                 aria-expanded={navigationOpen}
                 onClick={() => setNavigationOpen(true)}
               >
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
+                <MaterialIcon icon="Menu" size={20} />
               </button>
             )} />
           ) : (
@@ -580,11 +547,7 @@ export default function TasksPage() {
                 onClick={() => setViewMode('list')}
                 title={t('common.view_list')}
               >
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <rect x="1" y="2" width="14" height="2.5" rx="1.25" fill="currentColor" />
-                  <rect x="1" y="6.75" width="14" height="2.5" rx="1.25" fill="currentColor" />
-                  <rect x="1" y="11.5" width="14" height="2.5" rx="1.25" fill="currentColor" />
-                </svg>
+                <MaterialIcon icon="ViewListOutlined" size={14} />
                 <span>{t('common.view_list')}</span>
               </button>
               <button
@@ -596,11 +559,7 @@ export default function TasksPage() {
                 onClick={() => setViewMode('kanban')}
                 title={t('common.view_kanban')}
               >
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <rect x="1" y="2" width="4" height="12" rx="1.5" fill="currentColor" />
-                  <rect x="6" y="2" width="4" height="9" rx="1.5" fill="currentColor" />
-                  <rect x="11" y="2" width="4" height="6" rx="1.5" fill="currentColor" />
-                </svg>
+                <MaterialIcon icon="ViewKanbanOutlined" size={14} />
                 <span>{t('common.view_kanban')}</span>
               </button>
               <button
@@ -612,10 +571,7 @@ export default function TasksPage() {
                 onClick={() => setViewMode('calendar')}
                 title={t('common.view_calendar')}
               >
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <rect x="1" y="3" width="14" height="12" rx="2" stroke="currentColor" strokeWidth="1.5" fill="none" />
-                  <path d="M5 1v4M11 1v4M1 7h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
+                <MaterialIcon icon="CalendarMonthOutlined" size={14} />
                 <span>{t('common.view_calendar')}</span>
               </button>
             </SlidingPillTrack>
@@ -628,10 +584,7 @@ export default function TasksPage() {
               onClick={() => setIsQuickAiOpen(true)}
               title={t('quick_ai.btn_open_tooltip', { defaultValue: 'Mở Trợ lý tạo việc bằng AI (Ctrl + Q)' })}
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={styles.quickAiSparkle}>
-                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-                <path d="M5 3v4M19 17v4M3 5h4M17 19h4" />
-              </svg>
+              <MaterialIcon icon="AutoAwesome" size={15} className={styles.quickAiSparkle} />
               <span>{isMobile ? 'Quick AI' : t('quick_ai.btn_open', { defaultValue: 'Tạo bằng AI' })}</span>
               <kbd className={styles.quickAiKbd}>Ctrl Q</kbd>
             </button>

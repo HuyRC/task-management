@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { RecurringStats } from '../../api/analytics';
@@ -43,12 +44,7 @@ export function RecurringStatsCard({ isEn, recurring }: RecurringStatsCardProps)
           <div className={styles.recurringStatTop}>
             <span className={styles.recurringValue}>{recurring?.active_rules ?? 0}</span>
             <span className={styles.recurringIcon}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m17 2 4 4-4 4" />
-                <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
-                <path d="m7 22-4-4 4-4" />
-                <path d="M21 13v1a4 4 0 0 1-4 4H3" />
-              </svg>
+              <MaterialIcon icon="Repeat" size={16} />
             </span>
           </div>
           <span className={styles.recurringLabel}>{t('dashboard.active_rules')}</span>
@@ -76,7 +72,7 @@ export function RecurringStatsCard({ isEn, recurring }: RecurringStatsCardProps)
               className={styles.recurringViewAllBtn}
               onClick={() => navigate('/recurring')}
             >
-              {t('dashboard.recurring_view_all')} →
+              {t('dashboard.recurring_view_all')} <MaterialIcon icon="ArrowForward" size={14} />
             </button>
           </div>
         </div>
@@ -85,13 +81,7 @@ export function RecurringStatsCard({ isEn, recurring }: RecurringStatsCardProps)
           <div className={styles.recurringStatTop}>
             <span className={styles.recurringValue}>{shareLabel(recDone, recTotal)}</span>
             <span className={styles.recurringIcon}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-                <path d="m9 16 2 2 4-4" />
-              </svg>
+              <MaterialIcon icon="CalendarMonthOutlined" size={16} />
             </span>
           </div>
           <span className={styles.recurringLabel}>{t('dashboard.recurring_tasks')}</span>
@@ -112,10 +102,7 @@ export function RecurringStatsCard({ isEn, recurring }: RecurringStatsCardProps)
           <div className={styles.recurringStatTop}>
             <span className={styles.recurringValue}>{shareLabel(oneDone, oneTotal)}</span>
             <span className={styles.recurringIcon}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-              </svg>
+              <MaterialIcon icon="EditOutlined" size={16} />
             </span>
           </div>
           <span className={styles.recurringLabel}>{t('dashboard.one_off_tasks')}</span>

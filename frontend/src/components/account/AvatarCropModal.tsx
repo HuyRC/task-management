@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Modal from '../common/Modal';
@@ -213,7 +214,7 @@ export function AvatarCropModal({
             disabled={zoom <= MIN_ZOOM || isUploading}
             aria-label="Zoom out"
           >
-            −
+            <MaterialIcon icon="ZoomOut" size={16} />
           </button>
           <input
             type="range"
@@ -232,7 +233,7 @@ export function AvatarCropModal({
             disabled={zoom >= MAX_ZOOM || isUploading}
             aria-label="Zoom in"
           >
-            +
+            <MaterialIcon icon="ZoomIn" size={16} />
           </button>
           <span className={styles.zoomValue}>{zoom.toFixed(1)}×</span>
         </div>

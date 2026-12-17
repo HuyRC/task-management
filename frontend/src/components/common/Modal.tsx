@@ -1,3 +1,4 @@
+import MaterialIcon from './MaterialIcon';
 import { type ReactNode, useEffect } from 'react';
 import styles from './Modal.module.css';
 
@@ -51,7 +52,7 @@ export default function Modal({
             onClick={onClose}
             aria-label="Đóng"
           >
-            ✕
+            <MaterialIcon icon="Close" size={16} />
           </button>
         </div>
         <div className={styles.body}>{children}</div>

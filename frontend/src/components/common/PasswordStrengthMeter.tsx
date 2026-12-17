@@ -1,3 +1,4 @@
+import MaterialIcon from './MaterialIcon';
 import { useTranslation } from 'react-i18next';
 import { checkPasswordStrength } from '../../utils/password';
 
@@ -70,7 +71,9 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
               fontWeight: r.ok ? 600 : 400,
             }}
           >
-            <span>{r.ok ? '✓' : '○'}</span>
+            <span role="img" aria-label={t(r.ok ? 'account.pw_rule_met' : 'account.pw_rule_unmet')}>
+              <MaterialIcon icon={r.ok ? 'Check' : 'RadioButtonUnchecked'} size={12} />
+            </span>
             <span>{r.label}</span>
           </span>
         ))}

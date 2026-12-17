@@ -1,3 +1,4 @@
+import MaterialIcon from './MaterialIcon';
 import { useId, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMobileViewport } from '../../hooks/useMobileViewport';
@@ -48,9 +49,7 @@ export default function MobilePageNavigation({ children, sidebarClassName, title
           aria-controls={id}
           onClick={() => drawerRef.current?.showModal()}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
+          <MaterialIcon icon="Menu" size={20} />
         </button>
       )} />
       <dialog
@@ -72,9 +71,7 @@ export default function MobilePageNavigation({ children, sidebarClassName, title
             aria-label={t('task_list.close_navigation')}
             onClick={() => drawerRef.current?.close()}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
+            <MaterialIcon icon="Close" size={20} />
           </button>
           {sidebar}
         </div>

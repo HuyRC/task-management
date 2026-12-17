@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTasks } from '../../hooks/useTasks';
@@ -341,7 +342,7 @@ export default function TaskList({
   if (isError) {
     return (
       <div className={styles.emptyState}>
-        <div className={styles.emptyStateIcon}>⚠️</div>
+        <div className={styles.emptyStateIcon}><MaterialIcon icon="WarningAmber" size={32} /></div>
         <p className={styles.emptyStateTitle}>{t('task_list.load_error')}</p>
       </div>
     );
@@ -350,7 +351,7 @@ export default function TaskList({
   if (!tasks || tasks.length === 0) {
     return (
       <div className={styles.emptyState}>
-        <div className={styles.emptyStateIcon}>✦</div>
+        <div className={styles.emptyStateIcon}><MaterialIcon icon="AutoAwesome" size={32} /></div>
         <p className={styles.emptyStateTitle}>{t('task_list.empty_title')}</p>
         <p className={styles.emptyStateSub}>{t('task_list.empty_hint')}</p>
       </div>
@@ -367,7 +368,7 @@ export default function TaskList({
   if (filteredTasks.length === 0 && hasActiveFilters) {
     return (
       <div className={styles.emptyState}>
-        <div className={styles.emptyStateIcon}>🔍</div>
+        <div className={styles.emptyStateIcon}><MaterialIcon icon="Search" size={32} /></div>
         <p className={styles.emptyStateTitle}>{t('task_list.no_results')}</p>
         <p className={styles.emptyStateSub}>
           {t('task_list.adjust_filters')}
@@ -444,9 +445,7 @@ export default function TaskList({
           >
             <summary className={styles.displayTrigger}>
               {t('pagination.display_options')}
-              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
+              <MaterialIcon icon="ExpandMore" size={14} />
             </summary>
             <div className={styles.displayOptions}>
               {(['infinite', 'pages'] as const).map((option) => (
@@ -464,7 +463,7 @@ export default function TaskList({
                   }}
                 >
                   {t(option === 'infinite' ? 'pagination.mode_infinite' : 'pagination.mode_pages')}
-                  {mode === option && <span aria-hidden="true">✓</span>}
+                  {mode === option && <MaterialIcon icon="Check" size={14} />}
                 </button>
               ))}
             </div>
@@ -485,10 +484,7 @@ export default function TaskList({
               onClick={() => handleModeChange('pages')}
               title={t('pagination.mode_pages', 'Phân trang')}
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <rect width="18" height="18" x="3" y="3" rx="2" />
-                <path d="M3 9h18M9 21V9" />
-              </svg>
+              <MaterialIcon icon="ViewQuiltOutlined" size={13} />
               <span>{t('pagination.mode_pages', 'Phân trang')}</span>
             </button>
 
@@ -498,9 +494,7 @@ export default function TaskList({
               onClick={() => handleModeChange('infinite')}
               title={t('pagination.mode_infinite', 'Cuộn vô tận')}
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 5v14M19 12l-7 7-7-7" />
-              </svg>
+              <MaterialIcon icon="ArrowDownward" size={13} />
               <span>{t('pagination.mode_infinite', 'Cuộn vô tận')}</span>
             </button>
           </div>
@@ -538,7 +532,7 @@ export default function TaskList({
             title={t('pagination.prev_page', 'Trang trước')}
             aria-label="Previous page"
           >
-            ‹
+            <MaterialIcon icon="ChevronLeft" size={18} />
           </button>
 
           {/* Page number list */}
@@ -569,7 +563,7 @@ export default function TaskList({
             title={t('pagination.next_page', 'Trang sau')}
             aria-label="Next page"
           >
-            ›
+            <MaterialIcon icon="ChevronRight" size={18} />
           </button>
 
           {/* Last page button */}
@@ -606,7 +600,7 @@ export default function TaskList({
                   style={{ width: 'auto', padding: '6px 16px' }}
                   onClick={handleLoadMore}
                 >
-                  {t('pagination.load_more', 'Tải thêm công việc')} ↓
+                  {t('pagination.load_more', 'Tải thêm công việc')} <MaterialIcon icon="ArrowDownward" size={14} />
                 </button>
               )}
             </>
@@ -624,7 +618,7 @@ export default function TaskList({
                 onClick={scrollToTop}
                 title={t('pagination.back_to_top', 'Lên đầu')}
               >
-                ↑ {t('pagination.back_to_top', 'Lên đầu')}
+                <MaterialIcon icon="ArrowUpward" size={14} /> {t('pagination.back_to_top', 'Lên đầu')}
               </button>
             </div>
           ) : null}

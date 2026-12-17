@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useTranslation } from 'react-i18next';
@@ -57,7 +58,7 @@ export default function KanbanColumn({
           onClick={() => onQuickAdd(status)}
           title={`+ ${t('kanban.add_task')} (${title})`}
         >
-          +
+          <MaterialIcon icon="Add" size={16} />
         </button>
       </div>
 
@@ -71,7 +72,7 @@ export default function KanbanColumn({
 
         {tasks.length === 0 && (
           <div className={styles.emptyDropZone}>
-            <span className={styles.emptyIcon}>📥</span>
+            <span className={styles.emptyIcon}><MaterialIcon icon="InboxOutlined" size={26} /></span>
             <span>{isOver ? t('kanban.empty_drop_hint') : t('kanban.empty_column')}</span>
           </div>
         )}
@@ -84,7 +85,7 @@ export default function KanbanColumn({
           className={styles.quickAddBtn}
           onClick={() => onQuickAdd(status)}
         >
-          <span>+</span>
+          <MaterialIcon icon="Add" size={16} />
           <span>{t('kanban.add_task')}</span>
         </button>
       </div>

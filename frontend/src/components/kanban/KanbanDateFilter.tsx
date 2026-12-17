@@ -3,6 +3,7 @@
  * @description Date navigation and range filter bar for the Kanban board (Week / Month scopes).
  */
 
+import MaterialIcon from '../common/MaterialIcon';
 import { useTranslation } from 'react-i18next';
 import {
   buildLabel,
@@ -54,7 +55,7 @@ export default function KanbanDateFilter({
           aria-pressed={scope === 'week'}
           title="Xem theo tuần"
         >
-          <span className={styles.scopeIcon} aria-hidden="true">📅 </span>{t('calendar.week')}
+          <span className={styles.scopeIcon} aria-hidden="true"><MaterialIcon icon="CalendarViewWeekOutlined" size={16} /></span>{t('calendar.week')}
         </button>
         <button
           type="button"
@@ -63,7 +64,7 @@ export default function KanbanDateFilter({
           aria-pressed={scope === 'month'}
           title="Xem theo tháng"
         >
-          <span className={styles.scopeIcon} aria-hidden="true">📆 </span>{t('calendar.month')}
+          <span className={styles.scopeIcon} aria-hidden="true"><MaterialIcon icon="CalendarMonthOutlined" size={16} /></span>{t('calendar.month')}
         </button>
       </div>
 
@@ -75,7 +76,7 @@ export default function KanbanDateFilter({
           onClick={() => onOffsetChange(offset - 1)}
           title="Khoảng trước"
         >
-          ‹
+          <MaterialIcon icon="ChevronLeft" size={18} />
         </button>
         <span className={styles.navLabel} title={label}>
           <span className={styles.fullLabel}>{label}</span>
@@ -87,7 +88,7 @@ export default function KanbanDateFilter({
           onClick={() => onOffsetChange(offset + 1)}
           title="Khoảng tiếp"
         >
-          ›
+          <MaterialIcon icon="ChevronRight" size={18} />
         </button>
       </div>
 
@@ -101,7 +102,7 @@ export default function KanbanDateFilter({
           onClick={() => onOffsetChange(0)}
         >
           <span className={styles.fullLabel}>{t('calendar.today')}</span>
-          <span className={styles.compactLabel} aria-hidden="true">↺</span>
+          <span className={styles.compactLabel} aria-hidden="true"><MaterialIcon icon="RestartAlt" size={16} /></span>
         </button>
       )}
 

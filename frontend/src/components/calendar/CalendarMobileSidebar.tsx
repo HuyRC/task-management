@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import type { ReactNode, RefCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './CalendarView.module.css';
@@ -59,7 +60,7 @@ export function CalendarMobileSidebar({
             onClick={onClose}
             aria-label={t('form.close_dialog')}
           >
-            ×
+            <MaterialIcon icon="Close" size={18} />
           </button>
         </header>
         {showModeSwitch && (

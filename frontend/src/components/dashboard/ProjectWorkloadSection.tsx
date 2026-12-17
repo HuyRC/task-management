@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { ProjectWorkload } from '../../api/analytics';
@@ -29,7 +30,7 @@ export function ProjectWorkloadSection({ isError, projects }: ProjectWorkloadSec
           className="btn btn-secondary btn-sm"
           onClick={() => navigate('/projects')}
         >
-          {t('project.manage_all', 'Quản lý tất cả dự án')} →
+          {t('project.manage_all', 'Quản lý tất cả dự án')} <MaterialIcon icon="ArrowForward" size={14} />
         </button>
       </div>
 

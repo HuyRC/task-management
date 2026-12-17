@@ -1,4 +1,5 @@
-﻿import { useEffect, useRef } from 'react';
+﻿import MaterialIcon from '../MaterialIcon';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PaginationDisplayMode } from '../../../hooks/useListPagination';
 import { SlidingPillTrack } from '../SlidingPillTrack';
@@ -21,20 +22,7 @@ export function SearchInputBar({
 }: SearchInputBarProps) {
   return (
     <div className={`${styles.searchBar} ${className}`}>
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={styles.searchIcon}
-      >
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg>
+      <MaterialIcon icon="Search" size={16} className={styles.searchIcon} />
       <input
         id={id}
         type="text"
@@ -51,7 +39,7 @@ export function SearchInputBar({
           onClick={() => onChange('')}
           aria-label="Clear search"
         >
-          ✕
+          <MaterialIcon icon="Close" size={16} />
         </button>
       )}
     </div>
@@ -149,10 +137,7 @@ export function PaginationToolbar({
             onClick={() => onModeChange('pages')}
             title={t('pagination.mode_pages', 'Phân trang')}
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="2" />
-              <path d="M3 9h18M9 21V9" />
-            </svg>
+            <MaterialIcon icon="ViewQuiltOutlined" size={13} />
             <span>{t('pagination.mode_pages', 'Phân trang')}</span>
           </button>
 
@@ -163,9 +148,7 @@ export function PaginationToolbar({
             onClick={() => onModeChange('infinite')}
             title={t('pagination.mode_infinite', 'Cuộn vô tận')}
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 5v14M19 12l-7 7-7-7" />
-            </svg>
+            <MaterialIcon icon="ArrowDownward" size={13} />
             <span>{t('pagination.mode_infinite', 'Cuộn vô tận')}</span>
           </button>
         </SlidingPillTrack>
@@ -243,7 +226,7 @@ export function PaginationFooter({
           title={t('pagination.prev_page', 'Trang trước')}
           aria-label="Previous page"
         >
-          ‹
+          <MaterialIcon icon="ChevronLeft" size={18} />
         </button>
 
         {pageNumbers.map((num, idx) =>
@@ -272,7 +255,7 @@ export function PaginationFooter({
           title={t('pagination.next_page', 'Trang sau')}
           aria-label="Next page"
         >
-          ›
+          <MaterialIcon icon="ChevronRight" size={18} />
         </button>
         <button
           type="button"

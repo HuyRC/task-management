@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import type { Notification } from '../../types';
 
 export interface NotificationGroup {
@@ -45,19 +46,12 @@ export function groupNotificationsByDate(list: Notification[], locale: string): 
 export function renderNotifIcon(notif: Notification) {
   if (notif.type === 'overdue') {
     return (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-        <path d="M12 9v4" />
-        <path d="M12 17h.01" />
-      </svg>
+      <MaterialIcon icon="WarningAmber" size={18} />
     );
   }
   if (notif.type === 'due_soon') {
     return (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10" />
-        <polyline points="12 6 12 12 16 14" />
-      </svg>
+      <MaterialIcon icon="AccessTime" size={18} />
     );
   }
   if (
@@ -66,19 +60,11 @@ export function renderNotifIcon(notif: Notification) {
     notif.title.toLowerCase().includes('recurring')
   ) {
     return (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m17 2 4 4-4 4" />
-        <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
-        <path d="m7 22-4-4 4-4" />
-        <path d="M21 13v1a4 4 0 0 1-4 4H3" />
-      </svg>
+      <MaterialIcon icon="Repeat" size={18} />
     );
   }
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-    </svg>
+    <MaterialIcon icon="NotificationsNone" size={18} />
   );
 }
 

@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '../../store/toastStore';
@@ -236,10 +237,7 @@ export const AccountProfileSection = memo(function AccountProfileSection({
       <div className={styles.section}>
       <div className={styles.sectionHeader}>
         <div className={`${styles.sectionIconBadge} ${styles.badgeProfile}`}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
+          <MaterialIcon icon="PersonOutlined" size={22} />
         </div>
         <div>
           <h2 className={styles.sectionTitle}>{t('account.profile_title')}</h2>
@@ -300,11 +298,7 @@ export const AccountProfileSection = memo(function AccountProfileSection({
                 onClick={() => fileInputRef.current?.click()}
                 disabled={savingProfile}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="17 8 12 3 7 8" />
-                  <line x1="12" y1="3" x2="12" y2="15" />
-                </svg>
+                <MaterialIcon icon="FileUploadOutlined" size={14} />
                 <span>
                   {effectiveAvatarUrl
                     ? t('account.avatar_change')
@@ -353,10 +347,7 @@ export const AccountProfileSection = memo(function AccountProfileSection({
           <div className={styles.fieldLabelRow}>
             <label className={styles.fieldLabel}>{t('account.email')}</label>
             <span className={styles.fieldHintBadge}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
+              <MaterialIcon icon="LockOutlined" size={12} />
               <span>{t('account.email_hint')}</span>
             </span>
           </div>
@@ -392,11 +383,7 @@ export const AccountProfileSection = memo(function AccountProfileSection({
             </>
           ) : (
             <>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                <polyline points="17 21 17 13 7 13 7 21" />
-                <polyline points="7 3 7 8 15 8" />
-              </svg>
+              <MaterialIcon icon="SaveOutlined" size={17} />
               <span>{t('account.save_changes')}</span>
             </>
           )}

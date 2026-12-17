@@ -1,3 +1,4 @@
+import MaterialIcon from './MaterialIcon';
 import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -24,13 +25,13 @@ const STATUS_CONFIG: Record<TaskStatus, { color: string; defaultLabel: string }>
 
 const STATUS_KEYS: TaskStatus[] = ['todo', 'in_progress', 'completed', 'overdue'];
 
-/**
- * Modern Progress Circle Icon (Linear / Jira style)
- * - todo: Dotted ring (○)
- * - in_progress: Half-filled pie/donut (◐)
- * - completed: Full green circle with checkmark (✔)
- * - overdue: Red circle with exclamation alert (!)
- */
+const STATUS_ICONS = {
+  todo: 'RadioButtonUnchecked',
+  in_progress: 'Timelapse',
+  completed: 'CheckCircle',
+  overdue: 'ErrorOutlined',
+} as const;
+
 export function ProgressCircleIcon({
   status,
   size = 18,
@@ -40,86 +41,15 @@ export function ProgressCircleIcon({
   size?: number;
   className?: string;
 }) {
-  if (status === 'completed') {
-    return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 20 20"
-        fill="none"
-        className={className}
-        style={{ flexShrink: 0 }}
-      >
-        <circle cx="10" cy="10" r="9" fill="var(--color-completed, #10b981)" />
-        <path
-          d="M6 10.2L8.6 12.8L14 7.4"
-          stroke="#ffffff"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-
-  if (status === 'in_progress') {
-    return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 20 20"
-        fill="none"
-        className={className}
-        style={{ flexShrink: 0 }}
-      >
-        <circle cx="10" cy="10" r="8" stroke="var(--color-in-progress, #d97706)" strokeWidth="2" />
-        <path d="M 10 2 A 8 8 0 0 1 10 18 Z" fill="var(--color-in-progress, #d97706)" />
-      </svg>
-    );
-  }
-
-  if (status === 'overdue') {
-    return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 20 20"
-        fill="none"
-        className={className}
-        style={{ flexShrink: 0 }}
-      >
-        <circle
-          cx="10"
-          cy="10"
-          r="8"
-          stroke="var(--color-overdue, #dc2626)"
-          strokeWidth="2"
-          fill="rgba(239, 68, 68, 0.15)"
-        />
-        <path d="M10 6V10.5" stroke="var(--color-overdue, #dc2626)" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="10" cy="13.5" r="1.1" fill="var(--color-overdue, #dc2626)" />
-      </svg>
-    );
-  }
+  const displayStatus = Object.hasOwn(STATUS_ICONS, status) ? status : 'todo';
 
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 20 20"
-      fill="none"
+    <MaterialIcon
+      icon={STATUS_ICONS[displayStatus]}
+      size={size}
       className={className}
-      style={{ flexShrink: 0 }}
-    >
-      <circle
-        cx="10"
-        cy="10"
-        r="8"
-        stroke="var(--color-todo, #94a3b8)"
-        strokeWidth="2"
-        strokeDasharray="3.3 2.2"
-      />
-    </svg>
+      style={{ color: STATUS_CONFIG[displayStatus].color, flexShrink: 0 }}
+    />
   );
 }
 
@@ -247,8 +177,9 @@ export default function StatusBadgeDropdown({
           title={tooltipTitle}
           disabled={disabled}
         >
-          <span>{t(`status.with_emoji.${status}`, { defaultValue: STATUS_CONFIG[status]?.defaultLabel ?? status })}</span>
-          <span className={`${styles.caret} ${isOpen ? styles.caretOpen : ''}`}>▾</span>
+          <ProgressCircleIcon status={status} size={14} />
+          <span>{t(`status.${status}`, { defaultValue: STATUS_CONFIG[status]?.defaultLabel ?? status })}</span>
+          <MaterialIcon icon="ArrowDropDown" size={14} className={`${styles.caret} ${isOpen ? styles.caretOpen : ''}`} />
         </button>
       )}
 
@@ -275,19 +206,7 @@ export default function StatusBadgeDropdown({
                     {t(`status.${s}`, { defaultValue: cfg.defaultLabel })}
                   </span>
                   {isActive && (
-                    <svg
-                      className={styles.checkIcon}
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
+                    <MaterialIcon icon="Check" size={14} className={styles.checkIcon} />
                   )}
                 </button>
               );
@@ -319,39 +238,14 @@ export default function StatusBadgeDropdown({
                 >
                   {confirmDelete ? (
                     <>
-                      <svg
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="#dc2626"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        style={{ flexShrink: 0 }}
-                      >
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
+                      <MaterialIcon icon="Check" size={15} style={{ flexShrink: 0 }} />
                       <span className={styles.optionLabel} style={{ color: '#dc2626', fontWeight: 600 }}>
                         {t('common.confirm_delete', { defaultValue: 'Xác nhận xoá?' })}
                       </span>
                     </>
                   ) : (
                     <>
-                      <svg
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        style={{ flexShrink: 0 }}
-                      >
-                        <polyline points="3 6 5 6 21 6" />
-                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                      </svg>
+                      <MaterialIcon icon="DeleteOutlined" size={15} style={{ flexShrink: 0 }} />
                       <span className={styles.optionLabel} style={{ color: '#dc2626', fontWeight: 600 }}>
                         {t('common.delete', { defaultValue: 'Xóa công việc' })}
                       </span>

@@ -86,20 +86,15 @@ export const ProjectDirectoryView = memo(function ProjectDirectoryView({
   return (
     <>
       <header className={styles.pageHeader}>
-        <div className={styles.pageHeaderLeft}>
-          <div className={styles.headerIconBadge}>
-            <FolderIcon size={20} />
+        <div>
+          <div className={styles.pageTitleRow}>
+            <h1 className={styles.pageTitle}>{t('project.sidebar_title', 'Dự án')}</h1>
+            <span className={styles.headerCountPill}>{totalProjectsCount}</span>
           </div>
-          <div>
-            <div className={styles.pageTitleRow}>
-              <h1 className={styles.pageTitle}>{t('project.sidebar_title', 'Dự án')}</h1>
-              <span className={styles.headerCountPill}>{totalProjectsCount}</span>
-            </div>
-            <p className={styles.pageSubtitle}>
-              {activeCount} {t('project.tab_active', 'đang hoạt động').toLowerCase()} ·{' '}
-              {archivedCount} {t('project.tab_archived', 'đã lưu trữ').toLowerCase()}
-            </p>
-          </div>
+          <p className={styles.pageSubtitle}>
+            {activeCount} {t('project.tab_active', 'đang hoạt động').toLowerCase()} ·{' '}
+            {archivedCount} {t('project.tab_archived', 'đã lưu trữ').toLowerCase()}
+          </p>
         </div>
 
         <div className={styles.pageHeaderRight}>

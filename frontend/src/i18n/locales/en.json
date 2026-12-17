@@ -158,19 +158,19 @@
   },
   "due": {
     "due_label": "Due Date",
-    "overdue": "🔴 Overdue",
-    "today": "📅 Today",
-    "this_week": "📆 This Week",
-    "no_date": "🚫 No Due Date"
+    "overdue": "Overdue",
+    "today": "Today",
+    "this_week": "This Week",
+    "no_date": "No Due Date"
   },
   "sort": {
     "sort_label": "Sort",
-    "due_asc": "📅 Due Date (earliest)",
-    "created_desc": "🕒 Created Date (newest)",
-    "priority_desc": "⚡ Priority (highest)",
-    "created_asc": "🕒 Created Date (oldest)",
-    "due_desc": "📅 Due Date (latest)",
-    "priority_asc": "⚡ Priority (lowest)"
+    "due_asc": "Due Date (earliest)",
+    "created_desc": "Created Date (newest)",
+    "priority_desc": "Priority (highest)",
+    "created_asc": "Created Date (oldest)",
+    "due_desc": "Due Date (latest)",
+    "priority_asc": "Priority (lowest)"
   },
   "tag": {
     "tag_label": "Tags",
@@ -205,6 +205,8 @@
   },
   "calendar": {
     "today": "Today",
+    "previous_period": "Previous period",
+    "next_period": "Next period",
     "month": "Month",
     "week": "Week",
     "day": "Day",
@@ -366,6 +368,8 @@
     "toast_notif_lead_updated": "Reminder lead time updated",
     "toast_notif_quiet_updated": "Quiet hours updated",
     "pw_strength_weak": "Weak",
+    "pw_rule_met": "Met",
+    "pw_rule_unmet": "Not met",
     "pw_strength_medium": "Medium",
     "pw_strength_strong": "Strong",
     "pw_rule_len": "At least 8 chars",

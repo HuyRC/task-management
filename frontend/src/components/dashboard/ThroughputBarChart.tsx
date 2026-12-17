@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { useTranslation } from 'react-i18next';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -27,7 +28,7 @@ export function ThroughputBarChart({ isLoading, throughputData }: ThroughputBarC
         <div className={`${styles.skeletonBlock} ${styles.barChartPlot}`} />
       ) : throughputData.every((d) => Number(d[completedKey]) === 0) ? (
         <div className={`${styles.emptyState} ${styles.barChartPlot}`}>
-          <span style={{ fontSize: 28 }}>📈</span>
+          <MaterialIcon icon="ShowChart" size={28} />
           <p>{t('dashboard.no_data')}</p>
         </div>
       ) : (

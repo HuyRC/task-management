@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import MaterialIcon from '../common/MaterialIcon';
 import { createPortal } from 'react-dom';
 import styles from './TaskFormDropdown.module.css';
 
 export interface TaskFormDropdownOption {
   value: string;
   label: string;
+  icon?: ReactNode;
 }
 
 interface TaskFormDropdownProps {
@@ -112,8 +114,8 @@ export default function TaskFormDropdown({ id, value, options, onChange }: TaskF
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        <span>{selected?.label ?? ''}</span>
-        <span className={`${styles.chevron} ${open ? styles.chevronOpen : ''}`} aria-hidden="true" />
+        <span>{selected?.icon} {selected?.label ?? ''}</span>
+        <MaterialIcon icon="ExpandMore" size={16} className={`${styles.chevron} ${open ? styles.chevronOpen : ''}`} />
       </button>
       {menuStyle && createPortal(
         <div
@@ -133,7 +135,7 @@ export default function TaskFormDropdown({ id, value, options, onChange }: TaskF
               className={`${styles.option} ${option.value === value ? styles.selected : ''}`}
               onClick={() => { onChange(option.value); setMenuStyle(null); }}
             >
-              {option.label}
+              {option.icon} {option.label}
             </button>
           ))}
         </div>,

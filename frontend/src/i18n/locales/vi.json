@@ -158,19 +158,19 @@
   },
   "due": {
     "due_label": "Hạn chót",
-    "overdue": "🔴 Quá hạn",
-    "today": "📅 Hôm nay",
-    "this_week": "📆 Tuần này",
-    "no_date": "🚫 Không có hạn chót"
+    "overdue": "Quá hạn",
+    "today": "Hôm nay",
+    "this_week": "Tuần này",
+    "no_date": "Không có hạn chót"
   },
   "sort": {
     "sort_label": "Sắp xếp",
-    "due_asc": "📅 Hạn chót (gần nhất)",
-    "created_desc": "🕒 Ngày tạo (mới nhất)",
-    "priority_desc": "⚡ Độ ưu tiên (cao nhất)",
-    "created_asc": "🕒 Ngày tạo (cũ nhất)",
-    "due_desc": "📅 Hạn chót (xa nhất)",
-    "priority_asc": "⚡ Độ ưu tiên (thấp nhất)"
+    "due_asc": "Hạn chót (gần nhất)",
+    "created_desc": "Ngày tạo (mới nhất)",
+    "priority_desc": "Độ ưu tiên (cao nhất)",
+    "created_asc": "Ngày tạo (cũ nhất)",
+    "due_desc": "Hạn chót (xa nhất)",
+    "priority_asc": "Độ ưu tiên (thấp nhất)"
   },
   "tag": {
     "tag_label": "Nhãn",
@@ -205,6 +205,8 @@
   },
   "calendar": {
     "today": "Hôm nay",
+    "previous_period": "Kỳ trước",
+    "next_period": "Kỳ sau",
     "month": "Tháng",
     "week": "Tuần",
     "day": "Ngày",
@@ -366,6 +368,8 @@
     "toast_notif_lead_updated": "Đã cập nhật thời gian nhắc nhở",
     "toast_notif_quiet_updated": "Đã cập nhật khung giờ yên lặng",
     "pw_strength_weak": "Yếu",
+    "pw_rule_met": "Đạt",
+    "pw_rule_unmet": "Chưa đạt",
     "pw_strength_medium": "Trung bình",
     "pw_strength_strong": "Mạnh",
     "pw_rule_len": "Ít nhất 8 ký tự",

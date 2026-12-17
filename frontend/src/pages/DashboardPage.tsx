@@ -1,3 +1,4 @@
+import MaterialIcon from '../components/common/MaterialIcon';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -81,11 +82,7 @@ export default function DashboardPage() {
       accent: '#6366f1',
       bg: 'rgba(99,102,241,0.12)',
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-          <rect x="8" y="2" width="8" height="4" rx="1" />
-          <path d="M9 12l2 2 4-4M9 17h6" />
-        </svg>
+        <MaterialIcon icon="AssignmentOutlined" size={20} />
       ),
     },
     {
@@ -95,10 +92,7 @@ export default function DashboardPage() {
       accent: '#059669',
       bg: 'rgba(5,150,105,0.12)',
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-          <polyline points="22 4 12 14.01 9 11.01" />
-        </svg>
+        <MaterialIcon icon="TaskAlt" size={20} />
       ),
     },
     {
@@ -108,11 +102,7 @@ export default function DashboardPage() {
       accent: '#dc2626',
       bg: 'rgba(220,38,38,0.12)',
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10" />
-          <line x1="12" y1="8" x2="12" y2="12" />
-          <line x1="12" y1="16" x2="12.01" y2="16" />
-        </svg>
+        <MaterialIcon icon="ErrorOutlined" size={20} />
       ),
     },
     {
@@ -122,26 +112,26 @@ export default function DashboardPage() {
       accent: '#d97706',
       bg: 'rgba(217,119,6,0.12)',
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 2a10 10 0 1 1-6.88 2.76" />
-          <path d="M12 8v4l3 3" />
-        </svg>
+        <MaterialIcon icon="History" size={20} />
       ),
     },
   ];
 
   const charts = {
     dueDate: {
+      icon: 'CalendarMonthOutlined',
       title: t('dashboard.chart_bar_title'),
       summary: t('dashboard.chart_bar_sub'),
       content: <DueDateBarChart isLoading={isLoading} barData={barData} />,
     },
     throughput: {
+      icon: 'TaskAlt',
       title: t('dashboard.chart_throughput_title'),
       summary: t('dashboard.chart_throughput_sub'),
       content: <ThroughputBarChart isLoading={isLoading} throughputData={throughputData} />,
     },
     status: {
+      icon: 'DonutLarge',
       title: t('dashboard.chart_donut_title'),
       summary: data && !isError
         ? `${total} · ${t('dashboard.donut_total_tasks')}`
@@ -158,31 +148,36 @@ export default function DashboardPage() {
       ),
     },
     priority: {
+      icon: 'Bolt',
       title: t('dashboard.priority_title'),
       summary: t('dashboard.priority_sub'),
       content: <PriorityDistributionCard isLoading={isLoading} priorityRows={data?.priority_distribution ?? []} />,
     },
     recurring: {
+      icon: 'Repeat',
       title: t('dashboard.recurring_title'),
       summary: t('dashboard.recurring_sub'),
       content: <RecurringStatsCard isEn={isEn} recurring={data?.recurring} />,
     },
     time: {
+      icon: 'AccessTime',
       title: t('dashboard.time_title'),
       summary: t('dashboard.time_sub'),
       content: <TimeOfDayCard isLoading={isLoading} timeRows={data?.time_of_day ?? []} />,
     },
     tags: {
+      icon: 'LocalOfferOutlined',
       title: t('dashboard.tags_title'),
       summary: t('dashboard.tags_sub'),
       content: <TagStatsCard isLoading={isLoading} tagRows={data?.tags ?? []} />,
     },
     projects: {
+      icon: 'FolderOutlined',
       title: t('project.dashboard_section_title'),
       summary: t('project.dashboard_section_sub'),
       content: <ProjectWorkloadSection isError={isError} projects={data?.projects ?? []} />,
     },
-  };
+  } as const;
 
   return (
     <div className={styles.dashPage} data-mobile-navigation-page>
@@ -197,11 +192,7 @@ export default function DashboardPage() {
 
         <nav className={styles.sidebarNav}>
           <button type="button" className={styles.navItem} onClick={() => navigate('/tasks')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-              <path d="M9 12l2 2 4-4" /><path d="M9 17h6" />
-            </svg>
+            <MaterialIcon icon="AssignmentOutlined" size={18} />
             <span>{t('common.all_tasks')}</span>
           </button>
 
@@ -211,39 +202,24 @@ export default function DashboardPage() {
           </button>
 
           <button type="button" className={styles.navItem} onClick={() => navigate('/recurring')} title={t('common.recurring')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m17 2 4 4-4 4" />
-              <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
-              <path d="m7 22-4-4 4-4" />
-              <path d="M21 13v1a4 4 0 0 1-4 4H3" />
-            </svg>
+            <MaterialIcon icon="Repeat" size={18} />
             <span>{t('common.recurring')}</span>
           </button>
 
           <button type="button" className={styles.navItem} onClick={() => navigate('/projects')} title={t('common.projects')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-            </svg>
+            <MaterialIcon icon="FolderOutlined" size={18} />
             <span>{t('common.projects')}</span>
           </button>
 
           <div style={{ height: 1, background: 'var(--color-sidebar-border)', margin: '6px 8px' }} />
 
           <button type="button" className={`${styles.navItem} ${styles.navItemActive}`}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <rect x="14" y="14" width="7" height="7" rx="1" />
-            </svg>
+            <MaterialIcon icon="DashboardOutlined" size={18} />
             <span>{t('dashboard.title')}</span>
           </button>
 
           <button type="button" className={styles.navItem} onClick={() => navigate('/account')} title={t('common.account')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-            </svg>
+            <MaterialIcon icon="PersonOutlined" size={18} />
             <span>{t('common.account')}</span>
           </button>
         </nav>
@@ -287,11 +263,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <button type="button" className={styles.logoutBtn} onClick={signOut} id="sign-out-btn-dash" title={t('common.logout')}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
+              <MaterialIcon icon="Logout" size={20} />
             </button>
           </div>
         </div>
@@ -313,11 +285,7 @@ export default function DashboardPage() {
               onClick={() => refetch()}
               disabled={isFetching}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="23 4 23 10 17 10" />
-                <polyline points="1 20 1 14 7 14" />
-                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
-              </svg>
+              <MaterialIcon icon="Refresh" size={14} />
               {isFetching ? t('dashboard.refreshing') : t('dashboard.refresh')}
             </button>
           </div>
@@ -332,7 +300,7 @@ export default function DashboardPage() {
             </div>
           ) : isError ? (
             <div className={styles.emptyState}>
-              <span style={{ fontSize: 32 }}>⚠️</span>
+              <MaterialIcon icon="WarningAmber" size={32} />
               <p>{t('dashboard.error_load')}</p>
             </div>
           ) : (

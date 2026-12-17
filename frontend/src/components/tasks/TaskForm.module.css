@@ -249,18 +249,12 @@
   display: none;
 }
 
-.mobileSection > summary::after {
-  content: '';
-  width: 7px;
-  height: 7px;
-  margin-inline-end: 4px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
+.mobileSectionChevron {
+  flex-shrink: 0;
 }
 
-.mobileSection[open] > summary::after {
-  transform: rotate(225deg);
+.mobileSection[open] > summary > .mobileSectionChevron {
+  transform: rotate(180deg);
 }
 
 .mobileSection > div {

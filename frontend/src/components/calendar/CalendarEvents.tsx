@@ -1,3 +1,4 @@
+import MaterialIcon from '../common/MaterialIcon';
 import { memo, useContext, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -294,7 +295,7 @@ export function CustomAgendaView({ date, events, onSelectEvent }: CustomAgendaPr
                       {dateLabel}
                       <span className={styles.agendaDayMeta}>
                         <span className={styles.noDatesCount}>{dayEvents.length}</span>
-                        <span className={styles.agendaChevron} aria-hidden="true">{isCollapsed ? '▸' : '▾'}</span>
+                        <span className={styles.agendaChevron} aria-hidden="true"><MaterialIcon icon={isCollapsed ? 'ChevronRight' : 'ArrowDropDown'} size={16} /></span>
                       </span>
                     </button>
                   </td>
@@ -365,6 +366,8 @@ export function CustomToolbar({ label, onNavigate, onView, view }: ToolbarProps)
   const { t } = useTranslation();
   const dayBanner = useContext(DayBannerContext);
   const { actions, target } = useContext(CalendarToolbarContext);
+  const previousLabel = t('calendar.previous_period');
+  const nextLabel = t('calendar.next_period');
 
   const toolbar = (
       <div className={styles.toolbar}>
@@ -381,17 +384,19 @@ export function CustomToolbar({ label, onNavigate, onView, view }: ToolbarProps)
               type="button"
               className={`btn btn-ghost btn-sm ${styles.toolbarBtn}`}
               onClick={() => onNavigate('PREV')}
-              title="‹"
+              title={previousLabel}
+              aria-label={previousLabel}
             >
-              ‹
+              <MaterialIcon icon="ChevronLeft" size={18} />
             </button>
             <button
               type="button"
               className={`btn btn-ghost btn-sm ${styles.toolbarBtn}`}
               onClick={() => onNavigate('NEXT')}
-              title="›"
+              title={nextLabel}
+              aria-label={nextLabel}
             >
-              ›
+              <MaterialIcon icon="ChevronRight" size={18} />
             </button>
           </div>
           <h2 className={styles.toolbarLabel} title={label}>{label}</h2>
