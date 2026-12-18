@@ -3,7 +3,6 @@ import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/authStore';
 import { supabase } from '../lib/supabase';
@@ -74,11 +73,10 @@ function EyeOffIcon() {
 
 export default function AuthPage() {
   const { t } = useTranslation();
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const [mode, setMode] = useState<AuthMode>('login');
+  const [selectedMode, setSelectedMode] = useState<Exclude<AuthMode, 'reset-password'>>('login');
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
 
   // Password visibility states
   const [showPassword, setShowPassword] = useState(false);
@@ -94,7 +92,6 @@ export default function AuthPage() {
     const remaining = Math.ceil((until - Date.now()) / 1000);
     return remaining > 0 ? remaining : 0;
   });
-  const [isRecoveryLinkInvalid, setIsRecoveryLinkInvalid] = useState(false);
   const turnstileRef = useRef<TurnstileWidgetHandle | null>(null);
 
   // MFA (TOTP) challenge state on login / recovery
@@ -119,44 +116,16 @@ export default function AuthPage() {
     resetPasswordForEmail,
     updatePasswordAfterRecovery,
     isRecoveryMode,
-    setIsRecoveryMode,
+    authCallbackError,
+    leavePasswordRecovery,
+    clearAuthCallbackError,
     needsMfaVerification,
     refreshAalStatus,
   } = useAuthStore();
-
-  // Detect PKCE recovery mode and auth callback errors from URL query params
-  useEffect(() => {
-    const isResetParam =
-      searchParams.get('mode') === 'reset-password' ||
-      searchParams.get('type') === 'recovery';
-
-    if (isRecoveryMode || isResetParam) {
-      setMode('reset-password');
-    }
-
-    const urlError = searchParams.get('error');
-    const urlErrorDesc = searchParams.get('error_description');
-    if (urlError || urlErrorDesc) {
-      setIsRecoveryLinkInvalid(true);
-      const descLower = (urlErrorDesc ?? '').toLowerCase();
-      if (descLower.includes('expired') || descLower.includes('invalid')) {
-        setError(
-          t(
-            'auth.recovery_expired',
-            'Liên kết xác thực đã hết hạn hoặc không hợp lệ. Vui lòng gửi lại yêu cầu.'
-          )
-        );
-      } else {
-        setError(urlErrorDesc || 'Xác thực liên kết thất bại. Vui lòng thử lại.');
-      }
-
-      const cleaned = new URLSearchParams(searchParams);
-      cleaned.delete('error');
-      cleaned.delete('error_code');
-      cleaned.delete('error_description');
-      setSearchParams(cleaned, { replace: true });
-    }
-  }, [isRecoveryMode, searchParams, setSearchParams, t]);
+  const mode: AuthMode = isRecoveryMode ? 'reset-password' : selectedMode;
+  const callbackMessage = authCallbackError === 'recovery'
+    ? t('auth.recovery_callback_error')
+    : authCallbackError === 'sign-in' ? t('auth.sign_in_callback_error') : null;
 
   /* Form 1: Login / Register */
   const {
@@ -198,6 +167,25 @@ export default function AuthPage() {
       return null;
     }
     return { token, waited: true };
+  };
+
+  const onGoogleSignIn = async () => {
+    clearAuthCallbackError();
+    setError(null);
+    setSuccess(null);
+    setIsGoogleSubmitting(true);
+
+    try {
+      const { error: googleError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/auth` },
+      });
+      if (googleError) throw googleError;
+    } catch {
+      setError(t('auth.google_error'));
+    } finally {
+      setIsGoogleSubmitting(false);
+    }
   };
 
   /* Handle Login / Register Submit */
@@ -337,20 +325,14 @@ export default function AuthPage() {
 
   /* Handle Reset Password (set new password) Submit */
   const onResetSubmit = async (data: ResetPasswordFormData) => {
+    if (authCallbackError === 'recovery') return;
     setError(null);
     setSuccess(null);
     try {
       await updatePasswordAfterRecovery(data.newPassword);
 
-      // Clean up URL hash and search query params
-      if (window.history.replaceState) {
-        window.history.replaceState(null, '', window.location.pathname);
-      }
-      setSearchParams({});
-      setIsRecoveryMode(false);
-      await signOut();
       resetResetForm();
-      setMode('login');
+      setSelectedMode('login');
       setSuccess(
         t(
           'auth.password_updated_relogin',
@@ -389,10 +371,11 @@ export default function AuthPage() {
   };
 
   /* Mode switch helpers */
-  const switchToMode = (newMode: AuthMode) => {
+  const switchToMode = async (newMode: Exclude<AuthMode, 'reset-password'>) => {
+    if (isRecoveryMode) await leavePasswordRecovery();
+    clearAuthCallbackError();
     setError(null);
     setSuccess(null);
-    setIsRecoveryLinkInvalid(false);
 
     // If switching to forgot password, pre-populate email if user typed one in login
     if (newMode === 'forgot') {
@@ -402,20 +385,12 @@ export default function AuthPage() {
       if (currentEmail) {
         setForgotValue('email', currentEmail);
       }
-    } else if (newMode === 'login' || newMode === 'register') {
+    } else {
       resetForgotForm();
       resetResetForm();
-      // Clear URL params if resetting mode back to regular auth
-      if (searchParams.get('mode')) {
-        searchParams.delete('mode');
-        setSearchParams(searchParams);
-      }
-    } else {
-      resetAuthForm();
-      resetForgotForm();
     }
 
-    setMode(newMode);
+    setSelectedMode(newMode);
     setShowPassword(false);
     setShowNewPassword(false);
     setShowConfirmPassword(false);
@@ -523,6 +498,25 @@ export default function AuthPage() {
 
         {/* Mode 1 & 2: Login or Register */}
         {(mode === 'login' || mode === 'register') && (
+          <>
+          <button
+            type="button"
+            className={`btn btn-lg ${styles.googleButton}`}
+            onClick={onGoogleSignIn}
+            disabled={isGoogleSubmitting || isAuthSubmitting}
+            aria-busy={isGoogleSubmitting}
+          >
+            <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false">
+              <path fill="#4285F4" d="M43.61 24.46c0-1.36-.12-2.66-.34-3.91H24v7.4h11c-.47 2.42-1.85 4.47-3.92 5.84v4.86h6.29c3.68-3.39 6.24-8.39 6.24-14.19z" />
+              <path fill="#34A853" d="M24 44c5.51 0 10.13-1.83 13.51-4.97l-6.29-4.86c-1.74 1.17-3.97 1.86-7.22 1.86-5.33 0-9.86-3.6-11.48-8.44H6.03v5.02A20 20 0 0 0 24 44z" />
+              <path fill="#FBBC05" d="M12.52 27.59a12 12 0 0 1 0-7.18v-5.02H6.03a20 20 0 0 0 0 17.22l6.49-5.02z" />
+              <path fill="#EA4335" d="M24 11.97c2.99 0 5.68 1.03 7.79 3.05l5.85-5.85C34.12 5.89 29.51 4 24 4A20 20 0 0 0 6.03 15.39l6.49 5.02C14.14 15.57 18.67 11.97 24 11.97z" />
+            </svg>
+            {t(isGoogleSubmitting ? 'auth.google_redirecting' : 'auth.continue_with_google')}
+          </button>
+          <div className={styles.authDivider}>
+            {t(mode === 'login' ? 'auth.or_login_with_email' : 'auth.or_register_with_email')}
+          </div>
           <form onSubmit={handleAuthSubmit(onAuthSubmit)} className={styles.authForm}>
             {mode === 'register' && (
               <div className="form-group">
@@ -601,8 +595,8 @@ export default function AuthPage() {
               )}
             </div>
 
-            {error && (
-              <div className={`${styles.authAlert} ${styles.authAlertError}`}>{error}</div>
+            {(error || callbackMessage) && (
+              <div className={`${styles.authAlert} ${styles.authAlertError}`}>{callbackMessage ?? error}</div>
             )}
             {success && (
               <div className={`${styles.authAlert} ${styles.authAlertSuccess}`}>{success}</div>
@@ -618,7 +612,7 @@ export default function AuthPage() {
               type="submit"
               id="auth-submit-btn"
               className="btn btn-primary btn-lg w-full"
-              disabled={isAuthSubmitting}
+              disabled={isAuthSubmitting || isGoogleSubmitting}
             >
               {isAuthSubmitting ? (
                 <><div className="spinner" /> Đang xử lý...</>
@@ -629,13 +623,14 @@ export default function AuthPage() {
               )}
             </button>
           </form>
+          </>
         )}
 
         {/* Mode 3: Forgot Password (Send reset link via email) */}
         {mode === 'forgot' && (
           <form onSubmit={handleForgotSubmit(onForgotSubmit)} className={styles.authForm}>
             <div className={styles.infoBanner}>
-              <MaterialIcon icon="AutoAwesome" size={16} /> {t('auth.forgot_info', 'Nhập email đăng ký của bạn. Hệ thống sẽ gửi một liên kết an toàn đến hộp thư để bạn đặt lại mật khẩu mới.')}
+              <MaterialIcon icon="AutoAwesome" size={16} /> {t('auth.forgot_info')}
             </div>
 
             <div className="form-group">
@@ -757,9 +752,9 @@ export default function AuthPage() {
               )}
             </div>
 
-            {error && (
+            {(error || callbackMessage) && (
               <div className={`${styles.authAlert} ${styles.authAlertError}`}>
-                {error}
+                {callbackMessage ?? error}
                 <div style={{ marginTop: 8 }}>
                   <button
                     type="button"
@@ -779,7 +774,7 @@ export default function AuthPage() {
               type="submit"
               id="auth-reset-btn"
               className="btn btn-primary btn-lg w-full"
-              disabled={isResetSubmitting || !!success || isRecoveryLinkInvalid}
+              disabled={isResetSubmitting || !!success || authCallbackError === 'recovery'}
             >
               {isResetSubmitting ? (
                 <><div className="spinner" /> Đang cập nhật...</>

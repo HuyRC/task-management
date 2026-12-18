@@ -220,6 +220,7 @@ export default function AccountPage() {
                 {activeSection === 'preferences' && <AccountPreferencesSection />}
                 {activeSection === 'security' && (
                   <AccountSecuritySection
+                    userId={user?.id ?? ''}
                     userEmail={user?.email ?? ''}
                     onUpdatePassword={updatePassword}
                     onSendResetEmail={resetPasswordForEmail}

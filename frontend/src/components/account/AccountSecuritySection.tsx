@@ -2,11 +2,13 @@ import MaterialIcon from '../common/MaterialIcon';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuthStore } from '../../store/authStore';
 import { toast } from '../../store/toastStore';
 import { useTwoStepConfirm } from '../../hooks/useTwoStepConfirm';
 import { supabase } from '../../lib/supabase';
 import { checkPasswordStrength } from '../../utils/password';
 import { PasswordStrengthMeter } from '../common/PasswordStrengthMeter';
+import { GoogleIdentityRow } from './GoogleIdentityRow';
 import {
   TurnstileWidget,
   type TurnstileWidgetHandle,
@@ -20,6 +22,7 @@ import {
 import styles from '../../pages/AccountPage.module.css';
 
 interface AccountSecuritySectionProps {
+  userId: string;
   userEmail: string;
   onUpdatePassword: (
     currentPw: string,
@@ -40,6 +43,7 @@ function EyeToggleIcon({ visible }: { visible: boolean }) {
 }
 
 export const AccountSecuritySection = memo(function AccountSecuritySection({
+  userId,
   userEmail,
   onUpdatePassword,
   onSendResetEmail,
@@ -80,6 +84,32 @@ export const AccountSecuritySection = memo(function AccountSecuritySection({
   const [mfaCode, setMfaCode] = useState('');
   const [disablePromptOpen, setDisablePromptOpen] = useState(false);
   const [disableCode, setDisableCode] = useState('');
+  const createPassword = useAuthStore((state) => state.createPassword);
+  const identitiesKey = ['account-identities', userId] as const;
+  const {
+    data: identities,
+    isError: identitiesError,
+    refetch: retryGoogleStatus,
+  } = useQuery({
+    queryKey: identitiesKey,
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (error) throw error;
+      if (data.user?.id !== userId || !data.user.identities) {
+        throw new Error('Unable to verify account identities');
+      }
+      return {
+        googleLinked: data.user.identities.some((identity) => identity.provider === 'google'),
+        hasEmailIdentity: data.user.identities.some((identity) => identity.provider === 'email'),
+      };
+    },
+  });
+  const hasEmailIdentity = identities?.hasEmailIdentity ?? true;
+  const passwordModeKnown = !identitiesError && !!identities;
+  const googleStatus = identitiesError
+    ? 'error'
+    : !identities ? 'loading' : identities.googleLinked ? 'linked' : 'unlinked';
 
   useEffect(() => {
     let active = true;
@@ -137,15 +167,40 @@ export const AccountSecuritySection = memo(function AccountSecuritySection({
     return { token, waited: true };
   };
 
+  const validateNewPassword = () => {
+    if (!newPw) return t('account.toast_new_pw_empty');
+    if (!checkPasswordStrength(newPw).isValid) return t('account.pw_strong_required');
+    if (newPw !== confirmPw) return t('account.toast_confirm_mismatch');
+    return null;
+  };
+
+  const handleCreatePassword = async () => {
+    if (!identities || identitiesError || hasEmailIdentity || savingPw) return;
+    const validationError = validateNewPassword();
+    if (validationError) return toast.error(validationError);
+
+    setSavingPw(true);
+    try {
+      await createPassword(newPw);
+      await queryClient.cancelQueries({ queryKey: identitiesKey, exact: true });
+      queryClient.setQueryData(identitiesKey, { ...identities, hasEmailIdentity: true });
+      setNewPw('');
+      setConfirmPw('');
+      toast.success(t('account.toast_password_created'));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('account.err_create_password'));
+    } finally {
+      setSavingPw(false);
+    }
+  };
+
   const handleChangePassword = async () => {
+    if (!passwordModeKnown || !hasEmailIdentity || savingPw) return;
     setCurrentPwError('');
     if (!currentPw) return toast.error(t('account.toast_curr_pw_empty'));
-    if (!newPw) return toast.error(t('account.toast_new_pw_empty'));
-    if (!checkPasswordStrength(newPw).isValid) {
-      return toast.error(t('account.pw_strong_required'));
-    }
+    const validationError = validateNewPassword();
+    if (validationError) return toast.error(validationError);
     if (newPw === currentPw) return toast.error(t('account.toast_new_pw_diff'));
-    if (newPw !== confirmPw) return toast.error(t('account.toast_confirm_mismatch'));
     if (mfaFactorId && !/^\d{6}$/.test(pwMfaCode.trim())) {
       return toast.error(t('account.mfa_err_code_format'));
     }
@@ -155,17 +210,8 @@ export const AccountSecuritySection = memo(function AccountSecuritySection({
       const captcha = await resolveCaptchaToken(captchaToken, turnstileRef);
       if (!captcha) return;
 
-      await onUpdatePassword(
-        currentPw,
-        newPw,
-        captcha.token,
-        mfaFactorId ? pwMfaCode.trim() : undefined
-      );
-      toast.success(
-        captcha.waited
-          ? 'Đổi mật khẩu thành công!'
-          : t('account.toast_password_changed')
-      );
+      await onUpdatePassword(currentPw, newPw, captcha.token, mfaFactorId ? pwMfaCode.trim() : undefined);
+      toast.success(t('account.toast_password_changed'));
       setCurrentPw('');
       setNewPw('');
       setConfirmPw('');
@@ -421,7 +467,8 @@ export const AccountSecuritySection = memo(function AccountSecuritySection({
         </div>
 
         <div className={styles.securityCard}>
-          <div className={styles.fieldGroup}>
+          <GoogleIdentityRow status={googleStatus} onRetry={() => void retryGoogleStatus()} />
+          {passwordModeKnown && hasEmailIdentity && <div className={styles.fieldGroup}>
             <div className={styles.fieldLabelRow}>
               <label className={styles.fieldLabel} htmlFor="acc-current-pw">
                 {t('account.current_password')}
@@ -464,7 +511,7 @@ export const AccountSecuritySection = memo(function AccountSecuritySection({
               </button>
             </div>
             {currentPwError && <span className={styles.fieldError}>{currentPwError}</span>}
-          </div>
+          </div>}
 
           <div className={styles.fieldGroup}>
             <label className={styles.fieldLabel} htmlFor="acc-new-pw">
@@ -517,7 +564,7 @@ export const AccountSecuritySection = memo(function AccountSecuritySection({
             </div>
           </div>
 
-          {mfaFactorId && (
+          {passwordModeKnown && hasEmailIdentity && mfaFactorId && (
             <div className={styles.fieldGroup}>
               <label className={styles.fieldLabel} htmlFor="acc-pw-mfa-code">
                 {t('auth.mfa_code_label', 'Mã xác thực 6 số (OTP)')}
@@ -538,23 +585,27 @@ export const AccountSecuritySection = memo(function AccountSecuritySection({
         </div>
 
         <div className={styles.fieldActions}>
-          <TurnstileWidget ref={turnstileRef} onToken={setCaptchaToken} />
-          <TurnstileWidget ref={resetTurnstileRef} onToken={setResetCaptchaToken} />
+          {passwordModeKnown && hasEmailIdentity && (
+            <>
+              <TurnstileWidget ref={turnstileRef} onToken={setCaptchaToken} />
+              <TurnstileWidget ref={resetTurnstileRef} onToken={setResetCaptchaToken} />
+            </>
+          )}
           <button
             type="button"
             className={styles.btnPrimary}
-            onClick={handleChangePassword}
-            disabled={savingPw}
+            onClick={hasEmailIdentity ? handleChangePassword : handleCreatePassword}
+            disabled={savingPw || !passwordModeKnown}
           >
             {savingPw ? (
               <>
                 <div className={styles.spinner} />
-                <span>{t('account.changing_password', 'Đang đổi...')}</span>
+                <span>{t(hasEmailIdentity ? 'account.changing_password' : 'account.creating_password')}</span>
               </>
             ) : (
               <>
                 <MaterialIcon icon="LockOutlined" size={17} />
-                <span>{t('account.change_password')}</span>
+                <span>{t(hasEmailIdentity ? 'account.change_password' : 'account.create_password')}</span>
               </>
             )}
           </button>

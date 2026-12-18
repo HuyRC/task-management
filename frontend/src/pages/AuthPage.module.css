@@ -107,6 +107,45 @@
   }
 }
 
+.googleButton {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  white-space: normal;
+}
+
+.googleButton svg {
+  flex-shrink: 0;
+}
+
+.googleButton:hover:not(:disabled) {
+  background: var(--color-surface-2);
+}
+
+.googleButton:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.authDivider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.authDivider::before,
+.authDivider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
 .authForm {
   display: flex;
   flex-direction: column;

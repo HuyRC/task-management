@@ -878,6 +878,22 @@
   border: 1px solid var(--color-border);
 }
 
+.googleIdentityRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.googleIdentityStatus {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
 .pwWrapper {
   position: relative;
 }

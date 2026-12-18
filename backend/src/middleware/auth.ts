@@ -16,16 +16,14 @@ interface CachedTokenEntry {
 }
 
 const tokenCache = new Map<string, CachedTokenEntry>();
-const inFlightUserVerifications = new Map<string, Promise<{ userId: string | null; unauthorized: boolean }>>();
+type TokenVerification = { userId: string | null; mfaRequired?: boolean };
+const inFlightUserVerifications = new Map<string, Promise<TokenVerification>>();
 
-function extractTokenExpMs(token: string): number {
+function readVerifiedTokenClaims(token: string): { exp?: number; aal?: string } {
   try {
-    const parts = token.split('.');
-    if (parts.length < 2) return 0;
-    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')) as { exp?: number };
-    return typeof payload.exp === 'number' ? payload.exp * 1000 : 0;
+    return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
   } catch {
-    return 0;
+    return {};
   }
 }
 
@@ -41,12 +39,12 @@ function setTokenCache(key: string, entry: CachedTokenEntry): void {
   tokenCache.set(key, entry);
 }
 
-async function verifySupabaseToken(token: string): Promise<{ userId: string | null; unauthorized: boolean }> {
+async function verifySupabaseToken(token: string): Promise<TokenVerification> {
   const key = getTokenCacheKey(token);
   const now = Date.now();
   const cached = tokenCache.get(key);
   if (cached && cached.expiresAtMs > now) {
-    return { userId: cached.userId, unauthorized: false };
+    return { userId: cached.userId };
   }
   if (cached) {
     tokenCache.delete(key);
@@ -58,16 +56,20 @@ async function verifySupabaseToken(token: string): Promise<{ userId: string | nu
   const promise = (async () => {
     const { data, error } = await supabase.auth.getUser(token);
     if (error || !data.user) {
-      return { userId: null, unauthorized: true };
+      return { userId: null };
     }
-    const jwtExpMs = extractTokenExpMs(token);
-    const cacheUntil = jwtExpMs > 0
-      ? Math.min(jwtExpMs, Date.now() + TOKEN_CACHE_TTL_MS)
-      : Date.now() + TOKEN_CACHE_TTL_MS;
-    if (cacheUntil > Date.now()) {
-      setTokenCache(key, { userId: data.user.id, expiresAtMs: cacheUntil });
+    const { aal, exp } = readVerifiedTokenClaims(token);
+    if (aal !== 'aal2' && data.user.factors?.some((factor) => factor.status === 'verified')) {
+      return { userId: data.user.id, mfaRequired: true };
     }
-    return { userId: data.user.id, unauthorized: false };
+    // Recheck factors on AAL1 requests, including sessions that predate MFA enrollment.
+    if (aal === 'aal2' && typeof exp === 'number') {
+      const cacheUntil = Math.min(exp * 1000, Date.now() + TOKEN_CACHE_TTL_MS);
+      if (cacheUntil > Date.now()) {
+        setTokenCache(key, { userId: data.user.id, expiresAtMs: cacheUntil });
+      }
+    }
+    return { userId: data.user.id };
   })().finally(() => {
     inFlightUserVerifications.delete(key);
   });
@@ -90,12 +92,9 @@ export async function authenticate(
 
   const token = authHeader.slice(7);
 
-  let userId: string | null = null;
-  let unauthorized = false;
+  let verified: TokenVerification;
   try {
-    const verified = await verifySupabaseToken(token);
-    userId = verified.userId;
-    unauthorized = verified.unauthorized;
+    verified = await verifySupabaseToken(token);
   } catch (err) {
     console.error('[Auth] Failed to verify token with Supabase:', err);
     res.status(503).json({
@@ -105,8 +104,13 @@ export async function authenticate(
     return;
   }
 
-  if (unauthorized || !userId) {
+  const { userId, mfaRequired } = verified;
+  if (!userId) {
     res.status(401).json({ error: 'Invalid or expired token' });
+    return;
+  }
+  if (mfaRequired) {
+    res.status(403).json({ error: 'Cần xác thực hai bước để tiếp tục.', code: 'MFA_REQUIRED' });
     return;
   }
 

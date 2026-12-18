@@ -45,6 +45,7 @@ interface AuthState {
   session: Session | null;
   isLoading: boolean;
   isRecoveryMode: boolean;
+  authCallbackError: 'link' | 'recovery' | 'sign-in' | null;
   needsMfaVerification: boolean;
 
   initialize: () => Promise<() => void>;
@@ -66,6 +67,7 @@ interface AuthState {
     notif_quiet_end?: string;
     notif_tz_offset?: number;
   }) => Promise<void>;
+  createPassword: (newPassword: string) => Promise<void>;
   updatePassword: (
     currentPassword: string,
     newPassword: string,
@@ -74,24 +76,30 @@ interface AuthState {
   ) => Promise<void>;
   resetPasswordForEmail: (email: string, captchaToken?: string) => Promise<void>;
   updatePasswordAfterRecovery: (newPassword: string) => Promise<void>;
-  setIsRecoveryMode: (isRecovery: boolean) => void;
+  leavePasswordRecovery: () => Promise<void>;
+  clearAuthCallbackError: () => void;
 }
 
-/** Checks URL search params for password recovery mode (PKCE flow). */
-function isRecoveryFromUrl(): boolean {
-  if (typeof window === 'undefined') return false;
-  const params = new URLSearchParams(window.location.search);
+function isRecoveryUrl(params: URLSearchParams): boolean {
   return params.get('mode') === 'reset-password' || params.get('type') === 'recovery';
 }
 
-/** Removes the one-time PKCE `code` query param from the URL after exchange. */
-function cleanupPkceCodeFromUrl(): void {
-  if (typeof window === 'undefined' || !window.history.replaceState) return;
+function cleanAuthCallbackUrl(leaveRecovery = false): void {
   const url = new URL(window.location.href);
-  if (!url.searchParams.has('code')) return;
-  url.searchParams.delete('code');
-  const nextUrl = `${url.pathname}${url.search}${url.hash}`;
-  window.history.replaceState(null, '', nextUrl);
+  for (const key of ['code', 'error', 'error_code', 'error_description']) {
+    url.searchParams.delete(key);
+  }
+  if (leaveRecovery) {
+    url.searchParams.delete('mode');
+    url.searchParams.delete('type');
+  }
+  const hash = new URLSearchParams(url.hash.slice(1));
+  if (hash.has('error') || hash.has('error_code') || hash.has('error_description')) {
+    url.hash = '';
+  }
+  if (url.href !== window.location.href) {
+    window.history.replaceState(window.history.state, '', url);
+  }
 }
 
 // Guard against duplicate auth listener subscriptions while remaining React StrictMode safe
@@ -105,10 +113,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   session: null,
   isLoading: true,
   isRecoveryMode: false,
+  authCallbackError: null,
   needsMfaVerification: false,
 
   initialize: async () => {
-    const initialIsRecovery = isRecoveryFromUrl();
+    const initialUrl = new URL(window.location.href);
+    const initialIsRecovery = isRecoveryUrl(initialUrl.searchParams);
 
     // Register listener if not currently active (StrictMode cleanup unsubscribes and clears activeSubscription)
     if (!activeSubscription) {
@@ -119,13 +129,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             nextRecovery = true;
           } else if (event === 'SIGNED_OUT') {
             nextRecovery = false;
-          } else if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') {
-            nextRecovery = state.isRecoveryMode || isRecoveryFromUrl();
           }
           return {
             session,
             user: session?.user ?? null,
-            isLoading: false,
             isRecoveryMode: nextRecovery,
             ...(event === 'SIGNED_OUT' || event === 'MFA_CHALLENGE_VERIFIED'
               ? { needsMfaVerification: false }
@@ -139,7 +146,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED')
         ) {
           void checkNeedsMfa().then((needsMfa) => {
-            if (!isPasswordUpdateInProgress) {
+            if (!isPasswordUpdateInProgress && get().session?.access_token === session.access_token) {
               set({ needsMfaVerification: needsMfa });
             }
           });
@@ -166,22 +173,39 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true, isRecoveryMode: initialIsRecovery });
 
     try {
-      // detectSessionInUrl: true automatically exchanges PKCE ?code= during getSession()
+      const { error: callbackError } = await withTimeout(supabase.auth.initialize(), 10000);
+      const callbackUrl = new URL(window.location.href);
       const { data, error } = await withTimeout(supabase.auth.getSession(), 10000);
       if (error) {
         console.error('Error getting auth session:', error);
       }
-      cleanupPkceCodeFromUrl();
-      const needsMfa = data?.session ? await checkNeedsMfa() : false;
+      const session = data?.session ?? null;
+      const recoveryRequested = initialIsRecovery || get().isRecoveryMode;
+      // Supabase removes the PKCE code after a successful exchange.
+      const failedCallback = !!callbackError || callbackUrl.searchParams.has('code') ||
+        ['error', 'error_code', 'error_description'].some((key) => initialUrl.searchParams.has(key)) ||
+        (recoveryRequested && !session);
+      let callbackFailure: AuthState['authCallbackError'] = null;
+      if (failedCallback) {
+        callbackFailure = recoveryRequested ? 'recovery' : initialUrl.pathname === '/account' ? 'link' : 'sign-in';
+        cleanAuthCallbackUrl();
+      }
+      const needsMfa = session ? await checkNeedsMfa() : false;
       set((state) => ({
-        session: data?.session ?? null,
-        user: data?.session?.user ?? null,
+        session,
+        user: session?.user ?? null,
         needsMfaVerification: needsMfa,
-        isRecoveryMode: state.isRecoveryMode || isRecoveryFromUrl(),
+        isRecoveryMode: state.isRecoveryMode || initialIsRecovery,
+        authCallbackError: callbackFailure,
       }));
     } catch (err) {
       console.error('Failed to initialize auth:', err);
-      set({ session: null, user: null, needsMfaVerification: false });
+      set({
+        session: null,
+        user: null,
+        needsMfaVerification: false,
+        authCallbackError: initialIsRecovery ? 'recovery' : null,
+      });
     } finally {
       set({ isLoading: false });
     }
@@ -257,6 +281,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (result.user) set({ user: result.user });
   },
 
+  createPassword: async (newPassword) => {
+    const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error) throw error;
+    if (data.nextLevel === 'aal2' && data.currentLevel !== 'aal2') {
+      set({ needsMfaVerification: true });
+      throw new Error('MFA_REQUIRED');
+    }
+    const { error: updateError } = await withTimeout(supabase.auth.updateUser({ password: newPassword }));
+    if (updateError) throw updateError;
+  },
+
   updatePassword: async (
     currentPassword: string,
     newPassword: string,
@@ -325,15 +360,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   updatePasswordAfterRecovery: async (newPassword: string) => {
+    const { isRecoveryMode, authCallbackError, session } = get();
+    if (!isRecoveryMode || authCallbackError === 'recovery' || !session) {
+      throw new Error('Invalid recovery session');
+    }
     const { error } = await withTimeout(
       supabase.auth.updateUser({ password: newPassword })
     );
     if (error) throw error;
     await revokeOtherSessionsBestEffort();
-    set({ isRecoveryMode: false });
+    cleanAuthCallbackUrl(true);
+    await get().signOut();
+    set({ authCallbackError: null });
   },
 
-  setIsRecoveryMode: (isRecoveryMode: boolean) => {
-    set({ isRecoveryMode });
+  leavePasswordRecovery: async () => {
+    const { isRecoveryMode, authCallbackError, session } = get();
+    if (!isRecoveryMode) return;
+    if (authCallbackError !== 'recovery' && session) {
+      await get().forceLocalSignOut({ localOnly: true });
+    }
+    cleanAuthCallbackUrl(true);
+    set({ isRecoveryMode: false, authCallbackError: null });
+  },
+
+  clearAuthCallbackError: () => {
+    set({ authCallbackError: null });
   },
 }));

@@ -93,6 +93,17 @@ async function executeApiFetch(
 
   let errorBody: ApiErrorBody | undefined;
 
+  if (res.status === 403 && !skipAuthRedirect) {
+    errorBody = (await res.clone().json().catch(() => ({}))) as ApiErrorBody;
+    const accessToken = useAuthStore.getState().session?.access_token;
+    if (
+      errorBody.code === 'MFA_REQUIRED' && accessToken &&
+      new Headers(rest.headers).get('Authorization') === `Bearer ${accessToken}`
+    ) {
+      useAuthStore.setState({ needsMfaVerification: true });
+    }
+  }
+
   if (res.status === 401 && !skipAuthRedirect) {
     const parsed = (await res
       .clone()

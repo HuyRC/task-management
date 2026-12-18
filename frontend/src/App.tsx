@@ -1,5 +1,5 @@
 import { useEffect, lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { queryClient } from './lib/queryClient';
@@ -47,13 +47,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const isResetFlow =
-    isRecoveryMode ||
-    (typeof window !== 'undefined' &&
-      (window.location.search.includes('mode=reset-password') ||
-        window.location.search.includes('type=recovery')));
-
-  if (isResetFlow) {
+  if (isRecoveryMode) {
     return <Navigate to="/auth?mode=reset-password" replace />;
   }
 
@@ -63,17 +57,9 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 
 function GuestGuard({ children }: { children: React.ReactNode }) {
   const { user, isLoading, isRecoveryMode, needsMfaVerification } = useAuthStore();
-  const location = useLocation();
-
   if (isLoading) return null;
 
-  const params = new URLSearchParams(location.search);
-  const isResetFlow =
-    isRecoveryMode ||
-    params.get('mode') === 'reset-password' ||
-    params.get('type') === 'recovery';
-
-  if (user && !isResetFlow && !needsMfaVerification) return <Navigate to="/tasks" replace />;
+  if (user && !isRecoveryMode && !needsMfaVerification) return <Navigate to="/tasks" replace />;
   return <>{children}</>;
 }
 
